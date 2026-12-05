@@ -14,7 +14,13 @@ Uma escola fixa (Portela), 30 cartas, 8 desafios comuns e 2 crises, jogados em s
 - vencer dá Preparo nos quesitos do desafio, dinheiro e 1 de 3 cartas (com pity timer de raras);
 - a cada 4 semanas aparece a opção de Folga.
 
-## Como rodar
+## Jogar sem instalar nada
+
+A versão publicada roda direto no navegador: [Carnaval Manager](https://claude.ai/artifact/NoK1F5TNej4zafmoQpGdzU).
+
+`npm run build:web` gera `dist/index.html`, o jogo inteiro num único arquivo que abre com dois cliques, sem servidor.
+
+## Como rodar para desenvolver
 
 ```bash
 npm install
