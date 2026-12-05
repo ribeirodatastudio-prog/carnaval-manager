@@ -1,0 +1,334 @@
+import { carta } from '../content/cartas';
+import { desafio } from '../content/desafios';
+import { embaralhar } from './rng';
+import type { AcaoDesafio, CartaDef, CartaInst, CombateState, Condicao, Efeito } from './tipos';
+
+export const MAO_INICIAL = 5;
+export const MAO_MAXIMA = 10;
+/** Limite de cartas de Cansaço que um desafio pode colocar por semana (para não travar o turno). */
+export const CANSACO_MAXIMO = 2;
+
+export interface ParamsCombate {
+  rng: number;
+  desafioId: string;
+  baralho: readonly string[];
+  comunidade: number;
+  comunidadeMax: number;
+  caixa: number;
+  energiaMax: number;
+}
+
+/** Ações que o jogador pode despachar durante a semana. */
+export type AcaoCombate = { tipo: 'jogar'; uid: string } | { tipo: 'encerrarTurno' };
+
+// ---------------------------------------------------------------------------
+// Início
+// ---------------------------------------------------------------------------
+
+export function iniciarCombate(p: ParamsCombate): CombateState {
+  const d = desafio(p.desafioId);
+  const instancias: CartaInst[] = p.baralho.map((defId, i) => ({ uid: `c${i}`, defId }));
+  const emb = embaralhar(p.rng, instancias);
+
+  const s: CombateState = {
+    rng: emb.rng,
+    desafioId: d.id,
+    problema: d.problema,
+    problemaMax: d.problema,
+    prazo: d.prazo,
+    turno: 1,
+    intencaoIdx: 0,
+    pressao: 0,
+    cansacoAdicionado: 0,
+    comunidade: p.comunidade,
+    comunidadeMax: p.comunidadeMax,
+    comunidadeInicial: p.comunidade,
+    caixa: p.caixa,
+    energia: p.energiaMax,
+    energiaMax: p.energiaMax,
+    protecao: 0,
+    axe: 0,
+    cadencia: 0,
+    material: 0,
+    empolgacao: 0,
+    porTurno: { axe: 0, empolgacao: 0, protecao: 0, material: 0 },
+    compra: emb.valor,
+    mao: [],
+    descarte: [],
+    exaustas: [],
+    jogadasNoTurno: {},
+    proximoUid: instancias.length,
+    status: 'emCurso',
+    log: [`Semana: ${d.nome}.`],
+  };
+  inicioDeTurno(s);
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// Despacho
+// ---------------------------------------------------------------------------
+
+export function aplicarAcao(estado: CombateState, acao: AcaoCombate): CombateState {
+  return acao.tipo === 'jogar' ? jogarCarta(estado, acao.uid) : encerrarTurno(estado);
+}
+
+export interface Jogabilidade {
+  ok: boolean;
+  motivo?: string;
+}
+
+export function podeJogar(s: CombateState, uid: string): Jogabilidade {
+  if (s.status !== 'emCurso') return { ok: false, motivo: 'A semana já terminou.' };
+  const inst = s.mao.find((c) => c.uid === uid);
+  if (!inst) return { ok: false, motivo: 'A carta não está na mão.' };
+  const def = carta(inst.defId);
+  if (def.tipo === 'Status') return { ok: false, motivo: 'Cartas de status não podem ser jogadas.' };
+  if (def.custo > s.energia) return { ok: false, motivo: 'Energia insuficiente.' };
+  if ((def.custoVerba ?? 0) > s.caixa) return { ok: false, motivo: 'Caixa insuficiente.' };
+  const custoComunidade = def.efeitos.reduce((t, e) => (e.k === 'comunidade' && e.n < 0 ? t - e.n : t), 0);
+  if (custoComunidade > 0 && custoComunidade >= s.comunidade) return { ok: false, motivo: 'Comunidade insuficiente.' };
+  return { ok: true };
+}
+
+export function jogarCarta(estado: CombateState, uid: string): CombateState {
+  const check = podeJogar(estado, uid);
+  if (!check.ok) throw new Error(check.motivo);
+
+  const s = structuredClone(estado);
+  const idx = s.mao.findIndex((c) => c.uid === uid);
+  const [inst] = s.mao.splice(idx, 1);
+  const def = carta(inst.defId);
+
+  s.energia -= def.custo;
+  s.caixa -= def.custoVerba ?? 0;
+  for (const tag of def.tags) s.jogadasNoTurno[tag] = (s.jogadasNoTurno[tag] ?? 0) + 1;
+  s.log.push(`Jogou ${def.nome}.`);
+
+  aplicarEfeitos(s, def, def.efeitos);
+
+  if (def.tipo === 'Poder' || def.exaure) s.exaustas.push(inst);
+  else s.descarte.push(inst);
+
+  verificarFim(s);
+  return s;
+}
+
+export function encerrarTurno(estado: CombateState): CombateState {
+  if (estado.status !== 'emCurso') throw new Error('A semana já terminou.');
+  const s = structuredClone(estado);
+
+  // Cartas que punem se ficarem na mão.
+  for (const inst of s.mao) {
+    const def = carta(inst.defId);
+    if (def.fimDeTurnoNaMao) {
+      s.log.push(`${def.nome} ficou na mão.`);
+      aplicarEfeitos(s, def, def.fimDeTurnoNaMao);
+    }
+  }
+  s.descarte.push(...s.mao);
+  s.mao = [];
+  if (verificarFim(s)) return s;
+
+  // Vez do desafio.
+  for (const acao of intencaoAtual(s)) executarAcaoDesafio(s, acao);
+  if (verificarFim(s)) return s;
+
+  // Prazo esgotado.
+  if (s.turno >= s.prazo) {
+    const estrago = estragoDoPrazo(s.problema);
+    s.comunidade = Math.max(0, s.comunidade - estrago);
+    s.log.push(`O prazo acabou com ${s.problema} de Problema. Perdeu ${estrago} de Comunidade.`);
+    s.status = s.comunidade <= 0 ? 'demitido' : 'derrota';
+    return s;
+  }
+
+  s.turno += 1;
+  s.intencaoIdx += 1;
+  inicioDeTurno(s);
+  return s;
+}
+
+/** O Problema que sobra no fim do prazo vira estrago na Comunidade. */
+export function estragoDoPrazo(problemaRestante: number): number {
+  return Math.ceil(problemaRestante / 3);
+}
+
+// ---------------------------------------------------------------------------
+// Intenções do desafio
+// ---------------------------------------------------------------------------
+
+export function intencaoAtual(s: CombateState): AcaoDesafio[] {
+  const d = desafio(s.desafioId);
+  return d.padrao[s.intencaoIdx % d.padrao.length];
+}
+
+/** Estrago total que o desafio vai causar neste turno, já com Pressão e antes da Proteção. */
+export function estragoPrevisto(s: CombateState): number {
+  let total = 0;
+  let pressao = s.pressao;
+  for (const a of intencaoAtual(s)) {
+    if (a.k === 'pressao') pressao += a.n;
+    if (a.k === 'estrago') total += (a.valor + pressao) * (a.vezes ?? 1);
+  }
+  return total;
+}
+
+function executarAcaoDesafio(s: CombateState, a: AcaoDesafio): void {
+  switch (a.k) {
+    case 'estrago': {
+      const vezes = a.vezes ?? 1;
+      for (let i = 0; i < vezes; i++) {
+        let valor = a.valor + s.pressao;
+        const absorvido = Math.min(s.protecao, valor);
+        s.protecao -= absorvido;
+        valor -= absorvido;
+        s.comunidade = Math.max(0, s.comunidade - valor);
+        s.log.push(
+          absorvido > 0
+            ? `O desafio causou ${a.valor + s.pressao} de estrago (${absorvido} absorvido). Comunidade −${valor}.`
+            : `O desafio causou ${valor} de estrago na Comunidade.`,
+        );
+      }
+      break;
+    }
+    case 'cansaco': {
+      const n = Math.min(a.n, CANSACO_MAXIMO - s.cansacoAdicionado);
+      for (let i = 0; i < n; i++) s.descarte.push({ uid: `c${s.proximoUid++}`, defId: 'cansaco' });
+      s.cansacoAdicionado += n;
+      if (n > 0) s.log.push(`O desafio colocou ${n} Cansaço no seu descarte.`);
+      break;
+    }
+    case 'reforco': {
+      s.problema = Math.min(s.problemaMax, s.problema + a.valor);
+      s.log.push(`O Problema cresceu ${a.valor}.`);
+      break;
+    }
+    case 'pressao': {
+      s.pressao += a.n;
+      s.log.push(`A pressão subiu: +${a.n} em todo estrago.`);
+      break;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Efeitos das cartas
+// ---------------------------------------------------------------------------
+
+function resolucaoBase(s: CombateState, def: CartaDef): number {
+  return s.axe + (def.tags.includes('Bateria') ? s.cadencia : 0);
+}
+
+function reduzirProblema(s: CombateState, valor: number): void {
+  const v = Math.max(0, valor);
+  s.problema = Math.max(0, s.problema - v);
+  s.log.push(`Resolveu ${v}.`);
+}
+
+function condicaoAtende(s: CombateState, c: Condicao): boolean {
+  switch (c.k) {
+    case 'tagJogadaNoTurno':
+      return (s.jogadasNoTurno[c.tag] ?? 0) >= c.minimo;
+    case 'materialMinimo':
+      return s.material >= c.n;
+  }
+}
+
+function aplicarEfeitos(s: CombateState, def: CartaDef, efeitos: readonly Efeito[]): void {
+  for (const e of efeitos) aplicarEfeito(s, def, e);
+}
+
+function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
+  switch (e.k) {
+    case 'resolver':
+      reduzirProblema(s, e.valor + resolucaoBase(s, def));
+      break;
+    case 'resolverPorMaterial': {
+      const fichas = s.material;
+      if (e.consome) s.material = 0;
+      reduzirProblema(s, fichas * e.porFicha);
+      break;
+    }
+    case 'resolverPorEmpolgacao':
+      reduzirProblema(s, Math.floor(s.empolgacao * e.fator) + resolucaoBase(s, def));
+      break;
+    case 'resolverPorBateriaNoTurno':
+      reduzirProblema(s, (s.jogadasNoTurno.Bateria ?? 0) * e.porCarta + resolucaoBase(s, def));
+      break;
+    case 'protecao':
+      s.protecao += e.valor;
+      break;
+    case 'comprar':
+      comprar(s, e.n);
+      break;
+    case 'energia':
+      s.energia += e.n;
+      break;
+    case 'axe':
+      s.axe += e.n;
+      break;
+    case 'cadencia':
+      s.cadencia += e.n;
+      break;
+    case 'material':
+      s.material += e.n;
+      break;
+    case 'empolgacao':
+      s.empolgacao += e.n;
+      break;
+    case 'comunidade':
+      s.comunidade = Math.max(0, Math.min(s.comunidadeMax, s.comunidade + e.n));
+      break;
+    case 'porTurno':
+      s.porTurno[e.recurso] += e.n;
+      break;
+    case 'se':
+      if (condicaoAtende(s, e.cond)) aplicarEfeitos(s, def, e.entao);
+      break;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Turno e baralho
+// ---------------------------------------------------------------------------
+
+function inicioDeTurno(s: CombateState): void {
+  s.energia = s.energiaMax;
+  s.protecao = s.porTurno.protecao;
+  s.axe += s.porTurno.axe;
+  s.empolgacao += s.porTurno.empolgacao;
+  s.material += s.porTurno.material;
+  s.jogadasNoTurno = {};
+  comprar(s, MAO_INICIAL);
+}
+
+function comprar(s: CombateState, n: number): void {
+  for (let i = 0; i < n; i++) {
+    if (s.mao.length >= MAO_MAXIMA) return;
+    if (s.compra.length === 0) {
+      if (s.descarte.length === 0) return;
+      const emb = embaralhar(s.rng, s.descarte);
+      s.rng = emb.rng;
+      s.compra = emb.valor;
+      s.descarte = [];
+    }
+    s.mao.push(s.compra.shift()!);
+  }
+}
+
+/** Atualiza o status. Devolve true se a semana acabou. */
+function verificarFim(s: CombateState): boolean {
+  if (s.status !== 'emCurso') return true;
+  if (s.comunidade <= 0) {
+    s.status = 'demitido';
+    s.log.push('A Comunidade chegou a zero. A diretoria demitiu o presidente.');
+    return true;
+  }
+  if (s.problema <= 0) {
+    s.status = 'vitoria';
+    s.log.push('Problema resolvido!');
+    return true;
+  }
+  return false;
+}

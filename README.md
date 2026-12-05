@@ -1,74 +1,46 @@
-# Carnival Manager
+# Carnaval Manager
 
-## Overview
-Carnival Manager is a simulation game focused on managing a Samba School in Rio de Janeiro's Special Group. Built with Next.js, React, and TypeScript, the game challenges players to manage resources, hire staff, and lead their school to victory in the Carnaval parade.
+Roguelike de cartas sobre comandar uma escola de samba. É uma mistura de Slay the Spire (cada semana é um combate), Football Manager (staff, mercado e a escolha da escola como dificuldade) e Europa Universalis 5 (pressão interna e histórias que surgem dos sistemas).
 
-## Game Mechanics
+O documento de design completo está em [Carnaval Manager — Documento de Design](https://claude.ai/artifact/FAKZ27SSwHiw7xsefi6pHZ).
 
-### Time Engine
-The game operates on a weekly turn-based system.
-- **Year**: Starts at Year 1 (displayed as 2024).
-- **Week**: 52 weeks per year.
-- **Phases**: The year is divided into distinct phases based on the week number.
+## Estado atual: fase 1, combate semanal
 
-### Phases
-1. **Market (Weeks 1-12)**
-   - Focus: Hiring staff, securing contracts, and initial planning.
-   - Strategy: Manage budget wisely to secure top talent.
+Uma escola fixa (Portela), 30 cartas, 8 desafios comuns e 2 crises, jogados em sequência no modo treino:
 
-2. **Preparation (Weeks 13-44)**
-   - Focus: Developing the theme (enredo), costumes, floats, and rehearsing.
-   - Strategy: Balance quality vs. cost, manage staff morale and skill progression.
+- cada semana é um combate com energia, mão de 5 cartas, Problema a zerar e prazo em turnos;
+- o desafio mostra a intenção do próximo turno (estrago, Cansaço, Pressão, reforço);
+- a Comunidade é a vida da temporada. Se chegar a zero, o presidente é demitido;
+- vencer dá Preparo nos quesitos do desafio, dinheiro e 1 de 3 cartas (com pity timer de raras);
+- a cada 4 semanas aparece a opção de Folga.
 
-3. **Parade (Week 45)**
-   - Focus: The main event! The school parades at the Sambadrome.
-   - Strategy: Execution of the planned elements. Staff skills and school morale directly impact performance.
+## Como rodar
 
-4. **Results/Offseason (Weeks 46-52)**
-   - Focus: Scoring, rankings, promotion/relegation, and end-of-year review.
-   - Strategy: Analyze performance and prepare for the next season.
+```bash
+npm install
+npm run dev      # jogo em http://localhost:3000
+npm test         # testes da engine (Vitest)
+npm run sim      # simulador sem tela; gera sim/relatorio.md
+```
 
-### Staff & Skills
-- **Roles**: Carnavalesco, Mestre de Bateria, Intérprete, Mestre-Sala & Porta-Bandeira.
-- **Skill Scale**:
-  - **Internal**: 1-200 (for precise simulation).
-  - **Display**: 1-20 (Football Manager style).
-  - **Mapping**:
-    - 1-19 -> 1
-    - 20-29 -> 2
-    - ...
-    - 200 -> 20
+Atalhos na semana: teclas 1 a 9 jogam a carta da posição, E encerra o turno.
 
-### Hiring & Negotiation
-- **Market Dynamics**:
-  - Staff have **Salary Expectations** based on their Skill and **Reputation**.
-  - **School Prestige** (1-200) plays a crucial role. Historical schools (180+) can attract talent for lower offers.
-  - Offers are evaluated using a non-deterministic formula involving money, prestige, and a small RNG factor.
-- **Prestige Tiers**:
-  - **Historical (180-200)**: Legends of the carnival.
-  - **Elite (160-179)**: Consistent top contenders.
-  - **Traditional (140-159)**: Strong history.
-  - **Established (120-139)**: Solid fixtures.
-  - **Rising (100-119)**: Up-and-comers.
+## Estrutura
 
-### Enredo (Theme) Research
-- **Research Engine**:
-  - Players must invest budget to research a new Enredo.
-  - **Mechanics**:
-    - **Budget**: Raises the floor of the Potential Score.
-    - **Carnavalesco Skill**: Raises the ceiling and optimizes Complexity.
-    - **Result**: An Enredo with a specific `Category`, `Complexity` (difficulty), and `Potential Score` (max possible score).
+| Pasta | O que tem |
+| --- | --- |
+| `src/engine/` | Regras do jogo em TypeScript puro, sem React. RNG com semente, estado imutável. |
+| `src/content/` | Cartas, desafios e escolas como dados. |
+| `src/ui/` | Telas em React (Next.js + Tailwind). Só leem o estado e despacham ações. |
+| `sim/` | Bot e simulador para balanceamento. |
+| `src/data/` | Base das 84 escolas (prestígio e histórico) e cores, para as próximas fases. |
+| `legacy/` | Código da versão anterior, guardado como referência. Não compila nem é usado. |
 
-### Schools
-- The game simulates the "Grupo Especial" with 12 schools.
-- Players control one school, while the AI manages the others.
+## Próximas fases
 
-## Tech Stack
-- **Frontend**: Next.js (App Router), React, Tailwind CSS.
-- **State Management**: Zustand.
-- **Language**: TypeScript.
-
-## Getting Started
-1. Install dependencies: `npm install`
-2. Run development server: `npm run dev`
-3. Build for production: `npm run build`
+1. ~~Combate semanal~~
+2. Um ato completo: mapa com bifurcações, Fornecedores, Folga, eventos e o chefe do Ato 1.
+3. Desfile e apuração como chefe final.
+4. Entressafra: mercado de staff com cartas, enredo, 12 escolas do Grupo Especial.
+5. Todas as divisões, acesso e rebaixamento.
+6. Camada interna: grupos da escola e situações de vários anos.
