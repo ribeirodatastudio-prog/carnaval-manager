@@ -4,9 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { carta } from '@/content/cartas';
 import { desafio } from '@/content/desafios';
 import { PORTELA } from '@/content/escolas';
+import { patua } from '@/content/patuas';
 import {
   acaoNaSemana,
   custoEfetivo,
+  previaResolucao,
   escolherOpcao,
   escolherRecompensa,
   estragoPrevisto,
@@ -14,6 +16,7 @@ import {
   novaTemporada,
   podeJogar,
   QUESITOS,
+  receitaSemanal,
   type CombateState,
   type TemporadaState,
 } from '@/engine';
@@ -136,7 +139,7 @@ function BarraTopo({ t }: { t: TemporadaState }) {
         <div className="text-right">
           <p className="text-sm text-prata/70">Caixa</p>
           <p className="font-display font-bold text-white">{dinheiro(caixa)}</p>
-          <p className="text-xs text-folha">+{dinheiro(t.escola.receitaSemanal)} por semana</p>
+          <p className="text-xs text-folha">+{dinheiro(receitaSemanal(t))} por semana</p>
         </div>
 
         <button
@@ -148,6 +151,22 @@ function BarraTopo({ t }: { t: TemporadaState }) {
           Preparo para o desfile
         </button>
       </div>
+
+      <ul aria-label="Patuás" className="mt-2 flex flex-wrap gap-2">
+        {t.patuas.map((id) => {
+          const p = patua(id);
+          return (
+            <li
+              key={id}
+              title={p.texto}
+              className={`rounded-full border px-3 py-1 text-xs ${p.tipo === 'Escola' ? 'border-paete/60 text-paete' : 'border-white/20 text-prata/90'}`}
+            >
+              <strong>{p.nome}</strong>
+              <span className="text-prata/70"> {p.texto}</span>
+            </li>
+          );
+        })}
+      </ul>
 
       {preparoAberto && (
         <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-white/10 pt-3 sm:grid-cols-3">
@@ -175,8 +194,8 @@ function TelaEscolha({ t, onEscolher }: { t: TemporadaState; onEscolher: (i: num
     <main className="flex flex-1 flex-col justify-center py-6">
       <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">O que a escola enfrenta nesta semana?</h2>
       <p className="mt-2 text-prata/75">
-        Cada caminho prepara quesitos diferentes para o desfile. Crises são mais duras e pagam melhor. Toda semana
-        entram {dinheiro(t.escola.receitaSemanal)} de receita, ganhando ou perdendo.
+        Cada caminho prepara quesitos diferentes para o desfile. Crises são mais duras, pagam melhor e dão um patuá para a temporada. Toda semana
+        entram {dinheiro(receitaSemanal(t))} de receita, ganhando ou perdendo.
       </p>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {t.opcoes.map((o, i) => {
@@ -397,6 +416,7 @@ function TelaSemana({
                   desabilitada={!jog.ok}
                   motivo={jog.motivo}
                   custoAtual={custoEfetivo(c, carta(inst.defId))}
+                  resolveAgora={previaResolucao(c, carta(inst.defId))}
                   onFoco={(f) => setFoco(f ? inst.uid : null)}
                   onClick={() => onJogar(inst.uid)}
                 />
@@ -459,10 +479,18 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
           {ultimo.comunidadePerdida === 0 ? ' (bônus por não perder Comunidade)' : ''}
         </li>
         <li>
-          Prêmio: +{dinheiro(r.caixa)}. Na próxima semana entram mais {dinheiro(t.escola.receitaSemanal)} de receita.
+          Prêmio: +{dinheiro(r.caixa)}. Na próxima semana entram mais {dinheiro(receitaSemanal(t))} de receita.
         </li>
         <li>Comunidade perdida na semana: {ultimo.comunidadePerdida}</li>
       </ul>
+
+      {r.patua && (
+        <div className="mt-6 max-w-[60ch] rounded-2xl border border-paete/60 bg-paete/10 p-4">
+          <p className="text-sm text-paete">Novo patuá, vale até o fim da temporada</p>
+          <p className="mt-1 font-display text-xl font-bold text-white">{patua(r.patua).nome}</p>
+          <p className="text-prata/85">{patua(r.patua).texto}</p>
+        </div>
+      )}
 
       <h3 className="mt-8 font-display text-xl font-bold text-white">Escolha uma carta para o baralho</h3>
       <p className="text-sm text-prata/70">

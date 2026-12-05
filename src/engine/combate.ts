@@ -1,5 +1,6 @@
 import { carta } from '../content/cartas';
 import { desafio } from '../content/desafios';
+import { patua } from '../content/patuas';
 import { embaralhar } from './rng';
 import type { AcaoDesafio, CartaDef, CartaInst, CombateState, Condicao, Efeito } from './tipos';
 
@@ -16,6 +17,8 @@ export interface ParamsCombate {
   comunidadeMax: number;
   caixa: number;
   energiaMax: number;
+  /** Patuás ativos (de escola e de temporada). */
+  patuas?: readonly string[];
 }
 
 /** Ações que o jogador pode despachar durante a semana. */
@@ -65,8 +68,27 @@ export function iniciarCombate(p: ParamsCombate): CombateState {
     log: [`Semana: ${d.nome}.`],
   };
   inicioDeTurno(s);
+  for (const id of p.patuas ?? []) {
+    const pt = patua(id);
+    if (!pt.inicioSemana) continue;
+    aplicarEfeitos(s, PSEUDO_CARTA, pt.inicioSemana);
+    s.log.push(`${pt.nome}: ${pt.texto}`);
+  }
   return s;
 }
+
+/** Usada para aplicar efeitos que não vêm de carta (patuás). */
+const PSEUDO_CARTA: CartaDef = {
+  id: '_patua',
+  nome: 'Patuá',
+  tipo: 'Habilidade',
+  raridade: 'Status',
+  custo: 0,
+  tags: [],
+  efeitos: [],
+  origem: 'Patuá',
+  texto: '',
+};
 
 // ---------------------------------------------------------------------------
 // Despacho
@@ -309,6 +331,41 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
       if (condicaoAtende(s, e.cond)) aplicarEfeitos(s, def, e.entao);
       break;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Prévia para a tela: quanto a carta resolve se for jogada agora
+// ---------------------------------------------------------------------------
+
+/**
+ * Soma toda a Resolução que a carta faria se fosse jogada agora, com Axé, Cadência,
+ * Material e cartas de Bateria já jogadas no turno. Devolve null se a carta não Resolve.
+ * `base` é o mesmo cálculo num turno zerado, para a tela saber se o valor subiu.
+ */
+export function previaResolucao(s: CombateState, def: CartaDef): { agora: number; base: number } | null {
+  const calcular = (axe: number, cadencia: number, material: number, bateria: number) => {
+    const bonus = axe + (def.tags.includes('Bateria') ? cadencia : 0);
+    let total = 0;
+    let tem = false;
+    let fichas = material;
+    for (const e of def.efeitos) {
+      if (e.k === 'resolver') {
+        total += e.valor + bonus;
+        tem = true;
+      } else if (e.k === 'resolverPorMaterial') {
+        total += fichas * e.porFicha;
+        if (e.consome) fichas = 0;
+        tem = true;
+      } else if (e.k === 'resolverPorBateriaNoTurno') {
+        total += (bateria + (def.tags.includes('Bateria') ? 1 : 0)) * e.porCarta + bonus;
+        tem = true;
+      }
+    }
+    return tem ? total : null;
+  };
+  const agora = calcular(s.axe, s.cadencia, s.material, s.jogadasNoTurno.Bateria ?? 0);
+  if (agora === null) return null;
+  return { agora, base: calcular(0, 0, 0, 0)! };
 }
 
 // ---------------------------------------------------------------------------

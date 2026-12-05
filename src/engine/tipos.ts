@@ -151,6 +151,24 @@ export interface CombateState {
   log: string[];
 }
 
+/**
+ * Patuá: relíquia passiva.
+ * - Escola: o patuá inicial, permanente, que diferencia uma escola da outra.
+ * - Temporada: ganho em crises; dura até o fim da temporada.
+ */
+export interface PatuaDef {
+  id: string;
+  nome: string;
+  tipo: 'Escola' | 'Temporada';
+  texto: string;
+  /** Aplicados no começo de cada semana, depois da primeira compra. */
+  inicioSemana?: Efeito[];
+  /** Comunidade recuperada ao vencer uma semana. */
+  curaVitoria?: number;
+  /** Receita semanal extra, em reais. */
+  receitaExtra?: number;
+}
+
 export interface EscolaDef {
   id: string;
   nome: string;
@@ -163,4 +181,5 @@ export interface EscolaDef {
   receitaSemanal: number;
   energiaMax: number;
   baralhoInicial: string[];
+  patuaInicial: string;
 }

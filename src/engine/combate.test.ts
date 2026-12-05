@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { carta } from '../content/cartas';
 import { PORTELA } from '../content/escolas';
 import {
   encerrarTurno,
@@ -7,6 +8,7 @@ import {
   iniciarCombate,
   jogarCarta,
   podeJogar,
+  previaResolucao,
   type ParamsCombate,
 } from './combate';
 import type { CombateState } from './tipos';
@@ -60,7 +62,7 @@ describe('cartas', () => {
     s = jogarCarta(s, 't0');
     expect(s.axe).toBe(2);
     s = jogarCarta(s, 't1');
-    expect(s.problema).toBe(40 - (8 + 2) - 2);
+    expect(s.problema).toBe(40 - (10 + 2) - 2);
   });
 
   it('Paradinha só ganha Cadência se outra carta de Bateria já foi jogada', () => {
@@ -107,7 +109,7 @@ describe('cartas', () => {
 
   it('cartas de Verba gastam o caixa e são bloqueadas sem dinheiro', () => {
     const s = jogarCarta(comMao(['hora-extra-paga']), 't0');
-    expect(s.caixa).toBe(120000);
+    expect(s.caixa).toBe(105000);
     expect(s.energia).toBe(3);
     expect(podeJogar(comMao(['hora-extra-paga'], { caixa: 1000 }), 't0').ok).toBe(false);
   });
@@ -116,19 +118,39 @@ describe('cartas', () => {
     let s = comMao(['velha-guarda']);
     s = jogarCarta(s, 't0');
     expect(s.exaustas).toHaveLength(1);
-    expect(s.axe).toBe(0);
-    s = encerrarTurno(s);
     expect(s.axe).toBe(1);
+    s = encerrarTurno(s);
+    expect(s.axe).toBe(2);
   });
 
   it('não deixa jogar sem energia nem cartas de status', () => {
-    expect(podeJogar(comMao(['abre-alas'], { energia: 2 }), 't0').ok).toBe(false);
+    expect(podeJogar(comMao(['abre-alas'], { energia: 1 }), 't0').ok).toBe(false);
     expect(podeJogar(comMao(['cansaco']), 't0').ok).toBe(false);
     expect(() => jogarCarta(comMao(['cansaco']), 't0')).toThrow();
   });
 
   it('não deixa um custo em Comunidade zerar a escola', () => {
     expect(podeJogar(comMao(['mutirao-da-comunidade'], { comunidade: 2 }), 't0').ok).toBe(false);
+  });
+});
+
+describe('prévia da carta', () => {
+  it('mostra quanto a carta resolve agora, com Axé, Cadência e Material', () => {
+    const s = comMao([], { axe: 2, cadencia: 1, material: 3, jogadasNoTurno: { Bateria: 1 } });
+    expect(previaResolucao(s, carta('ensaio-de-quadra'))).toEqual({ agora: 8, base: 6 });
+    expect(previaResolucao(s, carta('paradinha'))).toEqual({ agora: 9, base: 6 });
+    expect(previaResolucao(s, carta('riscado-do-carnavalesco'))).toEqual({ agora: 6 + 12, base: 4 });
+    expect(previaResolucao(s, carta('chamada-da-bateria'))).toEqual({ agora: 8 + 3, base: 4 });
+    expect(previaResolucao(s, carta('jogo-de-cintura'))).toBeNull();
+  });
+});
+
+describe('patuás', () => {
+  it('o patuá da escola age no começo da semana', () => {
+    const s = iniciarCombate({ ...base, patuas: ['velha-guarda-show', 'ferradura-do-barracao', 'caderno-de-ensaios'] });
+    expect(s.axe).toBe(1);
+    expect(s.material).toBe(3);
+    expect(s.mao).toHaveLength(7);
   });
 });
 

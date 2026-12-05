@@ -11,6 +11,7 @@ export const PORTELA: EscolaDef = {
   caixaInicial: 150000,
   receitaSemanal: 15000,
   energiaMax: 3,
+  patuaInicial: 'velha-guarda-show',
   baralhoInicial: [
     'ensaio-de-quadra',
     'ensaio-de-quadra',

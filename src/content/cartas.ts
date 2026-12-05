@@ -166,9 +166,12 @@ const lista: CartaDef[] = [
     raridade: 'Rara',
     custo: 1,
     tags: ['Bateria'],
-    efeitos: [{ k: 'cadencia', n: 3 }],
+    efeitos: [
+      { k: 'resolver', valor: 4 },
+      { k: 'cadencia', n: 2 },
+    ],
     origem: 'Recompensa',
-    texto: 'Poder. Ganha 3 Cadência.',
+    texto: 'Poder. Resolve 4. Ganha 2 Cadência.',
   },
 
   // ---------- Axé ----------
@@ -203,11 +206,11 @@ const lista: CartaDef[] = [
     custo: 2,
     tags: ['Axe'],
     efeitos: [
-      { k: 'resolver', valor: 8 },
+      { k: 'resolver', valor: 10 },
       { k: 'resolver', valor: 0 },
     ],
     origem: 'Recompensa',
-    texto: 'Resolve 8. O Axé conta duas vezes.',
+    texto: 'Resolve 10. O Axé conta duas vezes.',
   },
   {
     id: 'velha-guarda',
@@ -216,9 +219,12 @@ const lista: CartaDef[] = [
     raridade: 'Rara',
     custo: 1,
     tags: ['Axe'],
-    efeitos: [{ k: 'porTurno', recurso: 'axe', n: 1 }],
+    efeitos: [
+      { k: 'axe', n: 1 },
+      { k: 'porTurno', recurso: 'axe', n: 1 },
+    ],
     origem: 'Recompensa',
-    texto: 'Poder. No início de cada turno, ganha 1 Axé.',
+    texto: 'Poder. Ganha 1 Axé agora e mais 1 no início de cada turno.',
   },
 
   // ---------- Barracão / Material ----------
@@ -255,7 +261,7 @@ const lista: CartaDef[] = [
     nome: 'Abre-Alas',
     tipo: 'Acao',
     raridade: 'Incomum',
-    custo: 3,
+    custo: 2,
     tags: ['Barracao'],
     efeitos: [
       { k: 'resolver', valor: 10 },
@@ -269,11 +275,14 @@ const lista: CartaDef[] = [
     nome: 'Barracão a Todo Vapor',
     tipo: 'Poder',
     raridade: 'Rara',
-    custo: 2,
+    custo: 1,
     tags: ['Barracao'],
-    efeitos: [{ k: 'porTurno', recurso: 'material', n: 2 }],
+    efeitos: [
+      { k: 'material', n: 2 },
+      { k: 'porTurno', recurso: 'material', n: 2 },
+    ],
     origem: 'Recompensa',
-    texto: 'Poder. No início de cada turno, ganha 2 Material.',
+    texto: 'Poder. Ganha 2 Material agora e mais 2 no início de cada turno.',
   },
 
   // ---------- Canto / Empolgação ----------
@@ -310,9 +319,12 @@ const lista: CartaDef[] = [
     raridade: 'Incomum',
     custo: 1,
     tags: ['Canto'],
-    efeitos: [{ k: 'porTurno', recurso: 'empolgacao', n: 2 }],
+    efeitos: [
+      { k: 'empolgacao', n: 2 },
+      { k: 'porTurno', recurso: 'empolgacao', n: 2 },
+    ],
     origem: 'Recompensa',
-    texto: 'Poder. No início de cada turno, ganha 2 Empolgação.',
+    texto: 'Poder. Ganha 2 Empolgação agora e mais 2 no início de cada turno.',
   },
 
   // ---------- Harmonia / Proteção / geral ----------
@@ -362,6 +374,22 @@ const lista: CartaDef[] = [
     texto: 'Poder. No início de cada turno, ganha Proteção 3.',
   },
   {
+    id: 'ensaio-extra',
+    nome: 'Ensaio Extra',
+    tipo: 'Habilidade',
+    raridade: 'Incomum',
+    custo: 0,
+    tags: ['Comunidade'],
+    efeitos: [
+      { k: 'energia', n: 2 },
+      { k: 'comprar', n: 2 },
+      { k: 'comunidade', n: -4 },
+    ],
+    exaure: true,
+    origem: 'Recompensa',
+    texto: 'Ganha 2 de energia e compra 2 cartas. Custa 4 de Comunidade. Exaure.',
+  },
+  {
     id: 'feijoada-na-quadra',
     nome: 'Feijoada na Quadra',
     tipo: 'Habilidade',
@@ -381,14 +409,14 @@ const lista: CartaDef[] = [
     tipo: 'Habilidade',
     raridade: 'Incomum',
     custo: 0,
-    custoVerba: 40000,
+    custoVerba: 50000,
     tags: ['Verba'],
     efeitos: [
       { k: 'protecao', valor: 10 },
       { k: 'comprar', n: 2 },
     ],
     origem: 'Recompensa',
-    texto: 'Custa R$ 40 mil. Proteção 10. Compra 2 cartas.',
+    texto: 'Custa R$ 50 mil. Proteção 10. Compra 2 cartas.',
   },
   {
     id: 'hora-extra-paga',
@@ -396,11 +424,11 @@ const lista: CartaDef[] = [
     tipo: 'Acao',
     raridade: 'Comum',
     custo: 0,
-    custoVerba: 30000,
+    custoVerba: 45000,
     tags: ['Verba'],
     efeitos: [{ k: 'resolver', valor: 9 }],
     origem: 'Recompensa',
-    texto: 'Custa R$ 30 mil. Resolve 9.',
+    texto: 'Custa R$ 45 mil. Resolve 9.',
   },
 
   // ---------- Status ----------
