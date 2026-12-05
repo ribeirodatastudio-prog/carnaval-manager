@@ -16,13 +16,20 @@ export function avaliar(s: CombateState): number {
     s.axe * 4 +
     s.cadencia * 2.5 +
     s.material * 2 +
-    s.empolgacao * 0.3 +
-    (s.porTurno.axe * 8 + s.porTurno.material * 4 + s.porTurno.empolgacao + s.porTurno.protecao * 3) *
+    empolgacaoFutura(s.empolgacao, turnosRestantes) +
+    (s.porTurno.axe * 8 + s.porTurno.material * 4 + s.porTurno.empolgacao * 3 + s.porTurno.protecao * 3) *
       Math.min(turnosRestantes, 4) +
     s.mao.length * 1.5 +
     s.comunidade * 1.2 -
     s.caixa / 20000
   );
+}
+
+/** Quanto a Empolgação ainda vai resolver: e + (e-1) + ... nos turnos que restam. */
+function empolgacaoFutura(e: number, turnos: number): number {
+  let total = 0;
+  for (let k = 0; k < Math.min(e, turnos); k++) total += e - k;
+  return total;
 }
 
 /** Devolve o uid da melhor carta, ou null para encerrar o turno. */

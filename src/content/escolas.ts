@@ -9,6 +9,7 @@ export const PORTELA: EscolaDef = {
   corSecundaria: '#d7d7e3',
   comunidadeMax: 75,
   caixaInicial: 150000,
+  receitaSemanal: 15000,
   energiaMax: 3,
   baralhoInicial: [
     'ensaio-de-quadra',

@@ -10,10 +10,14 @@ interface Props {
   motivo?: string;
   atalho?: number;
   tamanho?: 'mao' | 'grande';
+  /** Custo de energia com as travas do desafio, quando diferente do custo da carta. */
+  custoAtual?: number;
+  onFoco?: (foco: boolean) => void;
 }
 
 /** A carta é a peça visual principal do jogo: faixa na cor da família, custo em paetê. */
-export default function Carta({ def, onClick, desabilitada, motivo, atalho, tamanho = 'mao' }: Props) {
+export default function Carta({ def, onClick, desabilitada, motivo, atalho, tamanho = 'mao', custoAtual, onFoco }: Props) {
+  const custo = custoAtual ?? def.custo;
   const fam = familia(def);
   const grande = tamanho === 'grande';
   const status = def.tipo === 'Status';
@@ -22,9 +26,14 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
     <button
       type="button"
       onClick={onClick}
-      disabled={desabilitada || !onClick}
+      onMouseEnter={() => onFoco?.(true)}
+      onMouseLeave={() => onFoco?.(false)}
+      onFocus={() => onFoco?.(true)}
+      onBlur={() => onFoco?.(false)}
+      disabled={!onClick}
+      aria-disabled={desabilitada}
       title={motivo}
-      aria-label={`${def.nome}. Custo ${def.custo}. ${def.texto}${motivo ? ` (${motivo})` : ''}`}
+      aria-label={`${def.nome}. Custo ${custo}. ${def.texto}${motivo ? ` (${motivo})` : ''}`}
       className={[
         'group relative flex shrink-0 flex-col overflow-hidden rounded-[14px] text-left',
         'bg-[#f7f5ef] text-[#141a2e] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.7)]',
@@ -48,8 +57,10 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
       {/* Custo */}
       {!status && (
         <div className="absolute left-2.5 top-[30px] flex items-center gap-1">
-          <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#141a2e] bg-paete font-display text-[17px] font-bold text-[#141a2e]">
-            {def.custo}
+          <span
+            className={`grid h-8 w-8 place-items-center rounded-full border-2 border-[#141a2e] font-display text-[17px] font-bold ${custo > def.custo ? 'bg-rubro text-white' : 'bg-paete text-[#141a2e]'}`}
+          >
+            {custo}
           </span>
           {def.custoVerba ? (
             <span className="rounded-full bg-fam-verba px-2 py-0.5 text-[11px] font-bold text-[#0d2a10]">

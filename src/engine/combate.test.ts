@@ -25,7 +25,7 @@ const base: ParamsCombate = {
 function comMao(defIds: string[], extra: Partial<CombateState> = {}, params: Partial<ParamsCombate> = {}): CombateState {
   const s = iniciarCombate({ ...base, ...params });
   const mao = defIds.map((defId, i) => ({ uid: `t${i}`, defId }));
-  return { ...s, mao, compra: [], descarte: [], ...extra };
+  return { ...s, mao, compra: [], descarte: [], problema: 40, problemaMax: 40, ...extra };
 }
 
 describe('início da semana', () => {
@@ -34,7 +34,7 @@ describe('início da semana', () => {
     expect(s.mao).toHaveLength(5);
     expect(s.compra).toHaveLength(PORTELA.baralhoInicial.length - 5);
     expect(s.energia).toBe(3);
-    expect(s.problema).toBe(40);
+    expect(s.problema).toBe(s.problemaMax);
     expect(s.status).toBe('emCurso');
   });
 
@@ -98,11 +98,11 @@ describe('cartas', () => {
     expect(s.material).toBe(0);
   });
 
-  it('Refrão que Explode resolve igual à Empolgação sem consumir', () => {
-    let s = comMao(['refrao-que-explode'], { empolgacao: 9 });
+  it('Refrão que Explode dobra a Empolgação e exaure', () => {
+    let s = comMao(['refrao-que-explode'], { empolgacao: 5 });
     s = jogarCarta(s, 't0');
-    expect(s.problema).toBe(31);
-    expect(s.empolgacao).toBe(9);
+    expect(s.empolgacao).toBe(10);
+    expect(s.exaustas).toHaveLength(1);
   });
 
   it('cartas de Verba gastam o caixa e são bloqueadas sem dinheiro', () => {
@@ -132,7 +132,51 @@ describe('cartas', () => {
   });
 });
 
+describe('Empolgação (como o veneno)', () => {
+  it('resolve sozinha no fim do turno e cai 1', () => {
+    let s = comMao(['chamada-do-interprete']);
+    s = jogarCarta(s, 't0');
+    expect(s.empolgacao).toBe(3);
+    s = encerrarTurno(s);
+    expect(s.problema).toBe(s.problemaMax - 3);
+    expect(s.empolgacao).toBe(2);
+  });
+
+  it('pode vencer a semana antes do desafio agir', () => {
+    const s = encerrarTurno(comMao([], { problema: 3, empolgacao: 5, comunidade: 75 }));
+    expect(s.status).toBe('vitoria');
+    expect(s.comunidade).toBe(75);
+  });
+});
+
 describe('vez do desafio', () => {
+  it('trava deixa as cartas da família mais caras só no próximo turno', () => {
+    let s = comMao([], {}, { desafioId: 'fornecedor-atrasou-o-ferro' });
+    s = encerrarTurno(s);
+    expect(s.travas.Barracao).toBe(1);
+    const riscado = { ...s, mao: [{ uid: 'r', defId: 'riscado-do-carnavalesco' }], energia: 2 };
+    expect(podeJogar(riscado, 'r').ok).toBe(false);
+    s = encerrarTurno({ ...s, mao: [] });
+    expect(s.travas.Barracao ?? 0).toBe(0);
+  });
+
+  it('papelada faz comprar uma carta a menos no próximo turno', () => {
+    let s = iniciarCombate({ ...base, desafioId: 'fiscalizacao-da-prefeitura', comunidade: 75 });
+    s = encerrarTurno(s); // estrago 11
+    expect(s.mao).toHaveLength(5);
+    s = encerrarTurno(s); // papelada
+    expect(s.mao).toHaveLength(4);
+  });
+
+  it('nenhum desafio recupera o Problema', () => {
+    let s = comMao([], { comunidade: 999, comunidadeMax: 999 }, { desafioId: 'incendio-no-barracao' });
+    for (let i = 0; i < 5 && s.status === 'emCurso'; i++) {
+      const antes = s.problema;
+      s = encerrarTurno({ ...s, mao: [] });
+      expect(s.problema).toBeLessThanOrEqual(antes);
+    }
+  });
+
   it('mostra o estrago previsto e a Proteção absorve primeiro', () => {
     let s = comMao(['jogo-de-cintura']);
     expect(estragoPrevisto(s)).toBe(7);

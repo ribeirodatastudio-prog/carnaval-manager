@@ -68,6 +68,14 @@ describe('temporada de treino', () => {
     }
   });
 
+  it('a receita semanal entra a cada semana, ganhando ou perdendo', () => {
+    const t = novaTemporada(PORTELA, 'receita');
+    const folga = { ...t, opcoes: [{ tipo: 'Folga' as const }] };
+    const depois = escolherOpcao(folga, 0);
+    expect(depois.caixa).toBe(t.caixa + PORTELA.receitaSemanal);
+    expect(depois.semana).toBe(2);
+  });
+
   it('a Comunidade passa de uma semana para a outra', () => {
     const t = jogarSemana(escolherOpcao(novaTemporada(PORTELA, 'c1'), 0));
     expect(t.comunidade).toBe(t.combate!.comunidade);

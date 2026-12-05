@@ -23,6 +23,7 @@ export interface ResultadoSemana {
 
 export interface Recompensa {
   cartas: string[];
+  /** Prêmio da vitória, além da receita semanal. */
   caixa: number;
   preparo: Partial<Record<Quesito, number>>;
 }
@@ -118,8 +119,7 @@ export function escolherOpcao(estado: TemporadaState, indice: number): Temporada
   if (opcao.tipo === 'Folga') {
     const cura = Math.round(t.comunidadeMax * FOLGA_CURA);
     t.comunidade = Math.min(t.comunidadeMax, t.comunidade + cura);
-    t.semana += 1;
-    gerarOpcoes(t);
+    avancarSemana(t);
     return t;
   }
 
@@ -171,9 +171,8 @@ function encerrarSemana(estado: TemporadaState, c: CombateState): TemporadaState
   if (c.status === 'derrota') {
     for (const q of d.quesitos) t.preparo[q] = Math.max(0, t.preparo[q] + PREPARO_DERROTA);
     t.combate = null;
-    t.semana += 1;
     t.status = 'escolhendo';
-    gerarOpcoes(t);
+    avancarSemana(t);
     return t;
   }
 
@@ -208,8 +207,14 @@ export function escolherRecompensa(estado: TemporadaState, cartaId: string | nul
   if (ultimo) ultimo.cartaEscolhida = cartaId;
   t.recompensa = null;
   t.combate = null;
-  t.semana += 1;
   t.status = 'escolhendo';
-  gerarOpcoes(t);
+  avancarSemana(t);
   return t;
+}
+
+/** Passa a semana: entra a receita fixa e saem as opções novas. */
+function avancarSemana(t: TemporadaState): void {
+  t.semana += 1;
+  t.caixa += t.escola.receitaSemanal;
+  gerarOpcoes(t);
 }

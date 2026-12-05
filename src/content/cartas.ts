@@ -7,7 +7,7 @@ import type { CartaDef } from '../engine/tipos';
  * - Axé: soma em toda Resolução.
  * - Cadência: soma na Resolução de cartas de Bateria; cartas de Bateria em sequência ficam mais fortes.
  * - Material: fichas geradas no barracão e convertidas em Resolução.
- * - Empolgação: acumula na semana e conta no desfile.
+ * - Empolgação: no fim de cada turno resolve sozinha o valor dela e cai 1 (como o veneno do StS).
  * - Verba: cartas pagas com o caixa da escola em vez de energia.
  * - Cansaço: carta de status que os desafios colocam no descarte.
  */
@@ -73,11 +73,11 @@ const lista: CartaDef[] = [
     custo: 1,
     tags: ['Canto'],
     efeitos: [
-      { k: 'empolgacao', n: 4 },
+      { k: 'empolgacao', n: 3 },
       { k: 'comprar', n: 1 },
     ],
     origem: 'Intérprete',
-    texto: 'Ganha 4 Empolgação. Compra 1 carta.',
+    texto: 'Ganha 3 Empolgação. Compra 1 carta.',
   },
   {
     id: 'riscado-do-carnavalesco',
@@ -294,13 +294,14 @@ const lista: CartaDef[] = [
   {
     id: 'refrao-que-explode',
     nome: 'Refrão que Explode',
-    tipo: 'Acao',
+    tipo: 'Habilidade',
     raridade: 'Incomum',
-    custo: 2,
+    custo: 1,
     tags: ['Canto'],
-    efeitos: [{ k: 'resolverPorEmpolgacao', fator: 1 }],
+    efeitos: [{ k: 'multiplicarEmpolgacao', fator: 2 }],
+    exaure: true,
     origem: 'Recompensa',
-    texto: 'Resolve igual à sua Empolgação. Não consome.',
+    texto: 'Dobra sua Empolgação. Exaure.',
   },
   {
     id: 'esquenta',
@@ -309,9 +310,9 @@ const lista: CartaDef[] = [
     raridade: 'Incomum',
     custo: 1,
     tags: ['Canto'],
-    efeitos: [{ k: 'porTurno', recurso: 'empolgacao', n: 3 }],
+    efeitos: [{ k: 'porTurno', recurso: 'empolgacao', n: 2 }],
     origem: 'Recompensa',
-    texto: 'Poder. No início de cada turno, ganha 3 Empolgação.',
+    texto: 'Poder. No início de cada turno, ganha 2 Empolgação.',
   },
 
   // ---------- Harmonia / Proteção / geral ----------
