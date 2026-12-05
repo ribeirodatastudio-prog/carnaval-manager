@@ -1,0 +1,156 @@
+/**
+ * Tipos da engine. Nada aqui depende de React ou do navegador.
+ */
+
+export type Quesito =
+  | 'Bateria'
+  | 'SambaEnredo'
+  | 'Harmonia'
+  | 'Evolucao'
+  | 'Enredo'
+  | 'AlegoriasAderecos'
+  | 'Fantasia'
+  | 'ComissaoDeFrente'
+  | 'MestreSalaPortaBandeira';
+
+export const QUESITOS: readonly Quesito[] = [
+  'Bateria',
+  'SambaEnredo',
+  'Harmonia',
+  'Evolucao',
+  'Enredo',
+  'AlegoriasAderecos',
+  'Fantasia',
+  'ComissaoDeFrente',
+  'MestreSalaPortaBandeira',
+];
+
+/** Famílias de carta. Usadas por condições e por Cadência. */
+export type Tag = 'Bateria' | 'Barracao' | 'Comunidade' | 'Canto' | 'Axe' | 'Verba' | 'Harmonia';
+
+export type Raridade = 'Inicial' | 'Comum' | 'Incomum' | 'Rara' | 'Status';
+
+/** Ação some no descarte; Poder fica ativo até o fim da semana e sai do baralho da semana; Status entope a mão. */
+export type TipoCarta = 'Acao' | 'Habilidade' | 'Poder' | 'Status';
+
+export type RecursoPorTurno = 'axe' | 'empolgacao' | 'protecao' | 'material';
+
+export type Condicao =
+  /** Quantas cartas com a tag foram jogadas no turno, contando a própria carta. */
+  | { k: 'tagJogadaNoTurno'; tag: Tag; minimo: number }
+  | { k: 'materialMinimo'; n: number };
+
+export type Efeito =
+  /** Reduz o Problema em valor + Axé (+ Cadência se a carta for de Bateria). */
+  | { k: 'resolver'; valor: number }
+  | { k: 'resolverPorMaterial'; porFicha: number; consome: boolean }
+  | { k: 'resolverPorEmpolgacao'; fator: number }
+  | { k: 'resolverPorBateriaNoTurno'; porCarta: number }
+  | { k: 'protecao'; valor: number }
+  | { k: 'comprar'; n: number }
+  | { k: 'energia'; n: number }
+  | { k: 'axe'; n: number }
+  | { k: 'cadencia'; n: number }
+  | { k: 'material'; n: number }
+  | { k: 'empolgacao'; n: number }
+  /** Positivo cura, negativo é custo em Comunidade. */
+  | { k: 'comunidade'; n: number }
+  /** Efeito de Poder: repete no início de cada turno. */
+  | { k: 'porTurno'; recurso: RecursoPorTurno; n: number }
+  | { k: 'se'; cond: Condicao; entao: Efeito[] };
+
+export interface CartaDef {
+  id: string;
+  nome: string;
+  tipo: TipoCarta;
+  raridade: Raridade;
+  /** Energia. */
+  custo: number;
+  /** Custo em reais, para cartas de Verba. */
+  custoVerba?: number;
+  tags: Tag[];
+  efeitos: Efeito[];
+  /** Sai do combate depois de jogada. */
+  exaure?: boolean;
+  /** Efeitos aplicados se a carta ainda estiver na mão no fim do turno (cartas de Status). */
+  fimDeTurnoNaMao?: Efeito[];
+  /** De onde a carta vem: staff, identidade, enredo, recompensa. */
+  origem: string;
+  texto: string;
+}
+
+export type AcaoDesafio =
+  | { k: 'estrago'; valor: number; vezes?: number }
+  | { k: 'cansaco'; n: number }
+  | { k: 'reforco'; valor: number }
+  | { k: 'pressao'; n: number };
+
+export type TipoDesafio = 'Comum' | 'Crise';
+
+export interface DesafioDef {
+  id: string;
+  nome: string;
+  descricao: string;
+  tipo: TipoDesafio;
+  problema: number;
+  /** Número de turnos que o jogador tem para zerar o Problema. */
+  prazo: number;
+  quesitos: Quesito[];
+  /** Sequência de intenções, repetida em ciclo. Cada intenção é um conjunto de ações no mesmo turno. */
+  padrao: AcaoDesafio[][];
+}
+
+export interface CartaInst {
+  uid: string;
+  defId: string;
+}
+
+export type StatusCombate = 'emCurso' | 'vitoria' | 'derrota' | 'demitido';
+
+export interface CombateState {
+  rng: number;
+  desafioId: string;
+  problema: number;
+  problemaMax: number;
+  prazo: number;
+  turno: number;
+  intencaoIdx: number;
+  pressao: number;
+  cansacoAdicionado: number;
+
+  comunidade: number;
+  comunidadeMax: number;
+  comunidadeInicial: number;
+  caixa: number;
+  energia: number;
+  energiaMax: number;
+  protecao: number;
+
+  axe: number;
+  cadencia: number;
+  material: number;
+  empolgacao: number;
+  porTurno: Record<RecursoPorTurno, number>;
+
+  compra: CartaInst[];
+  mao: CartaInst[];
+  descarte: CartaInst[];
+  exaustas: CartaInst[];
+  jogadasNoTurno: Partial<Record<Tag, number>>;
+  proximoUid: number;
+
+  status: StatusCombate;
+  log: string[];
+}
+
+export interface EscolaDef {
+  id: string;
+  nome: string;
+  bandeira: string;
+  corPrincipal: string;
+  corSecundaria: string;
+  comunidadeMax: number;
+  caixaInicial: number;
+  energiaMax: number;
+  baralhoInicial: string[];
+}

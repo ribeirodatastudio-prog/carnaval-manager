@@ -1,0 +1,3446 @@
+{
+  "metadata": {
+    "versao": "3.0",
+    "ano_base": 2026,
+    "formula": {
+      "decaimento_k": 0.04,
+      "meia_vida_anos": 17.3,
+      "multiplicadores_por_divisao": {
+        "Grupo Especial": 1,
+        "Série Ouro": 0.25,
+        "Série Prata": 0.0625,
+        "Série Bronze": 0.015,
+        "Grupo de Avaliação": 0.004
+      },
+      "pesos_titulo_especial": [
+        18,
+        6
+      ],
+      "pesos_vice_especial": [
+        10,
+        3.5
+      ],
+      "escala": "1-195 (top 2 fixas em 195)",
+      "nota": "Título da Série Ouro vale 25% de um título do Especial"
+    },
+    "total_escolas": 84
+  },
+  "escolas": {
+    "Estação Primeira de Mangueira": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 275.1289886926983,
+      "prestige": 195,
+      "titulos": 20,
+      "titulos_2div": 0,
+      "vices": 19,
+      "vices_2div": 0,
+      "terceiros": 5,
+      "anos_no_especial": 40,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1932
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1933
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1934
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1940
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1949
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1950
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1954
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1960
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1961
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1967
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1968
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1973
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1984
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1984
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1986
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1987
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1998
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2002
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2016
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2019
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1935
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1936
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1939
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1941
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1943
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1944
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1945
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1946
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1947
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1955
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1963
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1966
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1969
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1972
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1975
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1976
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1978
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1988
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2003
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1997
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2001
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2004
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2007
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2011
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#e4267c",
+        "secundaria": "#02401b"
+      },
+      "logo": "/logos/estação_primeira_de_mangueira.jpg"
+    },
+    "Beija-Flor de Nilópolis": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 274.58659639285406,
+      "prestige": 195,
+      "titulos": 15,
+      "titulos_2div": 1,
+      "vices": 13,
+      "vices_2div": 2,
+      "terceiros": 5,
+      "anos_no_especial": 40,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1954
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1976
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1977
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1978
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1980
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1983
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1998
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2003
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2004
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2005
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2007
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2008
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2011
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2015
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2018
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2025
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1962
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1973
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1979
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1981
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1985
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1986
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1989
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1990
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1999
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2000
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2001
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2002
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2009
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2013
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2022
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1988
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1993
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1995
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1996
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2010
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#0000cc",
+        "secundaria": "#adadee"
+      },
+      "logo": "/logos/Bandeira_Beija-Flor_de_Nilópolis.png"
+    },
+    "Portela": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 242.59052840370728,
+      "prestige": 175,
+      "titulos": 22,
+      "titulos_2div": 0,
+      "vices": 13,
+      "vices_2div": 0,
+      "terceiros": 4,
+      "anos_no_especial": 39,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1935
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1939
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1941
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1942
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1943
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1944
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1945
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1946
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1947
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1951
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1953
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1957
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1958
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1959
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1960
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1962
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1964
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1966
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1970
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1980
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1984
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2017
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1932
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1934
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1937
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1949
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1950
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1956
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1971
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1974
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1977
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1982
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1983
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1984
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1995
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1987
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2009
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2014
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2016
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#002580",
+        "secundaria": "#d7d7e3"
+      },
+      "logo": "/logos/portela.jpg"
+    },
+    "Acadêmicos do Salgueiro": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 155.24194973575862,
+      "prestige": 134,
+      "titulos": 9,
+      "titulos_2div": 0,
+      "vices": 10,
+      "vices_2div": 0,
+      "terceiros": 3,
+      "anos_no_especial": 40,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1960
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1963
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1965
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1969
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1971
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1974
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1975
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1993
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2009
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1959
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1961
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1964
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1970
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1991
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1994
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2008
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2012
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2014
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2015
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1990
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2017
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2018
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#e3e3eb",
+        "secundaria": "#d1090b"
+      },
+      "logo": "/logos/acadêmicos_do_salgueiro.jpg"
+    },
+    "Imperatriz Leopoldinense": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 152.24628877209398,
+      "prestige": 132,
+      "titulos": 9,
+      "titulos_2div": 1,
+      "vices": 3,
+      "vices_2div": 4,
+      "terceiros": 5,
+      "anos_no_especial": 39,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1980
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1981
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1989
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1994
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1995
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1999
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2000
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2001
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2020
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2023
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1964
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1966
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1968
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1978
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1993
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1996
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2024
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1991
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1992
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1998
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2002
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2025
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#207f07",
+        "secundaria": "#eae6ed"
+      },
+      "logo": "/logos/imperatriz_leopoldinense.jpg"
+    },
+    "Império Serrano": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 142.7580314335121,
+      "prestige": 127,
+      "titulos": 9,
+      "titulos_2div": 5,
+      "vices": 10,
+      "vices_2div": 4,
+      "terceiros": 2,
+      "anos_no_especial": 23,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1948
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1949
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1950
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1951
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1955
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1956
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1960
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1972
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1982
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1998
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2000
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2008
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2017
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2022
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1953
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1954
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1957
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1958
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1962
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1965
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1967
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1968
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1973
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1979
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1984
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1993
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2012
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2024
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1986
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1987
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#008001",
+        "secundaria": "#8dbe8e"
+      },
+      "logo": "/logos/império_serrano.jpg"
+    },
+    "Mocidade Independente de Padre Miguel": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 108.21399048356017,
+      "prestige": 108,
+      "titulos": 6,
+      "titulos_2div": 1,
+      "vices": 5,
+      "vices_2div": 0,
+      "terceiros": 1,
+      "anos_no_especial": 40,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1958
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1979
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1985
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1990
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1991
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1996
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2017
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1980
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1984
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1987
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1992
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1997
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2020
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#00a03c",
+        "secundaria": "#00701a"
+      },
+      "logo": "/logos/mocidade_independente_de_padre_miguel.jpg"
+    },
+    "Unidos do Viradouro": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 103.57252212380013,
+      "prestige": 105,
+      "titulos": 3,
+      "titulos_2div": 3,
+      "vices": 2,
+      "vices_2div": 3,
+      "terceiros": 5,
+      "anos_no_especial": 27,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1990
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1997
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2014
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2018
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2020
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2024
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2011
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2013
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2017
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2019
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2023
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1994
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1999
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2000
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2006
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2022
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#eb0207",
+        "secundaria": "#000000"
+      },
+      "logo": "/logos/unidos_do_viradouro.png"
+    },
+    "Unidos da Tijuca": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 106.5095239744389,
+      "prestige": 107,
+      "titulos": 4,
+      "titulos_2div": 3,
+      "vices": 6,
+      "vices_2div": 1,
+      "terceiros": 1,
+      "anos_no_especial": 37,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1936
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1980
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1987
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1999
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2010
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2012
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2014
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1934
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1948
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1985
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2004
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2005
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2011
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2016
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2013
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#ffff00",
+        "secundaria": "#0000cc"
+      },
+      "logo": "/logos/unidos_da_tijuca.png"
+    },
+    "Acadêmicos do Grande Rio": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 90.89626971414422,
+      "prestige": 97,
+      "titulos": 1,
+      "titulos_2div": 1,
+      "vices": 5,
+      "vices_2div": 1,
+      "terceiros": 5,
+      "anos_no_especial": 32,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1992
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2022
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1990
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2006
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2007
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2010
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2020
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2025
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2003
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2005
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2008
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2015
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2024
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#00ac33",
+        "secundaria": "#cf0403"
+      },
+      "logo": "/logos/acadêmicos_do_grande_rio.png"
+    },
+    "Unidos de Vila Isabel": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 76.70044928068127,
+      "prestige": 88,
+      "titulos": 3,
+      "titulos_2div": 2,
+      "vices": 1,
+      "vices_2div": 3,
+      "terceiros": 4,
+      "anos_no_especial": 36,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1979
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1988
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2004
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2006
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2013
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1956
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1965
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1980
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2002
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1985
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2012
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2019
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2023
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#009de0",
+        "secundaria": "#03c9f6"
+      },
+      "logo": "/logos/unidos_de_vila_isabel.jpg"
+    },
+    "Estácio de Sá": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 42.460454103632,
+      "prestige": 62,
+      "titulos": 1,
+      "titulos_2div": 8,
+      "vices": 0,
+      "vices_2div": 2,
+      "terceiros": 0,
+      "anos_no_especial": 16,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1967
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1973
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1978
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1981
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1983
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1992
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2006
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2015
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2019
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2014
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2025
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#ed0005",
+        "secundaria": "#e3e8ee"
+      },
+      "logo": "/logos/Bandeira_do_GRES_Estácio_de_Sá.png"
+    },
+    "União da Ilha do Governador": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 29.122809835065436,
+      "prestige": 49,
+      "titulos": 0,
+      "titulos_2div": 2,
+      "vices": 1,
+      "vices_2div": 2,
+      "terceiros": 1,
+      "anos_no_especial": 27,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1974
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2009
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1980
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2003
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2005
+          }
+        ],
+        "terceiros": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1989
+          }
+        ]
+      },
+      "cores": {
+        "primaria": "#e70f12",
+        "secundaria": "#e4e7f0"
+      },
+      "logo": "/logos/união_da_ilha_do_governador.jpg"
+    },
+    "São Clemente": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 27.365648316114928,
+      "prestige": 48,
+      "titulos": 0,
+      "titulos_2div": 4,
+      "vices": 0,
+      "vices_2div": 5,
+      "terceiros": 0,
+      "anos_no_especial": 21,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1966
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2003
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2007
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2010
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1986
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1994
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1998
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2001
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2006
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#000000",
+        "secundaria": "#f3e500"
+      },
+      "logo": "/logos/são_clemente.png"
+    },
+    "Unidos do Porto da Pedra": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 22.699518469791098,
+      "prestige": 43,
+      "titulos": 0,
+      "titulos_2div": 3,
+      "vices": 0,
+      "vices_2div": 2,
+      "terceiros": 0,
+      "anos_no_especial": 16,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1995
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2001
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2023
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1999
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2022
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2015
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#c60001",
+        "secundaria": "#ef0512"
+      },
+      "logo": "/logos/unidos_do_porto_da_pedra.jpg"
+    },
+    "Unidos de Padre Miguel": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 21.839117860418312,
+      "prestige": 42,
+      "titulos": 0,
+      "titulos_2div": 2,
+      "vices": 0,
+      "vices_2div": 7,
+      "terceiros": 0,
+      "anos_no_especial": 1,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1959
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2024
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1963
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1970
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2015
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2016
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2018
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2020
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2023
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#d50000",
+        "secundaria": "#efb0b0"
+      },
+      "logo": "/logos/unidos_de_padre_miguel.png"
+    },
+    "Caprichosos de Pilares": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 17.84740339256109,
+      "prestige": 37,
+      "titulos": 0,
+      "titulos_2div": 2,
+      "vices": 0,
+      "vices_2div": 3,
+      "terceiros": 0,
+      "anos_no_especial": 21,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1960
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1982
+          },
+          {
+            "divisao": "Série Bronze",
+            "ano": 2020
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1954
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1997
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2007
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e2e4ed",
+        "secundaria": "#000032"
+      },
+      "logo": "/logos/caprichosos_de_pilares.png"
+    },
+    "Acadêmicos de Santa Cruz": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 17.030389475892548,
+      "prestige": 36,
+      "titulos": 0,
+      "titulos_2div": 5,
+      "vices": 0,
+      "vices_2div": 2,
+      "terceiros": 0,
+      "anos_no_especial": 5,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1965
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1969
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1989
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1996
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2002
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1984
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2004
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#009a39",
+        "secundaria": "#00731a"
+      },
+      "logo": "/logos/acadêmicos_de_santa_cruz.png"
+    },
+    "Tradição": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 16.856531234563384,
+      "prestige": 36,
+      "titulos": 0,
+      "titulos_2div": 3,
+      "vices": 0,
+      "vices_2div": 1,
+      "terceiros": 0,
+      "anos_no_especial": 14,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1991
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1993
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1997
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2024
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1987
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2016
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#aadcf5",
+        "secundaria": "#2081c6"
+      },
+      "logo": "/logos/gres_tradição.jpg"
+    },
+    "Império da Tijuca": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 15.91501522140198,
+      "prestige": 34,
+      "titulos": 0,
+      "titulos_2div": 4,
+      "vices": 0,
+      "vices_2div": 3,
+      "terceiros": 0,
+      "anos_no_especial": 5,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1964
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1970
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1976
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2013
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1981
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1983
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1995
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#00721a",
+        "secundaria": "#009f38"
+      },
+      "logo": "/logos/império_da_tijuca.jpg"
+    },
+    "Paraíso do Tuiuti": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 16.78029273726893,
+      "prestige": 36,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 1,
+      "vices_2div": 1,
+      "terceiros": 0,
+      "anos_no_especial": 9,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2016
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2000
+          },
+          {
+            "divisao": "Grupo Especial",
+            "ano": 2018
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#f1e70d",
+        "secundaria": "#0006d5"
+      },
+      "logo": "/logos/paraíso_do_tuiuti.png"
+    },
+    "Inocentes de Belford Roxo": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 8.3454773806164,
+      "prestige": 24,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 0,
+      "vices_2div": 1,
+      "terceiros": 0,
+      "anos_no_especial": 1,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2012
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2010
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e5e7f0",
+        "secundaria": "#bd0303"
+      },
+      "logo": "/logos/inocentes_de_belford_roxo.png"
+    },
+    "Unidos do Jacarezinho": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 9.935303607245157,
+      "prestige": 26,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 0,
+      "vices_2div": 3,
+      "terceiros": 0,
+      "anos_no_especial": 1,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1986
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2025
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1969
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1972
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1988
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#dee8f3",
+        "secundaria": "#ff8cca"
+      },
+      "logo": "/logos/unidos_do_jacarezinho.png"
+    },
+    "Em Cima da Hora": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 7.565547800458374,
+      "prestige": 22,
+      "titulos": 0,
+      "titulos_2div": 2,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 1,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1968
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1971
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2020
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e6e6e6",
+        "secundaria": "#010ce2"
+      },
+      "logo": "/logos/em_cima_da_hora.png"
+    },
+    "Renascer de Jacarepaguá": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 7.3384535365957335,
+      "prestige": 22,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 0,
+      "vices_2div": 1,
+      "terceiros": 0,
+      "anos_no_especial": 1,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2011
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2009
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2024
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#d60204",
+        "secundaria": "#f9fa00"
+      },
+      "logo": "/logos/renascer_de_jacarepaguá.png"
+    },
+    "Lins Imperial": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 6.666668684168165,
+      "prestige": 21,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 0,
+      "vices_2div": 1,
+      "terceiros": 0,
+      "anos_no_especial": 2,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1975
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2020
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1989
+          },
+          {
+            "divisao": "Série Bronze",
+            "ano": 2025
+          },
+          {
+            "divisao": "Série Bronze",
+            "ano": 2017
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#008e3f",
+        "secundaria": "#007020"
+      },
+      "logo": "/logos/lins_imperial.png"
+    },
+    "Vizinha Faladeira": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 8.05192350485663,
+      "prestige": 23,
+      "titulos": 1,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Grupo Especial",
+            "ano": 1937
+          },
+          {
+            "divisao": "Série Bronze",
+            "ano": 2016
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e3e7f7",
+        "secundaria": "#0836f0"
+      },
+      "logo": "/logos/vizinha_faladeira.png"
+    },
+    "Acadêmicos da Rocinha": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 9.109359041358267,
+      "prestige": 25,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 0,
+      "vices_2div": 2,
+      "terceiros": 0,
+      "anos_no_especial": 1,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2005
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2015
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1996
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 2008
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2019
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e4e6ef",
+        "secundaria": "#009614"
+      },
+      "logo": "/logos/acadêmicos_da_rocinha.png"
+    },
+    "Unidos de Bangu": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 7.320046770962095,
+      "prestige": 22,
+      "titulos": 0,
+      "titulos_2div": 2,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1957
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1962
+          },
+          {
+            "divisao": "Série Prata",
+            "ano": 2017
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#dd0102",
+        "secundaria": "#f48482"
+      },
+      "logo": "/logos/unidos_de_bangu.png"
+    },
+    "Acadêmicos de Niterói": {
+      "divisao_atual": "Grupo Especial",
+      "score_bruto": 4.38236831745697,
+      "prestige": 16,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2025
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#006dc8",
+        "secundaria": "#b5d2e2"
+      },
+      "logo": "/logos/acadêmicos_de_niterói.jpg"
+    },
+    "Unidos de Lucas": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 3.6330667271614887,
+      "prestige": 14,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 2,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1971
+          },
+          {
+            "divisao": "Série Ouro",
+            "ano": 1974
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#fb060f",
+        "secundaria": "#ffe5e6"
+      },
+      "logo": "/logos/unidos_de_lucas.png"
+    },
+    "Acadêmicos do Cubango": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 3.603148579865554,
+      "prestige": 14,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 1,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 2019
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#008f26",
+        "secundaria": "#006f08"
+      },
+      "logo": "/logos/acadêmicos_do_cubango.jpg"
+    },
+    "Leão de Nova Iguaçu": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 3.910842838654065,
+      "prestige": 15,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 1,
+      "terceiros": 0,
+      "anos_no_especial": 2,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2015
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1991
+          },
+          {
+            "divisao": "Série Bronze",
+            "ano": 2020
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#fee003",
+        "secundaria": "#e40000"
+      },
+      "logo": "/logos/leão_de_nova_iguaçu.png"
+    },
+    "Arranco do Engenho de Dentro": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 3.4,
+      "prestige": 14,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 1,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#060bce",
+        "secundaria": "#e5e6e4"
+      },
+      "logo": "/logos/Bandeira_do_GRES_Arranco.png"
+    },
+    "Acadêmicos do Engenho da Rainha": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 3.161801061901068,
+      "prestige": 13,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1953
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#ce0000",
+        "secundaria": "#dcdce6"
+      },
+      "logo": "/logos/acadêmicos_do_engenho_da_rainha.jpg"
+    },
+    "Arrastão de Cascadura": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 3.665961144777053,
+      "prestige": 14,
+      "titulos": 0,
+      "titulos_2div": 1,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Ouro",
+            "ano": 1977
+          },
+          {
+            "divisao": "Série Bronze",
+            "ano": 2022
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e0e4f3",
+        "secundaria": "#0d6a18"
+      },
+      "logo": "/logos/arrastão_de_cascadura.png"
+    },
+    "Botafogo Samba Clube": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 3,
+      "prestige": 12,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2024
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#000000",
+        "secundaria": "#262626"
+      },
+      "logo": "/logos/botafogo_samba_clube.png"
+    },
+    "União do Parque Acari": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 3,
+      "prestige": 12,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2023
+          },
+          {
+            "divisao": "Série Bronze",
+            "ano": 2019
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#ffcb00",
+        "secundaria": "#dee8f1"
+      },
+      "logo": "/logos/união_do_parque_acari.jpg"
+    },
+    "Acadêmicos de Vigário Geral": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 3,
+      "prestige": 12,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2019
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2022
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#df0303",
+        "secundaria": "#0309b2"
+      },
+      "logo": "/logos/acadêmicos_de_vigário_geral.png"
+    },
+    "União de Maricá": {
+      "divisao_atual": "Série Ouro",
+      "score_bruto": 3,
+      "prestige": 12,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2023
+          },
+          {
+            "divisao": "Série Bronze",
+            "ano": 2018
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#f8cd1c",
+        "secundaria": "#de0d2c"
+      },
+      "logo": "/logos/união_de_maricá.png"
+    },
+    "Chatuba de Mesquita": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.642503843772697,
+      "prestige": 9,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2024
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e1e4ed",
+        "secundaria": "#006000"
+      },
+      "logo": "/logos/chatuba_de_mesquita.png"
+    },
+    "Unidos de Santa Tereza": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.5,
+      "prestige": 8,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#0008ba",
+        "secundaria": "#041ce0"
+      },
+      "logo": "/logos/Bandeira_do_GRES_Unidos_da_Vila_Santa_Tereza.png"
+    },
+    "Independentes de Olaria": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.5,
+      "prestige": 8,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e6d5df",
+        "secundaria": "#24348c"
+      },
+      "logo": "/logos/independentes_de_olaria.jpg"
+    },
+    "Flamanguaça": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 2.343411694328659,
+      "prestige": 11,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2023
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2024
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#010101",
+        "secundaria": "#363435"
+      },
+      "logo": "/logos/fla_manguaça.jpg"
+    },
+    "Feitiço Carioca": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.5,
+      "prestige": 8,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#19a3ee",
+        "secundaria": "#2f98cb"
+      },
+      "logo": "/logos/feitiço_carioca.jpg"
+    },
+    "Alegria do Vilar": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.642503843772697,
+      "prestige": 9,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2024
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#ffff00",
+        "secundaria": "#fd0000"
+      },
+      "logo": "/logos/alegria_do_vilar.png"
+    },
+    "Acadêmicos do Dendê": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.5,
+      "prestige": 8,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#0a0daa",
+        "secundaria": "#1312db"
+      },
+      "logo": "/logos/acadêmicos_do_dendê.png"
+    },
+    "Império da Uva": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 2.3351117831176618,
+      "prestige": 11,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2019
+          }
+        ],
+        "vices": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2025
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#054c00",
+        "secundaria": "#e1dcf2"
+      },
+      "logo": "/logos/império_da_uva.jpg"
+    },
+    "Mocidade Unida do Santa Marta": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.5,
+      "prestige": 8,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#000000",
+        "secundaria": "#03a0f0"
+      },
+      "logo": "/logos/mocidade_unida_do_santa_marta.png"
+    },
+    "Siri de Ramos": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.623299531114685,
+      "prestige": 9,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2018
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e0e0de",
+        "secundaria": "#039533"
+      },
+      "logo": "/logos/siri_de_ramos.jpg"
+    },
+    "Independente da Praça da Bandeira": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.5,
+      "prestige": 8,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#cfc5bb",
+        "secundaria": "#012a00"
+      },
+      "logo": "/logos/independente_da_praça_da_bandeira.png"
+    },
+    "Acadêmicos do Engenho Novo": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.5,
+      "prestige": 8,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#feef0a",
+        "secundaria": "#322f87"
+      },
+      "logo": "/logos/unidos_do_engenho_novo.png"
+    },
+    "Acadêmicos da Abolição": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.5,
+      "prestige": 8,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#dcdce6",
+        "secundaria": "#033f10"
+      },
+      "logo": "/logos/acadêmicos_da_abolição.png"
+    },
+    "Tubarão de Mesquita": {
+      "divisao_atual": "Série Prata",
+      "score_bruto": 1.6389747425799228,
+      "prestige": 9,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2023
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#060809",
+        "secundaria": "#e5e5e5"
+      },
+      "logo": "/logos/tubarão_de_mesquita.png"
+    },
+    "Boi da Ilha do Governador": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 1.0561609423495946,
+      "prestige": 6,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2024
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#000000",
+        "secundaria": "#e6e7f0"
+      },
+      "logo": "/logos/boi_da_ilha_do_governador.png"
+    },
+    "Sereno de Campo Grande": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e6e6f3",
+        "secundaria": "#0c1ccc"
+      },
+      "logo": "/logos/sereno_de_campo_grande.png"
+    },
+    "Imperadores Rubro-Negro": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#080808",
+        "secundaria": "#7d0c0e"
+      },
+      "logo": "/logos/imperadores_rubro_negro.png"
+    },
+    "Flor da Mina do Andaraí": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#d70304",
+        "secundaria": "#00aa34"
+      },
+      "logo": "/logos/flor_da_mina_do_andaraí.png"
+    },
+    "Bangay": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#000000",
+        "secundaria": "#fd018a"
+      },
+      "logo": "/logos/bangay.png"
+    },
+    "Acadêmicos do Viradouro": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#eb0207",
+        "secundaria": "#000000"
+      },
+      "logo": "/logos/acadêmicos_do_viradouro.png"
+    },
+    "Unidos da Barra da Tijuca": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#01a54e",
+        "secundaria": "#0268b3"
+      },
+      "logo": "/logos/unidos_da_barra_da_tijuca.jpg"
+    },
+    "Alegria de Copacabana": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#a00000",
+        "secundaria": "#ec3237"
+      },
+      "logo": "/logos/alegria_de_copacabana.jpeg"
+    },
+    "Império de Nova Iguaçu": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 1.0561609423495946,
+      "prestige": 6,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2024
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#1c9bbc",
+        "secundaria": "#ce943e"
+      },
+      "logo": "/logos/imperio_de_nova_iguaçu.jpg"
+    },
+    "Unidos do Realengo": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#0306c2",
+        "secundaria": "#e2d855"
+      },
+      "logo": "/logos/unidos_do_realengo.png"
+    },
+    "Concentra Imperial": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#cb0610",
+        "secundaria": "#cd9a31"
+      },
+      "logo": "/logos/concentra_imperial.jpg"
+    },
+    "União do Parque Curicica": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 1.0629420990474183,
+      "prestige": 6,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2025
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e6e4ea",
+        "secundaria": "#0001b9"
+      },
+      "logo": "/logos/união_do_parque_curicica.png"
+    },
+    "Unidos da Vila Rica": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#000a80",
+        "secundaria": "#fff115"
+      },
+      "logo": "/logos/Bandeira_do_GRES_Unidos_da_Villa_Rica.png"
+    },
+    "Mocidade Unida de Jacarepaguá": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#07723a",
+        "secundaria": "#d1e4da"
+      },
+      "logo": "/logos/unidos_de_jacarepagua.jpg"
+    },
+    "Acadêmicos de Jacarepaguá": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#00532f",
+        "secundaria": "#363581"
+      },
+      "logo": "/logos/acadêmicos_de_jacarepaguá.png"
+    },
+    "União de Cosmos": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#087609",
+        "secundaria": "#e0e0f0"
+      },
+      "logo": "/logos/Bandeira_do_GRES_Unidos_de_Cosmos.png"
+    },
+    "Raça Rubro-Negra": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#d92b34",
+        "secundaria": "#000000"
+      },
+      "logo": "/logos/raça_rubro_negra.png"
+    },
+    "Gato de Bonsucesso": {
+      "divisao_atual": "Série Bronze",
+      "score_bruto": 0.8,
+      "prestige": 5,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#0004c0",
+        "secundaria": "#dedeea"
+      },
+      "logo": "/logos/gato_de_bonsucesso.png"
+    },
+    "Império de Padre Miguel": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#009900",
+        "secundaria": "#e4e4e4"
+      },
+      "logo": "/logos/imperio_de_padre_miguel.jpg"
+    },
+    "Rosa de Ouro": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#ad7173",
+        "secundaria": "#a5999d"
+      },
+      "logo": "/logos/rosa_de_ouro.jpg"
+    },
+    "Coroado de Jacarepaguá": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.4178562044884748,
+      "prestige": 3,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [
+          {
+            "divisao": "Série Bronze",
+            "ano": 2016
+          }
+        ],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#f3e00c",
+        "secundaria": "#272421"
+      },
+      "logo": "/logos/coroado_de_jacarepaguá.png"
+    },
+    "Flor da Cidade": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#d10415",
+        "secundaria": "#cabba4"
+      },
+      "logo": "/logos/flor_da_cidade.jpg"
+    },
+    "Mocidade Unida da Cidade de Deus": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#0e0e8f",
+        "secundaria": "#d7d8e6"
+      },
+      "logo": "/logos/mocidade_unida_da_cidade_de_deus.png"
+    },
+    "Arame de Ricardo": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#0387e8",
+        "secundaria": "#e5e6ef"
+      },
+      "logo": "/logos/arame_de_ricardo.png"
+    },
+    "Novo Império": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#003dba",
+        "secundaria": "#dfdfdf"
+      },
+      "logo": "/logos/novo_imperio.jpg"
+    },
+    "Juventude Imperial": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#005200",
+        "secundaria": "#e6e5e3"
+      },
+      "logo": "/logos/juventude_imperial.jpeg"
+    },
+    "Império Ricardense": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#e5c200",
+        "secundaria": "#d8dcf0"
+      },
+      "logo": "/logos/império_ricardense.png"
+    },
+    "Mocidade Independente do Estácio": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      }
+    },
+    "Acadêmicos do Sossego": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 1.1777400345267295,
+      "prestige": 7,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [
+          {
+            "divisao": "Série Prata",
+            "ano": 2016
+          }
+        ],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#0a1a9e",
+        "secundaria": "#e6e6ed"
+      },
+      "logo": "/logos/Bandeira_do_GRES_Acadêmicos_do_Sossego.png"
+    },
+    "Unidos de São Carlos": {
+      "divisao_atual": "Grupo de Avaliação",
+      "score_bruto": 0.3,
+      "prestige": 1,
+      "titulos": 0,
+      "titulos_2div": 0,
+      "vices": 0,
+      "vices_2div": 0,
+      "terceiros": 0,
+      "anos_no_especial": 0,
+      "historico": {
+        "titulos": [],
+        "vices": [],
+        "terceiros": []
+      },
+      "cores": {
+        "primaria": "#000000",
+        "secundaria": "#d8d8d8"
+      },
+      "logo": "/logos/união_de_são_carlos.jpg"
+    }
+  }
+}
