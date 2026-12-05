@@ -10,10 +10,16 @@ interface Props {
   motivo?: string;
   atalho?: number;
   tamanho?: 'mao' | 'grande';
+  /** Custo de energia com as travas do desafio, quando diferente do custo da carta. */
+  custoAtual?: number;
+  /** Quanto a carta resolve se for jogada agora (com Axé, Cadência, Material). */
+  resolveAgora?: { agora: number; base: number } | null;
+  onFoco?: (foco: boolean) => void;
 }
 
 /** A carta é a peça visual principal do jogo: faixa na cor da família, custo em paetê. */
-export default function Carta({ def, onClick, desabilitada, motivo, atalho, tamanho = 'mao' }: Props) {
+export default function Carta({ def, onClick, desabilitada, motivo, atalho, tamanho = 'mao', custoAtual, resolveAgora, onFoco }: Props) {
+  const custo = custoAtual ?? def.custo;
   const fam = familia(def);
   const grande = tamanho === 'grande';
   const status = def.tipo === 'Status';
@@ -22,14 +28,19 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
     <button
       type="button"
       onClick={onClick}
-      disabled={desabilitada || !onClick}
+      onMouseEnter={() => onFoco?.(true)}
+      onMouseLeave={() => onFoco?.(false)}
+      onFocus={() => onFoco?.(true)}
+      onBlur={() => onFoco?.(false)}
+      disabled={!onClick}
+      aria-disabled={desabilitada}
       title={motivo}
-      aria-label={`${def.nome}. Custo ${def.custo}. ${def.texto}${motivo ? ` (${motivo})` : ''}`}
+      aria-label={`${def.nome}. Custo ${custo}. ${def.texto}${motivo ? ` (${motivo})` : ''}`}
       className={[
         'group relative flex shrink-0 flex-col overflow-hidden rounded-[14px] text-left',
         'bg-[#f7f5ef] text-[#141a2e] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.7)]',
         'transition-transform duration-150',
-        grande ? 'h-[264px] w-[188px]' : 'h-[214px] w-[150px]',
+        grande ? 'h-[276px] w-[188px]' : 'h-[232px] w-[150px]',
         onClick && !desabilitada ? 'cursor-pointer hover:-translate-y-3 focus-visible:-translate-y-3' : '',
         desabilitada ? 'opacity-45 saturate-50' : '',
         status ? 'bg-[#2b3040] text-prata' : '',
@@ -48,8 +59,10 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
       {/* Custo */}
       {!status && (
         <div className="absolute left-2.5 top-[30px] flex items-center gap-1">
-          <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#141a2e] bg-paete font-display text-[17px] font-bold text-[#141a2e]">
-            {def.custo}
+          <span
+            className={`grid h-8 w-8 place-items-center rounded-full border-2 border-[#141a2e] font-display text-[17px] font-bold ${custo > def.custo ? 'bg-rubro text-white' : 'bg-paete text-[#141a2e]'}`}
+          >
+            {custo}
           </span>
           {def.custoVerba ? (
             <span className="rounded-full bg-fam-verba px-2 py-0.5 text-[11px] font-bold text-[#0d2a10]">
@@ -70,6 +83,15 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
         </p>
         <p className={`mt-2 leading-snug ${grande ? 'text-[14px]' : 'text-[12.5px]'}`}>{def.texto}</p>
       </div>
+      {resolveAgora && (
+        <div
+          className={`mx-2 mb-2 rounded-lg px-2 py-1 text-center font-display text-[14px] font-bold ${
+            resolveAgora.agora > resolveAgora.base ? 'bg-folha/20 text-[#0f5c40]' : 'bg-[#141a2e]/8 text-[#141a2e]/80'
+          }`}
+        >
+          Resolve agora: {resolveAgora.agora}
+        </div>
+      )}
       {def.raridade === 'Rara' && <div className="h-1.5 w-full bg-paete" aria-hidden />}
       {def.raridade === 'Incomum' && <div className="h-1.5 w-full bg-fam-comunidade" aria-hidden />}
     </button>

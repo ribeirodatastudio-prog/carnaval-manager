@@ -44,7 +44,8 @@ export type Efeito =
   /** Reduz o Problema em valor + Axé (+ Cadência se a carta for de Bateria). */
   | { k: 'resolver'; valor: number }
   | { k: 'resolverPorMaterial'; porFicha: number; consome: boolean }
-  | { k: 'resolverPorEmpolgacao'; fator: number }
+  /** Multiplica a Empolgação atual. */
+  | { k: 'multiplicarEmpolgacao'; fator: number }
   | { k: 'resolverPorBateriaNoTurno'; porCarta: number }
   | { k: 'protecao'; valor: number }
   | { k: 'comprar'; n: number }
@@ -82,7 +83,10 @@ export interface CartaDef {
 export type AcaoDesafio =
   | { k: 'estrago'; valor: number; vezes?: number }
   | { k: 'cansaco'; n: number }
-  | { k: 'reforco'; valor: number }
+  /** Cartas com a tag custam +n de energia no próximo turno do jogador. */
+  | { k: 'trava'; tag: Tag; n: number }
+  /** O jogador compra n cartas a menos no próximo turno. */
+  | { k: 'papelada'; n: number }
   | { k: 'pressao'; n: number };
 
 export type TipoDesafio = 'Comum' | 'Crise';
@@ -129,8 +133,12 @@ export interface CombateState {
   axe: number;
   cadencia: number;
   material: number;
+  /** Como o veneno do StS: no fim de cada turno do jogador, resolve o valor dela e cai 1. */
   empolgacao: number;
   porTurno: Record<RecursoPorTurno, number>;
+  travas: Partial<Record<Tag, number>>;
+  travasProximo: Partial<Record<Tag, number>>;
+  menosCompraProximo: number;
 
   compra: CartaInst[];
   mao: CartaInst[];
@@ -143,6 +151,24 @@ export interface CombateState {
   log: string[];
 }
 
+/**
+ * Patuá: relíquia passiva.
+ * - Escola: o patuá inicial, permanente, que diferencia uma escola da outra.
+ * - Temporada: ganho em crises; dura até o fim da temporada.
+ */
+export interface PatuaDef {
+  id: string;
+  nome: string;
+  tipo: 'Escola' | 'Temporada';
+  texto: string;
+  /** Aplicados no começo de cada semana, depois da primeira compra. */
+  inicioSemana?: Efeito[];
+  /** Comunidade recuperada ao vencer uma semana. */
+  curaVitoria?: number;
+  /** Receita semanal extra, em reais. */
+  receitaExtra?: number;
+}
+
 export interface EscolaDef {
   id: string;
   nome: string;
@@ -151,6 +177,9 @@ export interface EscolaDef {
   corSecundaria: string;
   comunidadeMax: number;
   caixaInicial: number;
+  /** Repasse da liga e patrocínio que entra toda semana, ganhando ou perdendo. */
+  receitaSemanal: number;
   energiaMax: number;
   baralhoInicial: string[];
+  patuaInicial: string;
 }

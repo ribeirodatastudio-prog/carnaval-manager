@@ -1,4 +1,5 @@
 import { CRISES, DESAFIOS_COMUNS, desafio } from '../content/desafios';
+import { PATUAS_TEMPORADA, patua } from '../content/patuas';
 import { aplicarAcao, iniciarCombate, type AcaoCombate } from './combate';
 import { PITY_INICIAL, sortearOferta } from './recompensas';
 import { escolher, inteiro, proximo, semente as gerarSemente } from './rng';
@@ -23,8 +24,11 @@ export interface ResultadoSemana {
 
 export interface Recompensa {
   cartas: string[];
+  /** Prêmio da vitória, além da receita semanal. */
   caixa: number;
   preparo: Partial<Record<Quesito, number>>;
+  /** Patuá de temporada ganho nas crises. */
+  patua: string | null;
 }
 
 export type StatusTemporada = 'escolhendo' | 'semana' | 'recompensa' | 'demitido';
@@ -38,6 +42,7 @@ export interface TemporadaState {
   comunidadeMax: number;
   caixa: number;
   baralho: string[];
+  patuas: string[];
   preparo: Record<Quesito, number>;
   empolgacaoGuardada: number;
   pity: number;
@@ -68,6 +73,7 @@ export function novaTemporada(escola: EscolaDef, semente: string): TemporadaStat
     comunidadeMax: escola.comunidadeMax,
     caixa: escola.caixaInicial,
     baralho: [...escola.baralhoInicial],
+    patuas: [escola.patuaInicial],
     preparo,
     empolgacaoGuardada: 0,
     pity: PITY_INICIAL,
@@ -118,8 +124,7 @@ export function escolherOpcao(estado: TemporadaState, indice: number): Temporada
   if (opcao.tipo === 'Folga') {
     const cura = Math.round(t.comunidadeMax * FOLGA_CURA);
     t.comunidade = Math.min(t.comunidadeMax, t.comunidade + cura);
-    t.semana += 1;
-    gerarOpcoes(t);
+    avancarSemana(t);
     return t;
   }
 
@@ -133,6 +138,7 @@ export function escolherOpcao(estado: TemporadaState, indice: number): Temporada
     comunidadeMax: t.comunidadeMax,
     caixa: t.caixa,
     energiaMax: t.escola.energiaMax,
+    patuas: t.patuas,
   });
   t.status = 'semana';
   return t;
@@ -171,9 +177,8 @@ function encerrarSemana(estado: TemporadaState, c: CombateState): TemporadaState
   if (c.status === 'derrota') {
     for (const q of d.quesitos) t.preparo[q] = Math.max(0, t.preparo[q] + PREPARO_DERROTA);
     t.combate = null;
-    t.semana += 1;
     t.status = 'escolhendo';
-    gerarOpcoes(t);
+    avancarSemana(t);
     return t;
   }
 
@@ -193,7 +198,19 @@ function encerrarSemana(estado: TemporadaState, c: CombateState): TemporadaState
   t.rng = oferta.rng;
   t.pity = oferta.pity;
 
-  t.recompensa = { cartas: oferta.cartas, caixa: dinheiro.valor * 1000, preparo };
+  const cura = t.patuas.reduce((n, id) => n + (patua(id).curaVitoria ?? 0), 0);
+  if (cura > 0) t.comunidade = Math.min(t.comunidadeMax, t.comunidade + cura);
+
+  let novoPatua: string | null = null;
+  const disponiveis = PATUAS_TEMPORADA.filter((p) => !t.patuas.includes(p.id));
+  if (d.tipo === 'Crise' && disponiveis.length > 0) {
+    const e = escolher(t.rng, disponiveis);
+    t.rng = e.rng;
+    novoPatua = e.valor.id;
+    t.patuas.push(novoPatua);
+  }
+
+  t.recompensa = { cartas: oferta.cartas, caixa: dinheiro.valor * 1000, preparo, patua: novoPatua };
   t.status = 'recompensa';
   return t;
 }
@@ -208,8 +225,18 @@ export function escolherRecompensa(estado: TemporadaState, cartaId: string | nul
   if (ultimo) ultimo.cartaEscolhida = cartaId;
   t.recompensa = null;
   t.combate = null;
-  t.semana += 1;
   t.status = 'escolhendo';
-  gerarOpcoes(t);
+  avancarSemana(t);
   return t;
+}
+
+export function receitaSemanal(t: TemporadaState): number {
+  return t.escola.receitaSemanal + t.patuas.reduce((n, id) => n + (patua(id).receitaExtra ?? 0), 0);
+}
+
+/** Passa a semana: entra a receita fixa e saem as opções novas. */
+function avancarSemana(t: TemporadaState): void {
+  t.semana += 1;
+  t.caixa += receitaSemanal(t);
+  gerarOpcoes(t);
 }

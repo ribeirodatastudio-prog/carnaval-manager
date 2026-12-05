@@ -1,13 +1,15 @@
 /**
- * Simulador sem interface. Uso: npm run sim [-- --semanas 300 --temporadas 500]
+ * Simulador sem interface. Uso: npm run sim [-- --semanas 300 --temporadas 500 --impacto 400]
  *
- * Parte A: cada desafio jogado várias vezes com o baralho inicial e Comunidade cheia.
- * Parte B: temporadas de treino com o bot escolhendo caminhos e recompensas.
+ * A. Cada desafio jogado várias vezes com o baralho inicial e Comunidade cheia.
+ * B. Temporadas de treino com o bot escolhendo caminhos e recompensas (desgaste acumulado).
+ * C. Impacto de cada carta: baralho inicial + a carta, contra o baralho inicial puro,
+ *    nas mesmas sementes. Mesma régua da análise do StS2 (delta de dano e de turnos por luta).
  * Gera sim/relatorio.md. Os números são evidência para o design, não conclusão.
  */
 import { writeFileSync } from 'node:fs';
-import { CARTAS } from '../src/content/cartas';
-import { DESAFIOS } from '../src/content/desafios';
+import { CARTAS, POOL_RECOMPENSA } from '../src/content/cartas';
+import { DESAFIOS, DESAFIOS_COMUNS } from '../src/content/desafios';
 import { PORTELA } from '../src/content/escolas';
 import { encerrarTurno, iniciarCombate, jogarCarta } from '../src/engine/combate';
 import { escolher, inteiro, proximo, semente } from '../src/engine/rng';
@@ -22,6 +24,7 @@ const arg = (nome: string, padrao: number) => {
 };
 const SEMANAS_POR_DESAFIO = arg('semanas', 300);
 const TEMPORADAS = arg('temporadas', 500);
+const IMPACTO = arg('impacto', 400);
 const LIMITE_SEMANAS = 15;
 
 function jogarCombate(inicial: CombateState): CombateState {
@@ -35,50 +38,56 @@ function jogarCombate(inicial: CombateState): CombateState {
   return s;
 }
 
+function semanaIsolada(desafioId: string, baralho: readonly string[], chave: string): CombateState {
+  return jogarCombate(
+    iniciarCombate({
+      rng: semente(chave),
+      desafioId,
+      baralho,
+      comunidade: PORTELA.comunidadeMax,
+      comunidadeMax: PORTELA.comunidadeMax,
+      caixa: PORTELA.caixaInicial,
+      energiaMax: PORTELA.energiaMax,
+      patuas: [PORTELA.patuaInicial],
+    }),
+  );
+}
+
 const pct = (n: number, d: number) => (d === 0 ? '–' : `${((100 * n) / d).toFixed(0)}%`);
 const media = (xs: number[]) => (xs.length === 0 ? 0 : xs.reduce((a, b) => a + b, 0) / xs.length);
+const sinal = (x: number, casas = 1) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x).toFixed(casas)}`;
 const t0 = Date.now();
+let totalSemanas = 0;
 
 // ---------------------------------------------------------------------------
-// Parte A: semanas isoladas
+// A. Semanas isoladas
 // ---------------------------------------------------------------------------
 const linhasA: string[] = [];
-let totalSemanas = 0;
 for (const d of Object.values(DESAFIOS)) {
   let vit = 0;
-  let dem = 0;
+  let porPrazo = 0;
   const turnos: number[] = [];
   const perda: number[] = [];
   for (let i = 0; i < SEMANAS_POR_DESAFIO; i++) {
-    const fim = jogarCombate(
-      iniciarCombate({
-        rng: semente(`${d.id}-${i}`),
-        desafioId: d.id,
-        baralho: PORTELA.baralhoInicial,
-        comunidade: PORTELA.comunidadeMax,
-        comunidadeMax: PORTELA.comunidadeMax,
-        caixa: PORTELA.caixaInicial,
-        energiaMax: PORTELA.energiaMax,
-      }),
-    );
+    const fim = semanaIsolada(d.id, PORTELA.baralhoInicial, `${d.id}-${i}`);
     totalSemanas++;
     if (fim.status === 'vitoria') vit++;
-    if (fim.status === 'demitido') dem++;
+    if (fim.status === 'derrota') porPrazo++;
     turnos.push(fim.turno);
     perda.push(fim.comunidadeInicial - fim.comunidade);
   }
   linhasA.push(
-    `| ${d.nome} | ${d.tipo} | ${d.problema} | ${d.prazo} | ${pct(vit, SEMANAS_POR_DESAFIO)} | ${media(turnos).toFixed(1)} | ${media(perda).toFixed(1)} | ${pct(dem, SEMANAS_POR_DESAFIO)} |`,
+    `| ${d.nome} | ${d.tipo} | ${d.problema} | ${d.prazo} | ${pct(vit, SEMANAS_POR_DESAFIO)} | ${pct(porPrazo, SEMANAS_POR_DESAFIO)} | ${media(turnos).toFixed(1)} | ${media(perda).toFixed(1)} (${pct(media(perda), PORTELA.comunidadeMax)}) |`,
   );
 }
 
 // ---------------------------------------------------------------------------
-// Parte B: temporadas de treino
+// B. Temporadas de treino
 // ---------------------------------------------------------------------------
 const semanasSobrevividas: number[] = [];
-const escolhas: Record<string, number> = {};
-const ofertas: Record<string, number> = {};
-const comCarta: Record<string, { v: number; n: number }> = {};
+const perdaPorSemana: number[] = [];
+let semanasPerdidasPorPrazo = 0;
+let semanasJogadasB = 0;
 let rngBot = semente('bot');
 
 for (let r = 0; r < TEMPORADAS; r++) {
@@ -99,16 +108,12 @@ for (let r = 0; r < TEMPORADAS; r++) {
       t = acaoNaSemana(t, uid ? { tipo: 'jogar', uid } : { tipo: 'encerrarTurno' });
       if (t.status !== 'semana') {
         totalSemanas++;
-        const venceu = t.status === 'recompensa';
-        for (const id of new Set(t.baralho)) {
-          if (CARTAS[id].raridade === 'Inicial') continue;
-          comCarta[id] ??= { v: 0, n: 0 };
-          comCarta[id].n++;
-          if (venceu) comCarta[id].v++;
-        }
+        semanasJogadasB++;
+        const h = t.historico.at(-1)!;
+        perdaPorSemana.push(h.comunidadePerdida);
+        if (h.resultado === 'derrota') semanasPerdidasPorPrazo++;
       }
     } else if (t.status === 'recompensa' && t.recompensa) {
-      for (const id of t.recompensa.cartas) ofertas[id] = (ofertas[id] ?? 0) + 1;
       const pular = proximo(rngBot);
       rngBot = pular.rng;
       let pick: string | null = null;
@@ -116,28 +121,54 @@ for (let r = 0; r < TEMPORADAS; r++) {
         const i = inteiro(rngBot, 0, t.recompensa.cartas.length - 1);
         rngBot = i.rng;
         pick = t.recompensa.cartas[i.valor];
-        escolhas[pick] = (escolhas[pick] ?? 0) + 1;
       }
       t = escolherRecompensa(t, pick);
     }
   }
   semanasSobrevividas.push(t.status === 'demitido' ? t.semana : LIMITE_SEMANAS + 1);
 }
-
 const chegou = (n: number) => semanasSobrevividas.filter((s) => s > n).length;
-const linhasCartas = Object.entries(comCarta)
-  .filter(([, x]) => x.n >= 30)
-  .sort((a, b) => b[1].v / b[1].n - a[1].v / a[1].n)
-  .map(([id, x]) => `| ${CARTAS[id].nome} | ${CARTAS[id].raridade} | ${ofertas[id] ?? 0} | ${x.n} | ${pct(x.v, x.n)} |`);
+const demitidos = semanasSobrevividas.filter((s) => s <= LIMITE_SEMANAS).length;
+
+// ---------------------------------------------------------------------------
+// C. Impacto de cada carta (baralho inicial + carta vs. baralho inicial)
+// ---------------------------------------------------------------------------
+function medir(baralho: readonly string[]) {
+  const perda: number[] = [];
+  const turnos: number[] = [];
+  let vit = 0;
+  for (let i = 0; i < IMPACTO; i++) {
+    const d = DESAFIOS_COMUNS[i % DESAFIOS_COMUNS.length];
+    const fim = semanaIsolada(d.id, baralho, `impacto-${i}`);
+    totalSemanas++;
+    perda.push(fim.comunidadeInicial - fim.comunidade);
+    turnos.push(fim.turno);
+    if (fim.status === 'vitoria') vit++;
+  }
+  return { perda: media(perda), turnos: media(turnos), vitoria: vit / IMPACTO };
+}
+const base = medir(PORTELA.baralhoInicial);
+const impactos = POOL_RECOMPENSA.map((c) => {
+  const m = medir([...PORTELA.baralhoInicial, c.id]);
+  return { c, dPerda: m.perda - base.perda, dTurnos: m.turnos - base.turnos, dVit: m.vitoria - base.vitoria };
+}).sort((a, b) => a.dPerda - b.dPerda);
+
+const classificar = (d: number) =>
+  Math.abs(d) > 6 ? 'quebrada?' : Math.abs(d) < 0.2 ? 'enchimento?' : d < 0 ? 'ajuda' : 'atrapalha';
+
+const linhasC = impactos.map(
+  (x) =>
+    `| ${x.c.nome} | ${x.c.raridade} | ${sinal(x.dPerda)} | ${sinal(x.dTurnos, 2)} | ${sinal(100 * x.dVit, 0)} pp | ${classificar(x.dPerda)} |`,
+);
 
 const relatorio = `# Relatório do simulador
 
-Gerado por \`npm run sim\` em ${new Date().toISOString().slice(0, 10)}. Bot guloso de uma jogada (sim/bot.ts).
-Total de semanas simuladas: ${totalSemanas}. Tempo: ${((Date.now() - t0) / 1000).toFixed(1)} s.
+Gerado por \`npm run sim\` em ${new Date().toISOString().slice(0, 10)}. Bot guloso de uma jogada (sim/bot.ts), com o patuá da Portela.
+Total de semanas simuladas: ${totalSemanas}. Tempo: ${((Date.now() - t0) / 1000).toFixed(1)} s. Comunidade máxima: ${PORTELA.comunidadeMax}.
 
 ## A. Cada desafio com o baralho inicial e Comunidade cheia (${SEMANAS_POR_DESAFIO} semanas cada)
 
-| Desafio | Tipo | Problema | Prazo | Vitórias | Turnos | Comunidade perdida | Demissões |
+| Desafio | Tipo | Problema | Prazo | Vitórias | Derrota por prazo | Turnos | Comunidade perdida (% do máximo) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 ${linhasA.join('\n')}
 
@@ -145,14 +176,20 @@ ${linhasA.join('\n')}
 
 - Semanas sobrevividas em média: ${media(semanasSobrevividas.map((s) => s - 1)).toFixed(1)}
 - Chegaram à semana 5: ${pct(chegou(5), TEMPORADAS)} · semana 10: ${pct(chegou(10), TEMPORADAS)} · completaram as ${LIMITE_SEMANAS}: ${pct(chegou(LIMITE_SEMANAS), TEMPORADAS)}
+- Demitidos antes da semana ${LIMITE_SEMANAS + 1}: ${pct(demitidos, TEMPORADAS)}
+- Comunidade perdida por semana jogada: ${media(perdaPorSemana).toFixed(1)} (${pct(media(perdaPorSemana), PORTELA.comunidadeMax)} do máximo)
+- Semanas perdidas por estourar o prazo: ${pct(semanasPerdidasPorPrazo, semanasJogadasB)}
 
-### Cartas de recompensa: vitórias nas semanas em que a carta estava no baralho
+## C. Impacto de cada carta no baralho inicial
 
-Só cartas presentes em pelo menos 30 semanas. A taxa mistura efeito da carta e momento da temporada; use para achar extremos.
+Cada carta somada ao baralho inicial, ${IMPACTO} semanas comuns, mesmas sementes da linha de base
+(linha de base: ${base.perda.toFixed(1)} de Comunidade perdida e ${base.turnos.toFixed(2)} turnos por semana, ${pct(base.vitoria * 100, 100)} de vitórias).
+Régua da análise do StS2: entre os 10% piores e os 10% melhores, de −1,1 a +0,7 de HP por luta; uma rara forte mexe de 1 a 3.
+Negativo em Comunidade é bom (perde menos).
 
-| Carta | Raridade | Vezes oferecida | Semanas no baralho | Vitórias |
-| --- | --- | --- | --- | --- |
-${linhasCartas.join('\n')}
+| Carta | Raridade | Δ Comunidade perdida | Δ Turnos | Δ Vitórias | Leitura |
+| --- | --- | --- | --- | --- | --- |
+${linhasC.join('\n')}
 `;
 
 writeFileSync(new URL('./relatorio.md', import.meta.url), relatorio);

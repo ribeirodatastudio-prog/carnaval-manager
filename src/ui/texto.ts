@@ -19,6 +19,16 @@ export const NOME_TIPO: Record<TipoCarta, string> = {
   Status: 'Status',
 };
 
+export const NOME_TAG: Record<Tag, string> = {
+  Bateria: 'Bateria',
+  Barracao: 'Barracão',
+  Canto: 'Canto',
+  Axe: 'Axé',
+  Harmonia: 'Harmonia',
+  Comunidade: 'Comunidade',
+  Verba: 'Verba',
+};
+
 const FAMILIA: Record<Tag, { nome: string; cor: string }> = {
   Bateria: { nome: 'Bateria', cor: 'var(--color-fam-bateria)' },
   Barracao: { nome: 'Barracão', cor: 'var(--color-fam-barracao)' },
@@ -49,9 +59,30 @@ export function descreverAcao(a: AcaoDesafio, pressao: number): string {
     }
     case 'cansaco':
       return a.n === 1 ? 'Coloca 1 Cansaço no descarte' : `Coloca ${a.n} Cansaço no descarte`;
-    case 'reforco':
-      return `Problema cresce ${a.valor}`;
+    case 'trava':
+      return `Cartas de ${NOME_TAG[a.tag]} custam +${a.n} no próximo turno`;
+    case 'papelada':
+      return `Você compra ${a.n} carta a menos no próximo turno`;
     case 'pressao':
       return `Pressão +${a.n} em todo estrago`;
   }
+}
+
+/** Explicações curtas das palavras-chave, como as dicas de carta do StS. */
+export const GLOSSARIO: Record<string, string> = {
+  Resolve: 'Reduz o Problema da semana. Zerou o Problema, venceu a semana.',
+  'Proteção': 'Segura o estrago do desafio neste turno. Some no início do seu próximo turno.',
+  'Axé': 'Cada ponto soma +1 em toda carta que Resolve, até o fim da semana. Funciona com qualquer carta que Resolve.',
+  'Cadência': 'Cada ponto soma +1 nas cartas de Bateria que Resolvem, até o fim da semana.',
+  Material: 'Fichas do barracão. Ficam até o fim da semana. Riscado e Abre-Alas transformam as fichas em Resolução.',
+  'Empolgação': 'No fim de cada turno, a quadra empolgada resolve sozinha o valor da Empolgação, e depois ela cai 1.',
+  Poder: 'Fica ativo até o fim da semana. Sai do baralho da semana depois de jogado.',
+  Exaure: 'Sai do baralho da semana depois de jogada.',
+  Verba: 'Paga com o caixa da escola em vez de energia.',
+  'Cansaço': 'Não pode ser jogada. Se ficar na mão no fim do turno, você perde 1 de Comunidade.',
+};
+
+export function palavrasChave(def: CartaDef): string[] {
+  const texto = `${def.nome} ${def.texto} ${def.tipo === 'Poder' ? 'Poder' : ''} ${def.custoVerba ? 'Verba' : ''}`;
+  return Object.keys(GLOSSARIO).filter((k) => texto.includes(k));
 }

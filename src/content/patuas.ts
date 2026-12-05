@@ -1,0 +1,83 @@
+import type { PatuaDef } from '../engine/tipos';
+
+/**
+ * Patuás da fase 1. O de escola é o inicial e permanente; os de temporada saem como prêmio das crises.
+ * Mangueira e Beija-Flor têm o patuá descrito no documento de design e entram com as outras escolas.
+ */
+const lista: PatuaDef[] = [
+  // ---------- Escola ----------
+  {
+    id: 'velha-guarda-show',
+    nome: 'Velha Guarda Show',
+    tipo: 'Escola',
+    texto: 'A tradição abre os trabalhos: começa cada semana com 1 de Axé.',
+    inicioSemana: [{ k: 'axe', n: 1 }],
+  },
+
+  // ---------- Temporada ----------
+  {
+    id: 'fita-do-bonfim',
+    nome: 'Fita do Bonfim',
+    tipo: 'Temporada',
+    texto: 'Ganha 1 de energia no primeiro turno de cada semana.',
+    inicioSemana: [{ k: 'energia', n: 1 }],
+  },
+  {
+    id: 'caderno-de-ensaios',
+    nome: 'Caderno de Ensaios',
+    tipo: 'Temporada',
+    texto: 'Compra 2 cartas a mais no primeiro turno de cada semana.',
+    inicioSemana: [{ k: 'comprar', n: 2 }],
+  },
+  {
+    id: 'ferradura-do-barracao',
+    nome: 'Ferradura do Barracão',
+    tipo: 'Temporada',
+    texto: 'Começa cada semana com 3 de Material.',
+    inicioSemana: [{ k: 'material', n: 3 }],
+  },
+  {
+    id: 'apito-do-mestre',
+    nome: 'Apito do Mestre',
+    tipo: 'Temporada',
+    texto: 'Começa cada semana com 1 de Cadência.',
+    inicioSemana: [{ k: 'cadencia', n: 1 }],
+  },
+  {
+    id: 'microfone-de-ouro',
+    nome: 'Microfone de Ouro',
+    tipo: 'Temporada',
+    texto: 'Começa cada semana com 3 de Empolgação.',
+    inicioSemana: [{ k: 'empolgacao', n: 3 }],
+  },
+  {
+    id: 'guarda-chuva-furado',
+    nome: 'Guarda-Chuva Furado',
+    tipo: 'Temporada',
+    texto: 'Começa cada semana com Proteção 8.',
+    inicioSemana: [{ k: 'protecao', valor: 8 }],
+  },
+  {
+    id: 'garrafa-de-cafe',
+    nome: 'Garrafa de Café',
+    tipo: 'Temporada',
+    texto: 'Ao vencer uma semana, recupera 4 de Comunidade.',
+    curaVitoria: 4,
+  },
+  {
+    id: 'livro-caixa',
+    nome: 'Livro-Caixa',
+    tipo: 'Temporada',
+    texto: 'Entram R$ 10 mil a mais de receita toda semana.',
+    receitaExtra: 10000,
+  },
+];
+
+export const PATUAS: Readonly<Record<string, PatuaDef>> = Object.fromEntries(lista.map((p) => [p.id, p]));
+export const PATUAS_TEMPORADA = lista.filter((p) => p.tipo === 'Temporada');
+
+export function patua(id: string): PatuaDef {
+  const p = PATUAS[id];
+  if (!p) throw new Error(`Patuá desconhecido: ${id}`);
+  return p;
+}

@@ -1,5 +1,6 @@
 import { carta } from '../content/cartas';
 import { desafio } from '../content/desafios';
+import { patua } from '../content/patuas';
 import { embaralhar } from './rng';
 import type { AcaoDesafio, CartaDef, CartaInst, CombateState, Condicao, Efeito } from './tipos';
 
@@ -16,6 +17,8 @@ export interface ParamsCombate {
   comunidadeMax: number;
   caixa: number;
   energiaMax: number;
+  /** Patuás ativos (de escola e de temporada). */
+  patuas?: readonly string[];
 }
 
 /** Ações que o jogador pode despachar durante a semana. */
@@ -52,6 +55,9 @@ export function iniciarCombate(p: ParamsCombate): CombateState {
     material: 0,
     empolgacao: 0,
     porTurno: { axe: 0, empolgacao: 0, protecao: 0, material: 0 },
+    travas: {},
+    travasProximo: {},
+    menosCompraProximo: 0,
     compra: emb.valor,
     mao: [],
     descarte: [],
@@ -62,8 +68,27 @@ export function iniciarCombate(p: ParamsCombate): CombateState {
     log: [`Semana: ${d.nome}.`],
   };
   inicioDeTurno(s);
+  for (const id of p.patuas ?? []) {
+    const pt = patua(id);
+    if (!pt.inicioSemana) continue;
+    aplicarEfeitos(s, PSEUDO_CARTA, pt.inicioSemana);
+    s.log.push(`${pt.nome}: ${pt.texto}`);
+  }
   return s;
 }
+
+/** Usada para aplicar efeitos que não vêm de carta (patuás). */
+const PSEUDO_CARTA: CartaDef = {
+  id: '_patua',
+  nome: 'Patuá',
+  tipo: 'Habilidade',
+  raridade: 'Status',
+  custo: 0,
+  tags: [],
+  efeitos: [],
+  origem: 'Patuá',
+  texto: '',
+};
 
 // ---------------------------------------------------------------------------
 // Despacho
@@ -84,11 +109,17 @@ export function podeJogar(s: CombateState, uid: string): Jogabilidade {
   if (!inst) return { ok: false, motivo: 'A carta não está na mão.' };
   const def = carta(inst.defId);
   if (def.tipo === 'Status') return { ok: false, motivo: 'Cartas de status não podem ser jogadas.' };
-  if (def.custo > s.energia) return { ok: false, motivo: 'Energia insuficiente.' };
+  if (custoEfetivo(s, def) > s.energia) return { ok: false, motivo: 'Energia insuficiente.' };
   if ((def.custoVerba ?? 0) > s.caixa) return { ok: false, motivo: 'Caixa insuficiente.' };
   const custoComunidade = def.efeitos.reduce((t, e) => (e.k === 'comunidade' && e.n < 0 ? t - e.n : t), 0);
   if (custoComunidade > 0 && custoComunidade >= s.comunidade) return { ok: false, motivo: 'Comunidade insuficiente.' };
   return { ok: true };
+}
+
+/** Custo de energia já com as travas do desafio. */
+export function custoEfetivo(s: CombateState, def: CartaDef): number {
+  const extra = def.tags.reduce((m, t) => Math.max(m, s.travas[t] ?? 0), 0);
+  return def.custo + extra;
 }
 
 export function jogarCarta(estado: CombateState, uid: string): CombateState {
@@ -100,7 +131,7 @@ export function jogarCarta(estado: CombateState, uid: string): CombateState {
   const [inst] = s.mao.splice(idx, 1);
   const def = carta(inst.defId);
 
-  s.energia -= def.custo;
+  s.energia -= custoEfetivo(s, def);
   s.caixa -= def.custoVerba ?? 0;
   for (const tag of def.tags) s.jogadasNoTurno[tag] = (s.jogadasNoTurno[tag] ?? 0) + 1;
   s.log.push(`Jogou ${def.nome}.`);
@@ -129,6 +160,14 @@ export function encerrarTurno(estado: CombateState): CombateState {
   s.descarte.push(...s.mao);
   s.mao = [];
   if (verificarFim(s)) return s;
+
+  // Empolgação: resolve sozinha e cai 1 (como o veneno do StS).
+  if (s.empolgacao > 0) {
+    s.log.push(`A Empolgação da quadra resolveu ${Math.min(s.empolgacao, s.problema)}.`);
+    s.problema = Math.max(0, s.problema - s.empolgacao);
+    s.empolgacao -= 1;
+    if (verificarFim(s)) return s;
+  }
 
   // Vez do desafio.
   for (const acao of intencaoAtual(s)) executarAcaoDesafio(s, acao);
@@ -199,9 +238,14 @@ function executarAcaoDesafio(s: CombateState, a: AcaoDesafio): void {
       if (n > 0) s.log.push(`O desafio colocou ${n} Cansaço no seu descarte.`);
       break;
     }
-    case 'reforco': {
-      s.problema = Math.min(s.problemaMax, s.problema + a.valor);
-      s.log.push(`O Problema cresceu ${a.valor}.`);
+    case 'trava': {
+      s.travasProximo[a.tag] = (s.travasProximo[a.tag] ?? 0) + a.n;
+      s.log.push(`Travou: cartas de ${a.tag} custam +${a.n} no próximo turno.`);
+      break;
+    }
+    case 'papelada': {
+      s.menosCompraProximo += a.n;
+      s.log.push(`Papelada: você compra ${a.n} carta a menos no próximo turno.`);
       break;
     }
     case 'pressao': {
@@ -250,8 +294,8 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
       reduzirProblema(s, fichas * e.porFicha);
       break;
     }
-    case 'resolverPorEmpolgacao':
-      reduzirProblema(s, Math.floor(s.empolgacao * e.fator) + resolucaoBase(s, def));
+    case 'multiplicarEmpolgacao':
+      s.empolgacao = Math.floor(s.empolgacao * e.fator);
       break;
     case 'resolverPorBateriaNoTurno':
       reduzirProblema(s, (s.jogadasNoTurno.Bateria ?? 0) * e.porCarta + resolucaoBase(s, def));
@@ -290,6 +334,41 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
 }
 
 // ---------------------------------------------------------------------------
+// Prévia para a tela: quanto a carta resolve se for jogada agora
+// ---------------------------------------------------------------------------
+
+/**
+ * Soma toda a Resolução que a carta faria se fosse jogada agora, com Axé, Cadência,
+ * Material e cartas de Bateria já jogadas no turno. Devolve null se a carta não Resolve.
+ * `base` é o mesmo cálculo num turno zerado, para a tela saber se o valor subiu.
+ */
+export function previaResolucao(s: CombateState, def: CartaDef): { agora: number; base: number } | null {
+  const calcular = (axe: number, cadencia: number, material: number, bateria: number) => {
+    const bonus = axe + (def.tags.includes('Bateria') ? cadencia : 0);
+    let total = 0;
+    let tem = false;
+    let fichas = material;
+    for (const e of def.efeitos) {
+      if (e.k === 'resolver') {
+        total += e.valor + bonus;
+        tem = true;
+      } else if (e.k === 'resolverPorMaterial') {
+        total += fichas * e.porFicha;
+        if (e.consome) fichas = 0;
+        tem = true;
+      } else if (e.k === 'resolverPorBateriaNoTurno') {
+        total += (bateria + (def.tags.includes('Bateria') ? 1 : 0)) * e.porCarta + bonus;
+        tem = true;
+      }
+    }
+    return tem ? total : null;
+  };
+  const agora = calcular(s.axe, s.cadencia, s.material, s.jogadasNoTurno.Bateria ?? 0);
+  if (agora === null) return null;
+  return { agora, base: calcular(0, 0, 0, 0)! };
+}
+
+// ---------------------------------------------------------------------------
 // Turno e baralho
 // ---------------------------------------------------------------------------
 
@@ -300,7 +379,10 @@ function inicioDeTurno(s: CombateState): void {
   s.empolgacao += s.porTurno.empolgacao;
   s.material += s.porTurno.material;
   s.jogadasNoTurno = {};
-  comprar(s, MAO_INICIAL);
+  s.travas = s.travasProximo;
+  s.travasProximo = {};
+  comprar(s, Math.max(0, MAO_INICIAL - s.menosCompraProximo));
+  s.menosCompraProximo = 0;
 }
 
 function comprar(s: CombateState, n: number): void {

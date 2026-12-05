@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { POOL_RECOMPENSA } from '../content/cartas';
 import { PORTELA } from '../content/escolas';
 import { PITY_INICIAL, sortearOferta } from './recompensas';
-import { acaoNaSemana, escolherOpcao, escolherRecompensa, novaTemporada, type TemporadaState } from './temporada';
+import { acaoNaSemana, escolherOpcao, escolherRecompensa, novaTemporada, receitaSemanal, type TemporadaState } from './temporada';
 
 /** Joga só cartas de Resolução, sempre a primeira possível, até a semana acabar. */
 function jogarSemana(t: TemporadaState): TemporadaState {
@@ -66,6 +66,33 @@ describe('temporada de treino', () => {
       expect(escolherRecompensa(t, null).baralho).toEqual(PORTELA.baralhoInicial);
       return;
     }
+  });
+
+  it('a receita semanal entra a cada semana, ganhando ou perdendo', () => {
+    const t = novaTemporada(PORTELA, 'receita');
+    const folga = { ...t, opcoes: [{ tipo: 'Folga' as const }] };
+    const depois = escolherOpcao(folga, 0);
+    expect(depois.caixa).toBe(t.caixa + PORTELA.receitaSemanal);
+    expect(depois.semana).toBe(2);
+  });
+
+  it('começa com o patuá da escola e ganha um patuá de temporada ao vencer uma crise', () => {
+    const t = novaTemporada(PORTELA, 'patua');
+    expect(t.patuas).toEqual(['velha-guarda-show']);
+    for (let i = 0; i < 30; i++) {
+      const crise = { ...novaTemporada(PORTELA, `crise-${i}`), opcoes: [{ tipo: 'Desafio' as const, desafioId: 'debandada-da-bateria' }] };
+      const fim = jogarSemana(escolherOpcao(crise, 0));
+      if (fim.status !== 'recompensa') continue;
+      expect(fim.recompensa!.patua).not.toBeNull();
+      expect(fim.patuas).toHaveLength(2);
+      return;
+    }
+    throw new Error('Nenhuma crise vencida em 30 sementes');
+  });
+
+  it('o Livro-Caixa aumenta a receita semanal', () => {
+    const t = { ...novaTemporada(PORTELA, 'livro'), patuas: ['velha-guarda-show', 'livro-caixa'] };
+    expect(receitaSemanal(t)).toBe(PORTELA.receitaSemanal + 10000);
   });
 
   it('a Comunidade passa de uma semana para a outra', () => {

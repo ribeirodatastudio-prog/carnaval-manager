@@ -4,8 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { carta } from '@/content/cartas';
 import { desafio } from '@/content/desafios';
 import { PORTELA } from '@/content/escolas';
+import { patua } from '@/content/patuas';
 import {
   acaoNaSemana,
+  custoEfetivo,
+  previaResolucao,
   escolherOpcao,
   escolherRecompensa,
   estragoPrevisto,
@@ -13,11 +16,12 @@ import {
   novaTemporada,
   podeJogar,
   QUESITOS,
+  receitaSemanal,
   type CombateState,
   type TemporadaState,
 } from '@/engine';
 import Carta from './Carta';
-import { descreverAcao, dinheiro, NOME_QUESITO } from './texto';
+import { descreverAcao, dinheiro, GLOSSARIO, NOME_QUESITO, palavrasChave } from './texto';
 
 export default function Jogo() {
   const [t, setT] = useState<TemporadaState | null>(null);
@@ -135,6 +139,7 @@ function BarraTopo({ t }: { t: TemporadaState }) {
         <div className="text-right">
           <p className="text-sm text-prata/70">Caixa</p>
           <p className="font-display font-bold text-white">{dinheiro(caixa)}</p>
+          <p className="text-xs text-folha">+{dinheiro(receitaSemanal(t))} por semana</p>
         </div>
 
         <button
@@ -146,6 +151,22 @@ function BarraTopo({ t }: { t: TemporadaState }) {
           Preparo para o desfile
         </button>
       </div>
+
+      <ul aria-label="Patuás" className="mt-2 flex flex-wrap gap-2">
+        {t.patuas.map((id) => {
+          const p = patua(id);
+          return (
+            <li
+              key={id}
+              title={p.texto}
+              className={`rounded-full border px-3 py-1 text-xs ${p.tipo === 'Escola' ? 'border-paete/60 text-paete' : 'border-white/20 text-prata/90'}`}
+            >
+              <strong>{p.nome}</strong>
+              <span className="text-prata/70"> {p.texto}</span>
+            </li>
+          );
+        })}
+      </ul>
 
       {preparoAberto && (
         <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-white/10 pt-3 sm:grid-cols-3">
@@ -173,7 +194,8 @@ function TelaEscolha({ t, onEscolher }: { t: TemporadaState; onEscolher: (i: num
     <main className="flex flex-1 flex-col justify-center py-6">
       <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">O que a escola enfrenta nesta semana?</h2>
       <p className="mt-2 text-prata/75">
-        Cada caminho prepara quesitos diferentes para o desfile. Crises são mais duras e pagam melhor.
+        Cada caminho prepara quesitos diferentes para o desfile. Crises são mais duras, pagam melhor e dão um patuá para a temporada. Toda semana
+        entram {dinheiro(receitaSemanal(t))} de receita, ganhando ou perdendo.
       </p>
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         {t.opcoes.map((o, i) => {
@@ -241,6 +263,18 @@ function TelaSemana({
   const estrago = estragoPrevisto(c);
   const liquido = Math.max(0, estrago - c.protecao);
   const ultimoTurno = c.turno >= c.prazo;
+  const [foco, setFoco] = useState<string | null>(null);
+  const cartaFoco = c.mao.find((x) => x.uid === foco);
+  const defFoco = cartaFoco ? carta(cartaFoco.defId) : null;
+  const ativos = (
+    [
+      ['Proteção', c.protecao],
+      ['Axé', c.axe],
+      ['Cadência', c.cadencia],
+      ['Material', c.material],
+      ['Empolgação', c.empolgacao],
+    ] as const
+  ).filter(([, v]) => v > 0);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -312,12 +346,39 @@ function TelaSemana({
 
         {/* Recursos */}
         <section aria-label="Seus recursos" className="mt-4 flex flex-wrap gap-2">
-          <Recurso nome="Proteção" valor={c.protecao} cor="var(--color-folha)" />
-          <Recurso nome="Axé" valor={c.axe} cor="var(--color-fam-axe)" dica="Soma em toda Resolução" />
-          <Recurso nome="Cadência" valor={c.cadencia} cor="var(--color-fam-bateria)" dica="Soma nas cartas de Bateria" />
-          <Recurso nome="Material" valor={c.material} cor="var(--color-fam-barracao)" dica="Fichas do barracão" />
-          <Recurso nome="Empolgação" valor={c.empolgacao} cor="var(--color-fam-canto)" dica="Também conta no desfile" />
+          <Recurso nome="Proteção" valor={c.protecao} cor="var(--color-folha)" dica={GLOSSARIO['Proteção']} />
+          <Recurso nome="Axé" valor={c.axe} cor="var(--color-fam-axe)" dica={GLOSSARIO['Axé']} />
+          <Recurso nome="Cadência" valor={c.cadencia} cor="var(--color-fam-bateria)" dica={GLOSSARIO['Cadência']} />
+          <Recurso nome="Material" valor={c.material} cor="var(--color-fam-barracao)" dica={GLOSSARIO['Material']} />
+          <Recurso nome="Empolgação" valor={c.empolgacao} cor="var(--color-fam-canto)" dica={GLOSSARIO['Empolgação']} />
           {c.pressao > 0 && <Recurso nome="Pressão do desafio" valor={c.pressao} cor="var(--color-rubro)" />}
+        </section>
+
+        {/* O que a carta em foco faz */}
+        <section aria-live="polite" className="mt-4 min-h-[96px] max-w-[70ch] text-[14px] leading-snug text-prata/85">
+          {defFoco ? (
+            <dl className="space-y-1">
+              {palavrasChave(defFoco).map((k) => (
+                <div key={k}>
+                  <dt className="inline font-bold text-white">{k}: </dt>
+                  <dd className="inline">{GLOSSARIO[k]}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : ativos.length > 0 ? (
+            <dl className="space-y-1">
+              {ativos.map(([k, v]) => (
+                <div key={k}>
+                  <dt className="inline font-bold text-white">
+                    {k} {v}:{' '}
+                  </dt>
+                  <dd className="inline">{GLOSSARIO[k]}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : (
+            <p className="text-prata/60">Passe o mouse numa carta para ver o que as palavras dela fazem.</p>
+          )}
         </section>
 
         {/* Mão */}
@@ -354,6 +415,9 @@ function TelaSemana({
                   atalho={i < 9 ? i + 1 : undefined}
                   desabilitada={!jog.ok}
                   motivo={jog.motivo}
+                  custoAtual={custoEfetivo(c, carta(inst.defId))}
+                  resolveAgora={previaResolucao(c, carta(inst.defId))}
+                  onFoco={(f) => setFoco(f ? inst.uid : null)}
                   onClick={() => onJogar(inst.uid)}
                 />
               );
@@ -414,18 +478,41 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
             .join(', ')}
           {ultimo.comunidadePerdida === 0 ? ' (bônus por não perder Comunidade)' : ''}
         </li>
-        <li>Caixa: +{dinheiro(r.caixa)}</li>
+        <li>
+          Prêmio: +{dinheiro(r.caixa)}. Na próxima semana entram mais {dinheiro(receitaSemanal(t))} de receita.
+        </li>
         <li>Comunidade perdida na semana: {ultimo.comunidadePerdida}</li>
       </ul>
+
+      {r.patua && (
+        <div className="mt-6 max-w-[60ch] rounded-2xl border border-paete/60 bg-paete/10 p-4">
+          <p className="text-sm text-paete">Novo patuá, vale até o fim da temporada</p>
+          <p className="mt-1 font-display text-xl font-bold text-white">{patua(r.patua).nome}</p>
+          <p className="text-prata/85">{patua(r.patua).texto}</p>
+        </div>
+      )}
 
       <h3 className="mt-8 font-display text-xl font-bold text-white">Escolha uma carta para o baralho</h3>
       <p className="text-sm text-prata/70">
         Seu baralho tem {t.baralho.length} cartas. Carta fraca dilui o baralho, então pular também é uma boa escolha.
       </p>
       <div className="mt-6 flex flex-wrap gap-5">
-        {r.cartas.map((id) => (
-          <Carta key={id} def={carta(id)} tamanho="grande" onClick={() => onEscolher(id)} />
-        ))}
+        {r.cartas.map((id) => {
+          const def = carta(id);
+          return (
+            <div key={id} className="flex w-[188px] flex-col gap-3">
+              <Carta def={def} tamanho="grande" onClick={() => onEscolher(id)} />
+              <dl className="space-y-2 text-[13px] leading-snug text-prata/80">
+                {palavrasChave(def).map((k) => (
+                  <div key={k}>
+                    <dt className="inline font-bold text-white">{k}: </dt>
+                    <dd className="inline">{GLOSSARIO[k]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          );
+        })}
       </div>
       <button
         type="button"
