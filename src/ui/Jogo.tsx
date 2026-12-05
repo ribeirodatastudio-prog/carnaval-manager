@@ -4,31 +4,55 @@ import { useCallback, useEffect, useState } from 'react';
 import { carta } from '@/content/cartas';
 import { desafio } from '@/content/desafios';
 import { PORTELA } from '@/content/escolas';
+import { evento } from '@/content/eventos';
 import { patua } from '@/content/patuas';
+import { NOME_SINERGIA, staff } from '@/content/staff';
 import {
   acaoNaSemana,
+  comprarCarta,
+  comprarPatua,
   custoEfetivo,
-  previaResolucao,
-  escolherOpcao,
+  dispensarCarta,
+  escolherFolga,
+  escolherNo,
+  escolherOpcaoEvento,
   escolherRecompensa,
   estragoPrevisto,
+  FOLGA_CURA,
+  FOLGA_ENSAIO,
   intencaoAtual,
+  LINHAS,
   novaTemporada,
+  podeDispensar,
+  podeEscolherOpcaoEvento,
   podeJogar,
+  previaResolucao,
+  proximosNos,
   QUESITOS,
   receitaSemanal,
+  sairDosFornecedores,
+  sinergias,
   type CombateState,
   type TemporadaState,
 } from '@/engine';
 import Carta from './Carta';
+import MapaDoAto, { ESTILO_NO } from './Mapa';
 import { descreverAcao, dinheiro, GLOSSARIO, NOME_QUESITO, palavrasChave } from './texto';
 
 export default function Jogo() {
   const [t, setT] = useState<TemporadaState | null>(null);
+  const [escolhendoStaff, setEscolhendoStaff] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  const novo = useCallback(() => {
-    setT(novaTemporada(PORTELA, `portela-${Date.now()}`));
+  const comecar = useCallback((carnavalescoId: string) => {
+    setT(novaTemporada(PORTELA, `portela-${Date.now()}`, carnavalescoId));
+    setEscolhendoStaff(false);
+    setErro(null);
+  }, []);
+
+  const recomecar = useCallback(() => {
+    setT(null);
+    setEscolhendoStaff(true);
     setErro(null);
   }, []);
 
@@ -42,12 +66,13 @@ export default function Jogo() {
     }
   };
 
-  if (!t) return <TelaInicio onComecar={novo} />;
+  if (!t && escolhendoStaff) return <TelaCarnavalesco onEscolher={comecar} />;
+  if (!t) return <TelaInicio onComecar={() => setEscolhendoStaff(true)} />;
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1180px] flex-col px-4 pb-6 sm:px-6">
       <BarraTopo t={t} />
-      {t.status === 'escolhendo' && <TelaEscolha t={t} onEscolher={(i) => atualizar((s) => escolherOpcao(s, i))} />}
+      {t.status === 'mapa' && <TelaMapa t={t} onEscolher={(id) => atualizar((s) => escolherNo(s, id))} />}
       {t.status === 'semana' && t.combate && (
         <TelaSemana
           c={t.combate}
@@ -56,7 +81,11 @@ export default function Jogo() {
         />
       )}
       {t.status === 'recompensa' && <TelaRecompensa t={t} onEscolher={(id) => atualizar((s) => escolherRecompensa(s, id))} />}
-      {t.status === 'demitido' && <TelaDemitido t={t} onRecomecar={novo} />}
+      {t.status === 'evento' && <TelaEvento t={t} onEscolher={(i) => atualizar((s) => escolherOpcaoEvento(s, i))} />}
+      {t.status === 'folga' && <TelaFolga t={t} onEscolher={(e) => atualizar((s) => escolherFolga(s, e))} />}
+      {t.status === 'fornecedores' && <TelaFornecedores t={t} atualizar={atualizar} />}
+      {t.status === 'fimDeAto' && <TelaFimDeAto t={t} onRecomecar={recomecar} />}
+      {t.status === 'demitido' && <TelaDemitido t={t} onRecomecar={recomecar} />}
       {erro && (
         <p role="alert" className="mt-3 text-center text-sm text-rubro">
           {erro}
@@ -80,8 +109,8 @@ function TelaInicio({ onComecar }: { onComecar: () => void }) {
         Manager
       </h1>
       <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-prata/85">
-        Cada semana até o desfile é um problema na sua escola. Resolva com as cartas do seu staff e da sua comunidade
-        antes que o prazo acabe. Se a Comunidade chegar a zero, a diretoria tira você do cargo.
+        Cada semana até a final do samba é um problema na sua escola. Resolva com as cartas do seu staff e da sua
+        comunidade antes que o prazo acabe. Se a Comunidade chegar a zero, a diretoria tira você do cargo.
       </p>
       <div className="mt-10 flex flex-wrap items-center gap-4">
         <button
@@ -91,7 +120,56 @@ function TelaInicio({ onComecar }: { onComecar: () => void }) {
         >
           Começar temporada com a Portela
         </button>
-        <span className="text-sm text-prata/60">Fase 1: modo treino, semanas em sequência.</span>
+        <span className="text-sm text-prata/60">Fase 2: o Ato 1 completo, até a final do samba.</span>
+      </div>
+    </main>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Escolha do carnavalesco
+// ---------------------------------------------------------------------------
+
+function TelaCarnavalesco({ onEscolher }: { onEscolher: (id: string) => void }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-[1000px] flex-col justify-center px-6 py-10">
+      <h1 className="font-display text-[clamp(32px,5vw,52px)] font-extrabold leading-[1.02] text-white">
+        Quem assina o carnaval da Portela?
+      </h1>
+      <p className="mt-3 max-w-[64ch] text-prata/80">
+        Cada profissional traz uma sinergia: as cartas dele entram no baralho e as recompensas passam a oferecer cartas
+        dessa família. A bateria e o intérprete já estão fechados.
+      </p>
+      <ul className="mt-6 flex flex-wrap gap-2 text-sm">
+        {PORTELA.staffFixo.map((id) => (
+          <li key={id} className="rounded-full border border-white/20 px-3 py-1.5">
+            {staff(id).nome}: <strong className="text-white">{NOME_SINERGIA[staff(id).sinergia]}</strong>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        {PORTELA.carnavalescos.map((id) => {
+          const p = staff(id);
+          return (
+            <section key={id} className="flex flex-col rounded-3xl border border-white/15 bg-avenida-2/70 p-6">
+              <p className="text-sm text-paete">Sinergia: {NOME_SINERGIA[p.sinergia]}</p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-white">{p.nome}</h2>
+              <p className="mt-2 text-prata/85">{p.descricao}</p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                {p.cartas.map((c, i) => (
+                  <Carta key={`${c}-${i}`} def={carta(c)} />
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => onEscolher(id)}
+                className="mt-6 self-start rounded-full bg-paete px-6 py-3 font-display font-bold text-[#141a2e] hover:brightness-110"
+              >
+                Contratar e começar
+              </button>
+            </section>
+          );
+        })}
       </div>
     </main>
   );
@@ -114,7 +192,9 @@ function BarraTopo({ t }: { t: TemporadaState }) {
           <img src={t.escola.bandeira} alt="" className="h-9 w-auto rounded" />
           <div>
             <p className="font-display text-lg font-bold leading-none text-white">{t.escola.nome}</p>
-            <p className="text-sm text-prata/70">Semana {t.semana}</p>
+            <p className="text-sm text-prata/70">
+              Ato {t.ato}, semana {Math.min(t.semana, LINHAS + 1)} de {LINHAS + 1}
+            </p>
           </div>
         </div>
 
@@ -152,7 +232,13 @@ function BarraTopo({ t }: { t: TemporadaState }) {
         </button>
       </div>
 
-      <ul aria-label="Patuás" className="mt-2 flex flex-wrap gap-2">
+      <ul aria-label="Patuás e sinergias" className="mt-2 flex flex-wrap gap-2">
+        <li className="rounded-full border border-white/20 px-3 py-1 text-xs text-prata/90">
+          Sinergias: <strong>{sinergias(t).map((s) => NOME_SINERGIA[s]).join(', ')}</strong>
+        </li>
+        <li className="rounded-full border border-white/20 px-3 py-1 text-xs text-prata/90">
+          Baralho: <strong>{t.baralho.length} cartas</strong>
+        </li>
         {t.patuas.map((id) => {
           const p = patua(id);
           return (
@@ -186,60 +272,222 @@ function BarraTopo({ t }: { t: TemporadaState }) {
 }
 
 // ---------------------------------------------------------------------------
-// Escolha do caminho
+// Mapa
 // ---------------------------------------------------------------------------
 
-function TelaEscolha({ t, onEscolher }: { t: TemporadaState; onEscolher: (i: number) => void }) {
+function TelaMapa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id: string) => void }) {
+  const opcoes = proximosNos(t.mapa, t.posicao);
   return (
-    <main className="flex flex-1 flex-col justify-center py-6">
-      <h2 className="font-display text-3xl font-bold text-white sm:text-4xl">O que a escola enfrenta nesta semana?</h2>
-      <p className="mt-2 text-prata/75">
-        Cada caminho prepara quesitos diferentes para o desfile. Crises são mais duras, pagam melhor e dão um patuá para a temporada. Toda semana
-        entram {dinheiro(receitaSemanal(t))} de receita, ganhando ou perdendo.
-      </p>
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        {t.opcoes.map((o, i) => {
-          if (o.tipo === 'Folga') {
+    <main className="flex flex-1 flex-col gap-6 py-2 lg:flex-row lg:items-start">
+      <section aria-label="Mapa do ato" className="flex justify-center lg:flex-1">
+        <MapaDoAto mapa={t.mapa} posicao={t.posicao} visitados={t.visitados} onEscolher={onEscolher} />
+      </section>
+      <section aria-label="Próxima semana" className="lg:w-[380px]">
+        {t.aviso && <p className="mb-4 rounded-2xl border border-folha/50 bg-folha/10 p-3 text-sm text-white">{t.aviso}</p>}
+        <h2 className="font-display text-3xl font-bold leading-tight text-white">Para onde a escola vai nesta semana?</h2>
+        <p className="mt-2 text-sm text-prata/75">
+          Suba o mapa até a final do samba. Toda semana entram {dinheiro(receitaSemanal(t))} de receita.
+        </p>
+        <div className="mt-5 flex flex-col gap-3">
+          {opcoes.map((n) => {
+            const e = ESTILO_NO[n.tipo];
             return (
               <button
-                key="folga"
+                key={n.id}
                 type="button"
-                onClick={() => onEscolher(i)}
-                className="flex flex-col rounded-2xl border border-folha/50 bg-folha/10 p-5 text-left hover:border-folha"
+                onClick={() => onEscolher(n.id)}
+                className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.04] p-4 text-left hover:border-paete"
               >
-                <span className="text-sm font-bold text-folha">Folga</span>
-                <span className="mt-1 font-display text-2xl font-bold text-white">Domingo de folga</span>
-                <span className="mt-3 text-prata/80">
-                  A escola descansa e a quadra fica cheia de gente. Recupera {Math.round(t.comunidadeMax * 0.3)} de
-                  Comunidade.
+                <span
+                  className="grid h-9 min-w-9 shrink-0 place-items-center rounded-full px-1 font-display text-sm font-bold text-avenida"
+                  style={{ background: e.cor }}
+                  aria-hidden
+                >
+                  {e.sigla}
+                </span>
+                <span>
+                  <span className="block font-display text-lg font-bold text-white">{e.nome}</span>
+                  <span className="block text-sm text-prata/80">{e.descricao}</span>
                 </span>
               </button>
             );
-          }
-          const d = desafio(o.desafioId);
-          const crise = d.tipo === 'Crise';
+          })}
+        </div>
+        <details className="mt-6 text-sm text-prata/75">
+          <summary className="cursor-pointer text-prata">Legenda do mapa</summary>
+          <ul className="mt-2 space-y-1.5">
+            {Object.entries(ESTILO_NO).map(([tipo, e]) => (
+              <li key={tipo} className="flex items-center gap-2">
+                <span className="inline-block h-3 w-3 rounded-full" style={{ background: e.cor }} />
+                <strong className="text-white">{e.sigla}</strong> {e.nome}
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
+    </main>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Evento
+// ---------------------------------------------------------------------------
+
+function TelaEvento({ t, onEscolher }: { t: TemporadaState; onEscolher: (i: number) => void }) {
+  const ev = evento(t.evento!);
+  return (
+    <main className="flex flex-1 flex-col justify-center py-8">
+      <p className="text-sm text-fam-canto">Evento</p>
+      <h2 className="mt-1 font-display text-[clamp(30px,5vw,48px)] font-extrabold leading-[1.02] text-white">{ev.nome}</h2>
+      <p className="mt-4 max-w-[62ch] text-lg text-prata/85">{ev.texto}</p>
+      <div className="mt-8 grid max-w-[820px] gap-4 md:grid-cols-2">
+        {ev.opcoes.map((op, i) => {
+          const pode = podeEscolherOpcaoEvento(t, i);
           return (
             <button
-              key={o.desafioId}
+              key={op.rotulo}
               type="button"
               onClick={() => onEscolher(i)}
-              className={[
-                'flex flex-col rounded-2xl border p-5 text-left transition-colors',
-                crise ? 'border-rubro/60 bg-rubro/10 hover:border-rubro' : 'border-white/15 bg-white/[0.04] hover:border-paete',
-              ].join(' ')}
+              disabled={!pode}
+              className="flex flex-col rounded-2xl border border-white/15 bg-white/[0.04] p-5 text-left hover:border-paete disabled:cursor-not-allowed disabled:opacity-45"
             >
-              <span className={`text-sm font-bold ${crise ? 'text-rubro' : 'text-paete'}`}>
-                {crise ? 'Crise' : 'Semana comum'}
-              </span>
-              <span className="mt-1 font-display text-2xl font-bold leading-tight text-white">{d.nome}</span>
-              <span className="mt-3 text-prata/80">{d.descricao}</span>
-              <span className="mt-4 text-sm text-prata/70">
-                Problema {d.problema}, prazo de {d.prazo} turnos
-              </span>
-              <span className="mt-1 text-sm text-prata/70">Prepara {d.quesitos.map((q) => NOME_QUESITO[q]).join(' e ')}</span>
+              <span className="font-display text-xl font-bold text-white">{op.rotulo}</span>
+              <span className="mt-2 text-prata/85">{op.consequencia}</span>
+              {!pode && <span className="mt-2 text-sm text-rubro">Caixa insuficiente.</span>}
             </button>
           );
         })}
+      </div>
+    </main>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Folga
+// ---------------------------------------------------------------------------
+
+function TelaFolga({ t, onEscolher }: { t: TemporadaState; onEscolher: (e: 'descansar' | 'ensaiar') => void }) {
+  const cura = Math.min(Math.round(t.comunidadeMax * FOLGA_CURA), t.comunidadeMax - t.comunidade);
+  return (
+    <main className="flex flex-1 flex-col justify-center py-8">
+      <p className="text-sm text-[#3fb6b0]">Folga</p>
+      <h2 className="mt-1 font-display text-[clamp(30px,5vw,48px)] font-extrabold leading-[1.02] text-white">
+        Domingo sem compromisso na quadra
+      </h2>
+      <div className="mt-8 grid max-w-[820px] gap-4 md:grid-cols-2">
+        <button
+          type="button"
+          onClick={() => onEscolher('descansar')}
+          className="flex flex-col rounded-2xl border border-folha/50 bg-folha/10 p-5 text-left hover:border-folha"
+        >
+          <span className="font-display text-xl font-bold text-white">Descansar</span>
+          <span className="mt-2 text-prata/85">Recupera {cura} de Comunidade.</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onEscolher('ensaiar')}
+          className="flex flex-col rounded-2xl border border-white/15 bg-white/[0.04] p-5 text-left hover:border-paete"
+        >
+          <span className="font-display text-xl font-bold text-white">Ensaio geral</span>
+          <span className="mt-2 text-prata/85">+{FOLGA_ENSAIO} de Preparo em todos os quesitos. A Comunidade não descansa.</span>
+        </button>
+      </div>
+    </main>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Fornecedores (loja)
+// ---------------------------------------------------------------------------
+
+function TelaFornecedores({
+  t,
+  atualizar,
+}: {
+  t: TemporadaState;
+  atualizar: (f: (s: TemporadaState) => TemporadaState) => void;
+}) {
+  const loja = t.loja!;
+  return (
+    <main className="flex flex-1 flex-col py-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm text-fam-barracao">Fornecedores</p>
+          <h2 className="mt-1 font-display text-[clamp(30px,5vw,44px)] font-extrabold leading-[1.02] text-white">
+            Ateliê, tecidos e aderecistas
+          </h2>
+          <p className="mt-2 text-prata/80">Você tem {dinheiro(t.caixa)} em caixa.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => atualizar(sairDosFornecedores)}
+          className="rounded-full bg-paete px-6 py-3 font-display font-bold text-[#141a2e]"
+        >
+          Sair dos fornecedores
+        </button>
+      </div>
+
+      <h3 className="mt-8 font-display text-xl font-bold text-white">Cartas</h3>
+      <div className="mt-4 flex flex-wrap gap-5">
+        {loja.cartas.map((item, i) => (
+          <div key={`${item.id}-${i}`} className="flex flex-col items-center gap-2">
+            <Carta
+              def={carta(item.id)}
+              desabilitada={item.vendido || item.preco > t.caixa}
+              onClick={item.vendido ? undefined : () => atualizar((s) => comprarCarta(s, i))}
+            />
+            <span className={`font-display font-bold ${item.vendido ? 'text-prata/50' : item.preco > t.caixa ? 'text-rubro' : 'text-white'}`}>
+              {item.vendido ? 'Comprada' : dinheiro(item.preco)}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 grid gap-6 md:grid-cols-2">
+        {loja.patua && (
+          <section className="rounded-2xl border border-paete/50 bg-paete/[0.07] p-5">
+            <h3 className="font-display text-xl font-bold text-white">Patuá: {patua(loja.patua.id).nome}</h3>
+            <p className="mt-1 text-prata/85">{patua(loja.patua.id).texto}</p>
+            <button
+              type="button"
+              disabled={loja.patua.vendido || loja.patua.preco > t.caixa}
+              onClick={() => atualizar(comprarPatua)}
+              className="mt-4 rounded-full border border-paete px-5 py-2 font-bold text-paete disabled:opacity-40"
+            >
+              {loja.patua.vendido ? 'Comprado' : `Comprar por ${dinheiro(loja.patua.preco)}`}
+            </button>
+          </section>
+        )}
+        <section className="rounded-2xl border border-white/15 p-5">
+          <h3 className="font-display text-xl font-bold text-white">Dispensar uma carta</h3>
+          <p className="mt-1 text-sm text-prata/80">
+            {loja.dispensou
+              ? 'Você já dispensou uma carta nesta visita.'
+              : `Custa ${dinheiro(loja.precoDispensa)}. Baralho enxuto compra as cartas boas mais vezes. Cartas do staff só saem com o profissional.`}
+          </p>
+          {!loja.dispensou && (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {[...new Set(t.baralho)].map((id) => {
+                const idx = t.baralho.indexOf(id);
+                const qtd = t.baralho.filter((x) => x === id).length;
+                const pode = podeDispensar(t, idx);
+                return (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      disabled={!pode}
+                      onClick={() => atualizar((s) => dispensarCarta(s, idx))}
+                      className="rounded-full border border-white/20 px-3 py-1.5 text-sm hover:border-rubro disabled:opacity-35"
+                    >
+                      {carta(id).nome}
+                      {qtd > 1 ? ` (${qtd})` : ''}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
       </div>
     </main>
   );
@@ -520,6 +768,47 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
         className="mt-6 self-start rounded-full border border-white/25 px-5 py-2.5 hover:border-paete"
       >
         Pular a carta
+      </button>
+    </main>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Fim do ato
+// ---------------------------------------------------------------------------
+
+function TelaFimDeAto({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () => void }) {
+  const ultimo = t.historico.at(-1);
+  const venceu = ultimo?.resultado === 'vitoria';
+  const vitorias = t.historico.filter((h) => h.resultado === 'vitoria').length;
+  return (
+    <main className="flex flex-1 flex-col justify-center py-10">
+      <p className={venceu ? 'text-folha' : 'text-rubro'}>{venceu ? 'Final vencida' : 'A final não saiu como a escola queria'}</p>
+      <h2 className="mt-1 font-display text-[clamp(40px,7vw,72px)] font-extrabold leading-[0.95] text-white">
+        {venceu ? 'O samba da Portela está escolhido' : 'O samba saiu, mas a quadra não comprou'}
+      </h2>
+      <p className="mt-5 max-w-[62ch] text-lg text-prata/85">
+        Fim do Ato 1. Foram {t.historico.length} semanas de desafio e {vitorias} vitórias. A escola chega ao barracão com{' '}
+        {t.comunidade} de Comunidade, {dinheiro(t.caixa)} em caixa e {t.baralho.length} cartas. O Ato 2, no barracão,
+        chega na próxima fase.
+      </p>
+      <div className="mt-6 grid max-w-[760px] grid-cols-1 gap-x-8 gap-y-1.5 sm:grid-cols-2">
+        {QUESITOS.map((q) => (
+          <div key={q} className="flex items-center gap-3 text-sm">
+            <span className="w-[190px] shrink-0 text-prata/80">{NOME_QUESITO[q]}</span>
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full bg-paete" style={{ width: `${Math.min(100, t.preparo[q])}%` }} />
+            </div>
+            <span className="w-7 text-right font-display font-bold text-white">{t.preparo[q]}</span>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={onRecomecar}
+        className="mt-8 self-start rounded-full bg-paete px-7 py-3.5 font-display text-lg font-bold text-[#141a2e]"
+      >
+        Começar outra temporada
       </button>
     </main>
   );

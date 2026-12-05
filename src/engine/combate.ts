@@ -54,7 +54,7 @@ export function iniciarCombate(p: ParamsCombate): CombateState {
     cadencia: 0,
     material: 0,
     empolgacao: 0,
-    porTurno: { axe: 0, empolgacao: 0, protecao: 0, material: 0 },
+    porTurno: { axe: 0, empolgacao: 0, protecao: 0, material: 0, compra: 0, energia: 0 },
     travas: {},
     travasProximo: {},
     menosCompraProximo: 0,
@@ -373,7 +373,7 @@ export function previaResolucao(s: CombateState, def: CartaDef): { agora: number
 // ---------------------------------------------------------------------------
 
 function inicioDeTurno(s: CombateState): void {
-  s.energia = s.energiaMax;
+  s.energia = s.energiaMax + s.porTurno.energia;
   s.protecao = s.porTurno.protecao;
   s.axe += s.porTurno.axe;
   s.empolgacao += s.porTurno.empolgacao;
@@ -381,7 +381,7 @@ function inicioDeTurno(s: CombateState): void {
   s.jogadasNoTurno = {};
   s.travas = s.travasProximo;
   s.travasProximo = {};
-  comprar(s, Math.max(0, MAO_INICIAL - s.menosCompraProximo));
+  comprar(s, Math.max(0, MAO_INICIAL + s.porTurno.compra - s.menosCompraProximo));
   s.menosCompraProximo = 0;
 }
 

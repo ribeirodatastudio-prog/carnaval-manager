@@ -12,17 +12,16 @@ export const PORTELA: EscolaDef = {
   receitaSemanal: 15000,
   energiaMax: 3,
   patuaInicial: 'velha-guarda-show',
-  baralhoInicial: [
+  // Identidade: fica com qualquer staff. O staff soma as cartas dele (ver content/staff.ts).
+  baralhoIdentidade: [
     'ensaio-de-quadra',
     'ensaio-de-quadra',
     'ensaio-de-quadra',
     'jogo-de-cintura',
     'jogo-de-cintura',
     'jogo-de-cintura',
-    'mutirao-da-comunidade',
-    'paradinha',
-    'chamada-do-interprete',
-    'riscado-do-carnavalesco',
     'puxa-a-ala',
   ],
+  staffFixo: ['mestre-cadenciado', 'interprete-puxador'],
+  carnavalescos: ['carnavalesco-afro', 'carnavalesco-barracao'],
 };

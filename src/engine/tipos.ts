@@ -33,7 +33,7 @@ export type Raridade = 'Inicial' | 'Comum' | 'Incomum' | 'Rara' | 'Status';
 /** Ação some no descarte; Poder fica ativo até o fim da semana e sai do baralho da semana; Status entope a mão. */
 export type TipoCarta = 'Acao' | 'Habilidade' | 'Poder' | 'Status';
 
-export type RecursoPorTurno = 'axe' | 'empolgacao' | 'protecao' | 'material';
+export type RecursoPorTurno = 'axe' | 'empolgacao' | 'protecao' | 'material' | 'compra' | 'energia';
 
 export type Condicao =
   /** Quantas cartas com a tag foram jogadas no turno, contando a própria carta. */
@@ -89,7 +89,7 @@ export type AcaoDesafio =
   | { k: 'papelada'; n: number }
   | { k: 'pressao'; n: number };
 
-export type TipoDesafio = 'Comum' | 'Crise';
+export type TipoDesafio = 'Comum' | 'Crise' | 'Chefe';
 
 export interface DesafioDef {
   id: string;
@@ -169,6 +169,22 @@ export interface PatuaDef {
   receitaExtra?: number;
 }
 
+/** Sinergias: cada profissional principal traz uma para o baralho e para as recompensas. */
+export type Sinergia = 'Cadencia' | 'Empolgacao' | 'Material' | 'Axe';
+
+export type Cargo = 'MestreDeBateria' | 'Interprete' | 'Carnavalesco';
+
+export interface StaffPerfil {
+  id: string;
+  cargo: Cargo;
+  /** Como o perfil aparece na tela (ex.: "Carnavalesco de barracão"). */
+  nome: string;
+  descricao: string;
+  sinergia: Sinergia;
+  /** Cartas que o profissional coloca no baralho enquanto estiver na escola. */
+  cartas: string[];
+}
+
 export interface EscolaDef {
   id: string;
   nome: string;
@@ -180,6 +196,10 @@ export interface EscolaDef {
   /** Repasse da liga e patrocínio que entra toda semana, ganhando ou perdendo. */
   receitaSemanal: number;
   energiaMax: number;
-  baralhoInicial: string[];
+  /** Cartas de identidade da escola: ficam sempre, com qualquer staff. */
+  baralhoIdentidade: string[];
+  /** Staff fixo da fase 2 (o carnavalesco é escolhido no início). */
+  staffFixo: string[];
+  carnavalescos: string[];
   patuaInicial: string;
 }

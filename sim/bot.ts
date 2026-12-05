@@ -15,7 +15,7 @@ export function avaliar(s: CombateState): number {
     Math.min(s.protecao, estragoPrevisto(s)) * 1.1 +
     s.axe * 4 +
     s.cadencia * 2.5 +
-    s.material * 2 +
+    s.material * 3.5 +
     empolgacaoFutura(s.empolgacao, turnosRestantes) +
     (s.porTurno.axe * 8 + s.porTurno.material * 4 + s.porTurno.empolgacao * 3 + s.porTurno.protecao * 3) *
       Math.min(turnosRestantes, 4) +

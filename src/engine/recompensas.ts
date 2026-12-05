@@ -1,6 +1,7 @@
 import { POOL_RECOMPENSA } from '../content/cartas';
+import { TAG_DA_SINERGIA, TAGS_NEUTRAS } from '../content/staff';
 import { inteiro, proximo } from './rng';
-import type { CartaDef, Raridade, TipoDesafio } from './tipos';
+import type { CartaDef, Raridade, Sinergia, Tag, TipoDesafio } from './tipos';
 
 /**
  * Sorteio de cartas de recompensa com pity timer, como no Slay the Spire:
@@ -12,7 +13,14 @@ export const PITY_INICIAL = -5;
 const CHANCES: Record<TipoDesafio, { rara: number; incomum: number }> = {
   Comum: { rara: 3, incomum: 37 },
   Crise: { rara: 10, incomum: 40 },
+  Chefe: { rara: 100, incomum: 0 },
 };
+
+/** Cartas que a escola pode receber: as famílias das sinergias do staff e as neutras. */
+export function poolDaEscola(sinergias: readonly Sinergia[]): CartaDef[] {
+  const tags = new Set<Tag>([...sinergias.map((s) => TAG_DA_SINERGIA[s]), ...TAGS_NEUTRAS]);
+  return POOL_RECOMPENSA.filter((c) => tags.has(c.tags[0]));
+}
 
 export interface OfertaSorteada {
   cartas: string[];
@@ -20,7 +28,13 @@ export interface OfertaSorteada {
   rng: number;
 }
 
-export function sortearOferta(rng: number, pity: number, tipo: TipoDesafio, quantidade = 3): OfertaSorteada {
+export function sortearOferta(
+  rng: number,
+  pity: number,
+  tipo: TipoDesafio,
+  quantidade = 3,
+  pool: readonly CartaDef[] = POOL_RECOMPENSA,
+): OfertaSorteada {
   let r = rng;
   let p = pity;
   const escolhidas: string[] = [];
@@ -39,7 +53,7 @@ export function sortearOferta(rng: number, pity: number, tipo: TipoDesafio, quan
     if (raridade === 'Rara') p = PITY_INICIAL;
     else if (raridade === 'Comum') p += 1;
 
-    const candidatas = disponiveis(raridade, escolhidas);
+    const candidatas = disponiveis(pool, raridade, escolhidas);
     const pick = inteiro(r, 0, candidatas.length - 1);
     r = pick.rng;
     escolhidas.push(candidatas[pick.valor].id);
@@ -47,8 +61,8 @@ export function sortearOferta(rng: number, pity: number, tipo: TipoDesafio, quan
   return { cartas: escolhidas, pity: p, rng: r };
 }
 
-function disponiveis(raridade: Raridade, jaEscolhidas: string[]): CartaDef[] {
-  const mesmas = POOL_RECOMPENSA.filter((c) => c.raridade === raridade && !jaEscolhidas.includes(c.id));
+function disponiveis(pool: readonly CartaDef[], raridade: Raridade, jaEscolhidas: string[]): CartaDef[] {
+  const mesmas = pool.filter((c) => c.raridade === raridade && !jaEscolhidas.includes(c.id));
   if (mesmas.length > 0) return mesmas;
-  return POOL_RECOMPENSA.filter((c) => !jaEscolhidas.includes(c.id));
+  return pool.filter((c) => !jaEscolhidas.includes(c.id));
 }

@@ -1,17 +1,18 @@
-import { CRISES, DESAFIOS_COMUNS, desafio } from '../content/desafios';
+import { carta } from '../content/cartas';
+import { CHEFE_ATO_1, CRISES, DESAFIOS_COMUNS, desafio } from '../content/desafios';
+import { evento, LISTA_EVENTOS } from '../content/eventos';
 import { PATUAS_TEMPORADA, patua } from '../content/patuas';
+import { staff } from '../content/staff';
 import { aplicarAcao, iniciarCombate, type AcaoCombate } from './combate';
-import { PITY_INICIAL, sortearOferta } from './recompensas';
+import { gerarMapa, proximosNos, type Mapa } from './mapa';
+import { PITY_INICIAL, poolDaEscola, sortearOferta } from './recompensas';
 import { escolher, inteiro, proximo, semente as gerarSemente } from './rng';
-import { QUESITOS, type CombateState, type EscolaDef, type Quesito } from './tipos';
+import { QUESITOS, type CombateState, type EscolaDef, type Quesito, type Sinergia } from './tipos';
 
 /**
- * Sequência de semanas da fase 1 (modo treino).
- * A cada semana o jogador escolhe entre 2 ou 3 caminhos, joga o combate e recebe a recompensa.
- * O mapa de verdade, com atos e chefes, entra na fase 2.
+ * Uma temporada (fase 2: o Ato 1). O jogador sobe o mapa semana a semana até o chefe.
+ * Cada nó é uma semana: combate, evento, patrocínio, fornecedores ou folga.
  */
-
-export type Opcao = { tipo: 'Desafio'; desafioId: string } | { tipo: 'Folga' };
 
 export interface ResultadoSemana {
   semana: number;
@@ -27,16 +28,39 @@ export interface Recompensa {
   /** Prêmio da vitória, além da receita semanal. */
   caixa: number;
   preparo: Partial<Record<Quesito, number>>;
-  /** Patuá de temporada ganho nas crises. */
+  /** Patuá de temporada ganho nas crises e no chefe. */
   patua: string | null;
 }
 
-export type StatusTemporada = 'escolhendo' | 'semana' | 'recompensa' | 'demitido';
+export interface ItemLoja {
+  id: string;
+  preco: number;
+  vendido: boolean;
+}
+
+export interface Loja {
+  cartas: ItemLoja[];
+  patua: ItemLoja | null;
+  precoDispensa: number;
+  dispensou: boolean;
+}
+
+export type StatusTemporada =
+  | 'mapa'
+  | 'semana'
+  | 'recompensa'
+  | 'evento'
+  | 'folga'
+  | 'fornecedores'
+  | 'fimDeAto'
+  | 'demitido';
 
 export interface TemporadaState {
   semente: string;
   rng: number;
   escola: EscolaDef;
+  staff: string[];
+  ato: number;
   semana: number;
   comunidade: number;
   comunidadeMax: number;
@@ -46,93 +70,143 @@ export interface TemporadaState {
   preparo: Record<Quesito, number>;
   empolgacaoGuardada: number;
   pity: number;
+  dispensas: number;
   status: StatusTemporada;
-  opcoes: Opcao[];
+  mapa: Mapa;
+  posicao: string | null;
+  visitados: string[];
   combate: CombateState | null;
   recompensa: Recompensa | null;
+  evento: string | null;
+  eventosVistos: string[];
+  loja: Loja | null;
   historico: ResultadoSemana[];
+  /** Mensagem curta mostrada no mapa depois de um nó sem tela própria (patrocínio). */
+  aviso: string | null;
 }
 
-export const PREPARO_VITORIA = { Comum: 10, Crise: 18 } as const;
+export const PREPARO_VITORIA = { Comum: 10, Crise: 18, Chefe: 25 } as const;
 export const PREPARO_SEM_PERDA = 4;
 export const PREPARO_DERROTA = -3;
-export const CAIXA_VITORIA = { Comum: [10000, 20000], Crise: [35000, 45000] } as const;
+export const CAIXA_VITORIA = { Comum: [10000, 20000], Crise: [35000, 45000], Chefe: [80000, 100000] } as const;
 export const FOLGA_CURA = 0.3;
-export const SEMANA_PRIMEIRA_CRISE = 3;
-export const CHANCE_CRISE = 0.35;
-export const FOLGA_A_CADA = 4;
+export const FOLGA_ENSAIO = 4;
+export const PATROCINIO_CAIXA = 20000;
+export const PRECO_CARTA = { Comum: 25000, Incomum: 45000, Rara: 80000 } as const;
+export const PRECO_PATUA = 110000;
+export const DISPENSA_BASE = 30000;
+export const DISPENSA_PASSO = 10000;
 
-export function novaTemporada(escola: EscolaDef, semente: string): TemporadaState {
+// ---------------------------------------------------------------------------
+// Início
+// ---------------------------------------------------------------------------
+
+export function baralhoInicial(escola: EscolaDef, staffIds: readonly string[]): string[] {
+  return [...escola.baralhoIdentidade, ...staffIds.flatMap((id) => staff(id).cartas)];
+}
+
+export function sinergias(t: Pick<TemporadaState, 'staff'>): Sinergia[] {
+  return t.staff.map((id) => staff(id).sinergia);
+}
+
+export function novaTemporada(escola: EscolaDef, semente: string, carnavalescoId = escola.carnavalescos[0]): TemporadaState {
+  if (!escola.carnavalescos.includes(carnavalescoId)) throw new Error('Carnavalesco não disponível para a escola.');
+  const staffIds = [...escola.staffFixo, carnavalescoId];
   const preparo = Object.fromEntries(QUESITOS.map((q) => [q, 0])) as Record<Quesito, number>;
-  const t: TemporadaState = {
+  const m = gerarMapa(gerarSemente(semente));
+  return {
     semente,
-    rng: gerarSemente(semente),
+    rng: m.rng,
     escola,
+    staff: staffIds,
+    ato: 1,
     semana: 1,
     comunidade: escola.comunidadeMax,
     comunidadeMax: escola.comunidadeMax,
     caixa: escola.caixaInicial,
-    baralho: [...escola.baralhoInicial],
+    baralho: baralhoInicial(escola, staffIds),
     patuas: [escola.patuaInicial],
     preparo,
     empolgacaoGuardada: 0,
     pity: PITY_INICIAL,
-    status: 'escolhendo',
-    opcoes: [],
+    dispensas: 0,
+    status: 'mapa',
+    mapa: m.mapa,
+    posicao: null,
+    visitados: [],
     combate: null,
     recompensa: null,
+    evento: null,
+    eventosVistos: [],
+    loja: null,
     historico: [],
+    aviso: null,
   };
-  gerarOpcoes(t);
+}
+
+// ---------------------------------------------------------------------------
+// Mapa
+// ---------------------------------------------------------------------------
+
+export function escolherNo(estado: TemporadaState, noId: string): TemporadaState {
+  if (estado.status !== 'mapa') throw new Error('Não é hora de escolher o caminho.');
+  if (!proximosNos(estado.mapa, estado.posicao).some((n) => n.id === noId)) throw new Error('Esse caminho não está ligado ao atual.');
+  const t = structuredClone(estado);
+  const no = t.mapa.nos[noId];
+  t.posicao = noId;
+  t.visitados.push(noId);
+  t.aviso = null;
+
+  switch (no.tipo) {
+    case 'Comum':
+    case 'Crise':
+    case 'Chefe':
+      iniciarSemana(t, no.tipo);
+      break;
+    case 'Evento': {
+      const naoVistos = LISTA_EVENTOS.filter((e) => !t.eventosVistos.includes(e.id));
+      const e = escolher(t.rng, naoVistos.length > 0 ? naoVistos : LISTA_EVENTOS);
+      t.rng = e.rng;
+      t.evento = e.valor.id;
+      t.eventosVistos.push(e.valor.id);
+      t.status = 'evento';
+      break;
+    }
+    case 'Patrocinio': {
+      const novo = sortearPatua(t);
+      t.caixa += PATROCINIO_CAIXA;
+      t.aviso = novo
+        ? `Um padrinho apareceu: R$ ${PATROCINIO_CAIXA / 1000} mil e o patuá ${patua(novo).nome}.`
+        : `Um padrinho apareceu: R$ ${PATROCINIO_CAIXA / 1000} mil.`;
+      concluirNo(t);
+      break;
+    }
+    case 'Fornecedores':
+      t.loja = gerarLoja(t);
+      t.status = 'fornecedores';
+      break;
+    case 'Folga':
+      t.status = 'folga';
+      break;
+  }
   return t;
 }
 
-function gerarOpcoes(t: TemporadaState): void {
-  const ultimo = t.historico.at(-1)?.desafioId;
-  const comuns = DESAFIOS_COMUNS.filter((d) => d.id !== ultimo);
-
-  const a = escolher(t.rng, comuns);
-  t.rng = a.rng;
-  const restantes = comuns.filter((d) => d.id !== a.valor.id);
-
-  let segunda: string;
-  const rolagem = proximo(t.rng);
-  t.rng = rolagem.rng;
-  if (t.semana >= SEMANA_PRIMEIRA_CRISE && rolagem.valor < CHANCE_CRISE) {
-    const c = escolher(t.rng, CRISES);
-    t.rng = c.rng;
-    segunda = c.valor.id;
-  } else {
-    const b = escolher(t.rng, restantes);
-    t.rng = b.rng;
-    segunda = b.valor.id;
+function iniciarSemana(t: TemporadaState, tipo: 'Comum' | 'Crise' | 'Chefe'): void {
+  let desafioId: string;
+  if (tipo === 'Chefe') desafioId = CHEFE_ATO_1;
+  else {
+    const ultimo = t.historico.at(-1)?.desafioId;
+    const pool = (tipo === 'Crise' ? CRISES : DESAFIOS_COMUNS).filter((d) => d.id !== ultimo);
+    const d = escolher(t.rng, pool);
+    t.rng = d.rng;
+    desafioId = d.valor.id;
   }
-
-  t.opcoes = [
-    { tipo: 'Desafio', desafioId: a.valor.id },
-    { tipo: 'Desafio', desafioId: segunda },
-  ];
-  if (t.semana % FOLGA_A_CADA === 0) t.opcoes.push({ tipo: 'Folga' });
-}
-
-export function escolherOpcao(estado: TemporadaState, indice: number): TemporadaState {
-  if (estado.status !== 'escolhendo') throw new Error('Não é hora de escolher o caminho.');
-  const opcao = estado.opcoes[indice];
-  if (!opcao) throw new Error('Opção inválida.');
-  const t = structuredClone(estado);
-
-  if (opcao.tipo === 'Folga') {
-    const cura = Math.round(t.comunidadeMax * FOLGA_CURA);
-    t.comunidade = Math.min(t.comunidadeMax, t.comunidade + cura);
-    avancarSemana(t);
-    return t;
-  }
-
-  const rng = proximo(t.rng);
-  t.rng = rng.rng;
+  const r = proximo(t.rng);
+  t.rng = r.rng;
   t.combate = iniciarCombate({
-    rng: Math.floor(rng.valor * 2 ** 31),
-    desafioId: opcao.desafioId,
+    rng: Math.floor(r.valor * 2 ** 31),
+    desafioId,
     baralho: t.baralho,
     comunidade: t.comunidade,
     comunidadeMax: t.comunidadeMax,
@@ -141,8 +215,35 @@ export function escolherOpcao(estado: TemporadaState, indice: number): Temporada
     patuas: t.patuas,
   });
   t.status = 'semana';
-  return t;
 }
+
+/** Passa a semana: entra a receita fixa e volta ao mapa. */
+function concluirNo(t: TemporadaState): void {
+  t.semana += 1;
+  t.caixa += receitaSemanal(t);
+  t.combate = null;
+  t.evento = null;
+  t.loja = null;
+  t.recompensa = null;
+  t.status = 'mapa';
+}
+
+export function receitaSemanal(t: Pick<TemporadaState, 'escola' | 'patuas'>): number {
+  return t.escola.receitaSemanal + t.patuas.reduce((n, id) => n + (patua(id).receitaExtra ?? 0), 0);
+}
+
+function sortearPatua(t: TemporadaState): string | null {
+  const disponiveis = PATUAS_TEMPORADA.filter((p) => !t.patuas.includes(p.id));
+  if (disponiveis.length === 0) return null;
+  const e = escolher(t.rng, disponiveis);
+  t.rng = e.rng;
+  t.patuas.push(e.valor.id);
+  return e.valor.id;
+}
+
+// ---------------------------------------------------------------------------
+// Semana (combate)
+// ---------------------------------------------------------------------------
 
 export function acaoNaSemana(estado: TemporadaState, acao: AcaoCombate): TemporadaState {
   if (estado.status !== 'semana' || !estado.combate) throw new Error('Nenhuma semana em andamento.');
@@ -176,9 +277,13 @@ function encerrarSemana(estado: TemporadaState, c: CombateState): TemporadaState
 
   if (c.status === 'derrota') {
     for (const q of d.quesitos) t.preparo[q] = Math.max(0, t.preparo[q] + PREPARO_DERROTA);
-    t.combate = null;
-    t.status = 'escolhendo';
-    avancarSemana(t);
+    // Perder o chefe também encerra o ato: a final aconteceu, só não do jeito certo.
+    if (d.tipo === 'Chefe') {
+      t.combate = null;
+      t.status = 'fimDeAto';
+      return t;
+    }
+    concluirNo(t);
     return t;
   }
 
@@ -194,22 +299,14 @@ function encerrarSemana(estado: TemporadaState, c: CombateState): TemporadaState
   t.rng = dinheiro.rng;
   t.caixa += dinheiro.valor * 1000;
 
-  const oferta = sortearOferta(t.rng, t.pity, d.tipo);
+  const oferta = sortearOferta(t.rng, t.pity, d.tipo, 3, poolDaEscola(sinergias(t)));
   t.rng = oferta.rng;
   t.pity = oferta.pity;
 
   const cura = t.patuas.reduce((n, id) => n + (patua(id).curaVitoria ?? 0), 0);
   if (cura > 0) t.comunidade = Math.min(t.comunidadeMax, t.comunidade + cura);
 
-  let novoPatua: string | null = null;
-  const disponiveis = PATUAS_TEMPORADA.filter((p) => !t.patuas.includes(p.id));
-  if (d.tipo === 'Crise' && disponiveis.length > 0) {
-    const e = escolher(t.rng, disponiveis);
-    t.rng = e.rng;
-    novoPatua = e.valor.id;
-    t.patuas.push(novoPatua);
-  }
-
+  const novoPatua = d.tipo === 'Comum' ? null : sortearPatua(t);
   t.recompensa = { cartas: oferta.cartas, caixa: dinheiro.valor * 1000, preparo, patua: novoPatua };
   t.status = 'recompensa';
   return t;
@@ -223,20 +320,167 @@ export function escolherRecompensa(estado: TemporadaState, cartaId: string | nul
   if (cartaId) t.baralho.push(cartaId);
   const ultimo = t.historico.at(-1);
   if (ultimo) ultimo.cartaEscolhida = cartaId;
-  t.recompensa = null;
-  t.combate = null;
-  t.status = 'escolhendo';
-  avancarSemana(t);
+  const foiChefe = ultimo && desafio(ultimo.desafioId).tipo === 'Chefe';
+  if (foiChefe) {
+    t.recompensa = null;
+    t.combate = null;
+    t.status = 'fimDeAto';
+    return t;
+  }
+  concluirNo(t);
   return t;
 }
 
-export function receitaSemanal(t: TemporadaState): number {
-  return t.escola.receitaSemanal + t.patuas.reduce((n, id) => n + (patua(id).receitaExtra ?? 0), 0);
+// ---------------------------------------------------------------------------
+// Evento
+// ---------------------------------------------------------------------------
+
+export function podeEscolherOpcaoEvento(t: TemporadaState, indice: number): boolean {
+  if (!t.evento) return false;
+  const op = evento(t.evento).opcoes[indice];
+  if (!op) return false;
+  const custo = op.efeitos.reduce((n, e) => (e.k === 'caixa' && e.n < 0 ? n - e.n : n), 0);
+  return custo <= t.caixa;
 }
 
-/** Passa a semana: entra a receita fixa e saem as opções novas. */
-function avancarSemana(t: TemporadaState): void {
-  t.semana += 1;
-  t.caixa += receitaSemanal(t);
-  gerarOpcoes(t);
+export function escolherOpcaoEvento(estado: TemporadaState, indice: number): TemporadaState {
+  if (estado.status !== 'evento' || !estado.evento) throw new Error('Nenhum evento em andamento.');
+  if (!podeEscolherOpcaoEvento(estado, indice)) throw new Error('Caixa insuficiente para essa opção.');
+  const t = structuredClone(estado);
+  const op = evento(t.evento!).opcoes[indice];
+  const partes: string[] = [];
+  for (const e of op.efeitos) {
+    switch (e.k) {
+      case 'comunidade':
+        t.comunidade = Math.max(0, Math.min(t.comunidadeMax, t.comunidade + e.n));
+        break;
+      case 'comunidadeMax':
+        t.comunidadeMax += e.n;
+        t.comunidade += e.n;
+        break;
+      case 'caixa':
+        t.caixa += e.n;
+        break;
+      case 'carta':
+        t.baralho.push(e.id);
+        break;
+      case 'preparo':
+        t.preparo[e.quesito] += e.n;
+        break;
+      case 'preparoTodos':
+        for (const q of QUESITOS) t.preparo[q] += e.n;
+        break;
+      case 'patua': {
+        const novo = sortearPatua(t);
+        if (novo) partes.push(`Novo patuá: ${patua(novo).nome}.`);
+        break;
+      }
+    }
+  }
+  if (t.comunidade <= 0) {
+    t.status = 'demitido';
+    return t;
+  }
+  t.aviso = [op.consequencia, ...partes].join(' ');
+  concluirNo(t);
+  return t;
+}
+
+// ---------------------------------------------------------------------------
+// Folga
+// ---------------------------------------------------------------------------
+
+export type EscolhaFolga = 'descansar' | 'ensaiar';
+
+export function escolherFolga(estado: TemporadaState, escolha: EscolhaFolga): TemporadaState {
+  if (estado.status !== 'folga') throw new Error('Não é dia de folga.');
+  const t = structuredClone(estado);
+  if (escolha === 'descansar') {
+    const cura = Math.round(t.comunidadeMax * FOLGA_CURA);
+    t.comunidade = Math.min(t.comunidadeMax, t.comunidade + cura);
+    t.aviso = `A escola descansou: +${cura} de Comunidade.`;
+  } else {
+    for (const q of QUESITOS) t.preparo[q] += FOLGA_ENSAIO;
+    t.aviso = `Ensaio geral: +${FOLGA_ENSAIO} de Preparo em todos os quesitos.`;
+  }
+  concluirNo(t);
+  return t;
+}
+
+// ---------------------------------------------------------------------------
+// Fornecedores (loja)
+// ---------------------------------------------------------------------------
+
+function gerarLoja(t: TemporadaState): Loja {
+  const oferta = sortearOferta(t.rng, PITY_INICIAL, 'Crise', 5, poolDaEscola(sinergias(t)));
+  t.rng = oferta.rng;
+  const cartas = oferta.cartas.map((id) => {
+    const r = carta(id).raridade as keyof typeof PRECO_CARTA;
+    const v = inteiro(t.rng, 90, 110);
+    t.rng = v.rng;
+    return { id, preco: Math.round((PRECO_CARTA[r] * v.valor) / 100 / 1000) * 1000, vendido: false };
+  });
+  const disponiveis = PATUAS_TEMPORADA.filter((p) => !t.patuas.includes(p.id));
+  let patuaLoja: ItemLoja | null = null;
+  if (disponiveis.length > 0) {
+    const e = escolher(t.rng, disponiveis);
+    t.rng = e.rng;
+    patuaLoja = { id: e.valor.id, preco: PRECO_PATUA, vendido: false };
+  }
+  return {
+    cartas,
+    patua: patuaLoja,
+    precoDispensa: DISPENSA_BASE + DISPENSA_PASSO * t.dispensas,
+    dispensou: false,
+  };
+}
+
+export function comprarCarta(estado: TemporadaState, indice: number): TemporadaState {
+  if (estado.status !== 'fornecedores' || !estado.loja) throw new Error('Os fornecedores não estão abertos.');
+  const item = estado.loja.cartas[indice];
+  if (!item || item.vendido) throw new Error('Carta indisponível.');
+  if (item.preco > estado.caixa) throw new Error('Caixa insuficiente.');
+  const t = structuredClone(estado);
+  t.caixa -= item.preco;
+  t.loja!.cartas[indice].vendido = true;
+  t.baralho.push(item.id);
+  return t;
+}
+
+export function comprarPatua(estado: TemporadaState): TemporadaState {
+  if (estado.status !== 'fornecedores' || !estado.loja?.patua) throw new Error('Patuá indisponível.');
+  const item = estado.loja.patua;
+  if (item.vendido) throw new Error('Patuá já vendido.');
+  if (item.preco > estado.caixa) throw new Error('Caixa insuficiente.');
+  const t = structuredClone(estado);
+  t.caixa -= item.preco;
+  t.loja!.patua!.vendido = true;
+  t.patuas.push(item.id);
+  return t;
+}
+
+/** Cartas do staff só saem do baralho quando o profissional sai da escola. */
+export function podeDispensar(t: TemporadaState, indiceBaralho: number): boolean {
+  const id = t.baralho[indiceBaralho];
+  if (!id || !t.loja || t.loja.dispensou || t.loja.precoDispensa > t.caixa) return false;
+  const doStaff = t.staff.flatMap((s) => staff(s).cartas);
+  return !doStaff.includes(id);
+}
+
+export function dispensarCarta(estado: TemporadaState, indiceBaralho: number): TemporadaState {
+  if (estado.status !== 'fornecedores' || !estado.loja) throw new Error('Os fornecedores não estão abertos.');
+  if (!podeDispensar(estado, indiceBaralho)) throw new Error('Não dá para dispensar essa carta agora.');
+  const t = structuredClone(estado);
+  t.caixa -= t.loja!.precoDispensa;
+  t.baralho.splice(indiceBaralho, 1);
+  t.loja!.dispensou = true;
+  t.dispensas += 1;
+  return t;
+}
+
+export function sairDosFornecedores(estado: TemporadaState): TemporadaState {
+  if (estado.status !== 'fornecedores') throw new Error('Os fornecedores não estão abertos.');
+  const t = structuredClone(estado);
+  concluirNo(t);
+  return t;
 }

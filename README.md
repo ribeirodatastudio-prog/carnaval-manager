@@ -4,15 +4,16 @@ Roguelike de cartas sobre comandar uma escola de samba. É uma mistura de Slay t
 
 O documento de design completo está em [Carnaval Manager — Documento de Design](https://claude.ai/artifact/FAKZ27SSwHiw7xsefi6pHZ).
 
-## Estado atual: fase 1, combate semanal
+## Estado atual: fase 2, o Ato 1 completo
 
-Uma escola fixa (Portela), 30 cartas, 8 desafios comuns e 2 crises, jogados em sequência no modo treino:
+A Portela joga o Ato 1 inteiro, da primeira semana até a final do samba:
 
-- cada semana é um combate com energia, mão de 5 cartas, Problema a zerar e prazo em turnos;
-- o desafio mostra a intenção do próximo turno (estrago, Cansaço, Pressão, reforço);
-- a Comunidade é a vida da temporada. Se chegar a zero, o presidente é demitido;
-- vencer dá Preparo nos quesitos do desafio, dinheiro e 1 de 3 cartas (com pity timer de raras);
-- a cada 4 semanas aparece a opção de Folga.
+- **Staff e sinergias:** a bateria traz Cadência, o intérprete traz Empolgação e o carnavalesco, escolhido no início, traz Axé (enredo afro) ou Material (barracão). As recompensas só oferecem cartas dessas famílias e das neutras.
+- **Mapa:** 10 semanas com bifurcações, no estilo do StS. Os nós são semana comum, crise, evento, patrocínio, fornecedores e folga, e a final do samba é o chefe.
+- **Semana:** é um combate com energia, mão de 5 cartas, um Problema a zerar e um prazo em turnos. A intenção do desafio fica sempre visível.
+- **Patuás:** a Portela começa com o Velha Guarda Show, que dá Axé. Os patuás de temporada saem nas crises, no patrocínio, nos eventos e nos fornecedores.
+- **Eventos:** são 7. Vários trocam Comunidade por dinheiro.
+- **Fornecedores:** vendem cartas e patuás e dispensam cartas, com preço que sobe a cada dispensa.
 
 ## Jogar sem instalar nada
 
@@ -45,7 +46,7 @@ Atalhos na semana: teclas 1 a 9 jogam a carta da posição, E encerra o turno.
 ## Próximas fases
 
 1. ~~Combate semanal~~
-2. Um ato completo: mapa com bifurcações, Fornecedores, Folga, eventos e o chefe do Ato 1.
+2. ~~Um ato completo: mapa com bifurcações, Fornecedores, Folga, eventos e o chefe do Ato 1.~~
 3. Desfile e apuração como chefe final.
 4. Entressafra: mercado de staff com cartas, enredo, 12 escolas do Grupo Especial.
 5. Todas as divisões, acesso e rebaixamento.

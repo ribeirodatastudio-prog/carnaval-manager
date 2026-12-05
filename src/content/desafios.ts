@@ -112,11 +112,31 @@ const lista: DesafioDef[] = [
     quesitos: ['Bateria'],
     padrao: [[{ k: 'pressao', n: 2 }], [{ k: 'estrago', valor: 5, vezes: 2 }], [{ k: 'estrago', valor: 10 }]],
   },
+
+  // ---------- Chefe do Ato 1 ----------
+  {
+    id: 'final-do-samba',
+    nome: 'Final da Disputa de Samba',
+    descricao:
+      'Noite da final na quadra lotada. As parcerias rivais trouxeram torcida, e a escola precisa sair com um samba que a comunidade abrace.',
+    tipo: 'Chefe',
+    problema: 140,
+    prazo: 7,
+    quesitos: ['SambaEnredo', 'Harmonia'],
+    padrao: [
+      [{ k: 'cansaco', n: 2 }, { k: 'estrago', valor: 6 }],
+      [{ k: 'estrago', valor: 6, vezes: 2 }],
+      [{ k: 'trava', tag: 'Canto', n: 1 }, { k: 'estrago', valor: 9 }],
+      [{ k: 'pressao', n: 3 }],
+      [{ k: 'estrago', valor: 16 }],
+    ],
+  },
 ];
 
 export const DESAFIOS: Readonly<Record<string, DesafioDef>> = Object.fromEntries(lista.map((d) => [d.id, d]));
 export const DESAFIOS_COMUNS = lista.filter((d) => d.tipo === 'Comum');
 export const CRISES = lista.filter((d) => d.tipo === 'Crise');
+export const CHEFE_ATO_1 = 'final-do-samba';
 
 export function desafio(id: string): DesafioDef {
   const d = DESAFIOS[id];

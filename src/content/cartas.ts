@@ -43,11 +43,11 @@ const lista: CartaDef[] = [
     custo: 0,
     tags: ['Comunidade', 'Barracao'],
     efeitos: [
-      { k: 'material', n: 2 },
+      { k: 'material', n: 3 },
       { k: 'comunidade', n: -2 },
     ],
-    origem: 'Identidade',
-    texto: 'Ganha 2 Material. Custa 2 de Comunidade.',
+    origem: 'Carnavalesco',
+    texto: 'Ganha 3 Material. Custa 2 de Comunidade.',
   },
 
   // ---------- Staff (baralho inicial) ----------
@@ -88,10 +88,10 @@ const lista: CartaDef[] = [
     tags: ['Barracao'],
     efeitos: [
       { k: 'resolver', valor: 4 },
-      { k: 'resolverPorMaterial', porFicha: 4, consome: true },
+      { k: 'resolverPorMaterial', porFicha: 5, consome: true },
     ],
     origem: 'Carnavalesco',
-    texto: 'Resolve 4, mais 4 por ficha de Material. Consome o Material.',
+    texto: 'Resolve 4, mais 5 por ficha de Material. Consome o Material.',
   },
   {
     id: 'puxa-a-ala',
@@ -106,6 +106,21 @@ const lista: CartaDef[] = [
     ],
     origem: 'Diretor de Harmonia',
     texto: 'Resolve 4. Proteção 4.',
+  },
+
+  {
+    id: 'enredo-de-raiz',
+    nome: 'Enredo de Raiz',
+    tipo: 'Acao',
+    raridade: 'Inicial',
+    custo: 1,
+    tags: ['Axe'],
+    efeitos: [
+      { k: 'resolver', valor: 5 },
+      { k: 'axe', n: 1 },
+    ],
+    origem: 'Carnavalesco',
+    texto: 'Resolve 5. Ganha 1 Axé.',
   },
 
   // ---------- Bateria / Cadência ----------
@@ -236,11 +251,11 @@ const lista: CartaDef[] = [
     custo: 1,
     tags: ['Barracao'],
     efeitos: [
-      { k: 'material', n: 2 },
+      { k: 'material', n: 3 },
       { k: 'protecao', valor: 4 },
     ],
     origem: 'Recompensa',
-    texto: 'Ganha 2 Material. Proteção 4.',
+    texto: 'Ganha 3 Material. Proteção 4.',
   },
   {
     id: 'escultor-de-isopor',
@@ -388,6 +403,57 @@ const lista: CartaDef[] = [
     exaure: true,
     origem: 'Recompensa',
     texto: 'Ganha 2 de energia e compra 2 cartas. Custa 4 de Comunidade. Exaure.',
+  },
+  {
+    id: 'escala-de-plantao',
+    nome: 'Escala de Plantão',
+    tipo: 'Poder',
+    raridade: 'Rara',
+    custo: 1,
+    tags: ['Harmonia'],
+    efeitos: [
+      { k: 'comprar', n: 1 },
+      { k: 'porTurno', recurso: 'compra', n: 1 },
+    ],
+    origem: 'Recompensa',
+    texto: 'Poder. Compra 1 carta agora e mais 1 no início de cada turno.',
+  },
+  {
+    id: 'gerador-do-barracao',
+    nome: 'Gerador do Barracão',
+    tipo: 'Poder',
+    raridade: 'Rara',
+    custo: 2,
+    tags: ['Comunidade'],
+    efeitos: [{ k: 'porTurno', recurso: 'energia', n: 1 }],
+    origem: 'Recompensa',
+    texto: 'Poder. Ganha 1 de energia a mais no início de cada turno.',
+  },
+  {
+    id: 'virada-de-madrugada',
+    nome: 'Virada de Madrugada',
+    tipo: 'Habilidade',
+    raridade: 'Comum',
+    custo: 0,
+    tags: ['Harmonia'],
+    efeitos: [
+      { k: 'comprar', n: 2 },
+      { k: 'comunidade', n: -2 },
+    ],
+    origem: 'Recompensa',
+    texto: 'Compra 2 cartas. Custa 2 de Comunidade.',
+  },
+  {
+    id: 'adiantamento',
+    nome: 'Adiantamento',
+    tipo: 'Habilidade',
+    raridade: 'Comum',
+    custo: 0,
+    custoVerba: 30000,
+    tags: ['Verba'],
+    efeitos: [{ k: 'energia', n: 2 }],
+    origem: 'Recompensa',
+    texto: 'Custa R$ 30 mil. Ganha 2 de energia.',
   },
   {
     id: 'feijoada-na-quadra',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { carta } from '../content/cartas';
 import { PORTELA } from '../content/escolas';
+import { baralhoInicial } from './temporada';
 import {
   encerrarTurno,
   estragoDoPrazo,
@@ -13,10 +14,12 @@ import {
 } from './combate';
 import type { CombateState } from './tipos';
 
+const BARALHO = baralhoInicial(PORTELA, [...PORTELA.staffFixo, PORTELA.carnavalescos[0]]);
+
 const base: ParamsCombate = {
   rng: 42,
   desafioId: 'ensaio-de-rua-desafinado',
-  baralho: PORTELA.baralhoInicial,
+  baralho: BARALHO,
   comunidade: 75,
   comunidadeMax: 75,
   caixa: 150000,
@@ -34,7 +37,7 @@ describe('início da semana', () => {
   it('compra 5 cartas e começa com energia cheia', () => {
     const s = iniciarCombate(base);
     expect(s.mao).toHaveLength(5);
-    expect(s.compra).toHaveLength(PORTELA.baralhoInicial.length - 5);
+    expect(s.compra).toHaveLength(BARALHO.length - 5);
     expect(s.energia).toBe(3);
     expect(s.problema).toBe(s.problemaMax);
     expect(s.status).toBe('emCurso');
@@ -45,7 +48,7 @@ describe('início da semana', () => {
     const b = iniciarCombate(base);
     expect(a.mao.map((c) => c.defId)).toEqual(b.mao.map((c) => c.defId));
     const c = iniciarCombate({ ...base, rng: 7 });
-    expect(c.compra.concat(c.mao).map((x) => x.defId).sort()).toEqual([...PORTELA.baralhoInicial].sort());
+    expect(c.compra.concat(c.mao).map((x) => x.defId).sort()).toEqual([...BARALHO].sort());
   });
 });
 
@@ -90,13 +93,13 @@ describe('cartas', () => {
     expect(s.problema).toBe(40 - 3 - 3 - 12);
   });
 
-  it('Riscado consome o Material e resolve 4 por ficha', () => {
+  it('Riscado consome o Material e resolve 5 por ficha', () => {
     let s = comMao(['mutirao-da-comunidade', 'riscado-do-carnavalesco']);
     s = jogarCarta(s, 't0');
-    expect(s.material).toBe(2);
+    expect(s.material).toBe(3);
     expect(s.comunidade).toBe(73);
     s = jogarCarta(s, 't1');
-    expect(s.problema).toBe(40 - 4 - 8);
+    expect(s.problema).toBe(40 - 4 - 15);
     expect(s.material).toBe(0);
   });
 
@@ -139,7 +142,7 @@ describe('prévia da carta', () => {
     const s = comMao([], { axe: 2, cadencia: 1, material: 3, jogadasNoTurno: { Bateria: 1 } });
     expect(previaResolucao(s, carta('ensaio-de-quadra'))).toEqual({ agora: 8, base: 6 });
     expect(previaResolucao(s, carta('paradinha'))).toEqual({ agora: 9, base: 6 });
-    expect(previaResolucao(s, carta('riscado-do-carnavalesco'))).toEqual({ agora: 6 + 12, base: 4 });
+    expect(previaResolucao(s, carta('riscado-do-carnavalesco'))).toEqual({ agora: 6 + 15, base: 4 });
     expect(previaResolucao(s, carta('chamada-da-bateria'))).toEqual({ agora: 8 + 3, base: 4 });
     expect(previaResolucao(s, carta('jogo-de-cintura'))).toBeNull();
   });
