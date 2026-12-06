@@ -102,8 +102,6 @@ const LUXO: Nova[] = [
   // Comuns
   { id: 'pedraria', nome: 'Pedraria', ref: 'Refine Blade', tipo: 'Habilidade', raridade: 'Comum', custo: 1, tags: ['Barracao'],
     efeitos: [{ k: 'material', n: 6 }], mais: [{ k: 'material', n: 9 }] },
-  { id: 'plumas-de-faisao', nome: 'Plumas de Faisão', ref: 'Bulwark (menor)', tipo: 'Habilidade', raridade: 'Comum', custo: 1, tags: ['Barracao'],
-    efeitos: [{ k: 'protecao', valor: 6 }, { k: 'material', n: 3 }], mais: [{ k: 'protecao', valor: 8 }, { k: 'material', n: 5 }] },
   { id: 'brilho-do-carro', nome: 'Brilho do Carro', ref: 'Forge Strike (Regent)', tipo: 'Acao', raridade: 'Comum', custo: 1, tags: ['Barracao'],
     efeitos: [{ k: 'resolver', valor: 5 }, { k: 'material', n: 3 }], mais: [{ k: 'resolver', valor: 7 }, { k: 'material', n: 4 }] },
   { id: 'camarote-patrocinado', nome: 'Camarote Patrocinado', ref: 'Venerate', tipo: 'Habilidade', raridade: 'Comum', custo: 1, tags: ['Verba'],

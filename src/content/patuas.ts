@@ -25,7 +25,7 @@ const lista: PatuaDef[] = [
   // ---------- Profissionais (o staff é relíquia; nomes reais entram com o mercado) ----------
   {
     id: 'mestre-de-bateria-portela',
-    nome: 'Mestre de bateria',
+    nome: 'Mestre Vitinho',
     tipo: 'Profissional',
     cargo: 'MestreDeBateria',
     nivel: 'Bom',
@@ -34,7 +34,7 @@ const lista: PatuaDef[] = [
   },
   {
     id: 'interprete-portela',
-    nome: 'Intérprete',
+    nome: 'Zé Paulo Sierra',
     tipo: 'Profissional',
     cargo: 'Interprete',
     nivel: 'Ótimo',
@@ -43,7 +43,8 @@ const lista: PatuaDef[] = [
   },
   {
     id: 'carnavalesco-portela',
-    nome: 'Carnavalesco',
+    // Profissional ruim tem nome inventado.
+    nome: 'Valdecir Purpurina',
     tipo: 'Profissional',
     cargo: 'Carnavalesco',
     nivel: 'Ruim',
@@ -52,7 +53,7 @@ const lista: PatuaDef[] = [
   },
   {
     id: 'mestre-de-bateria-beija-flor',
-    nome: 'Mestre de bateria',
+    nome: 'Mestres Rodney e Plínio',
     tipo: 'Profissional',
     cargo: 'MestreDeBateria',
     nivel: 'Ótimo',
@@ -61,7 +62,8 @@ const lista: PatuaDef[] = [
   },
   {
     id: 'interprete-beija-flor',
-    nome: 'Intérprete',
+    // Profissional ruim tem nome inventado.
+    nome: 'Juninho Fôlego Curto',
     tipo: 'Profissional',
     cargo: 'Interprete',
     nivel: 'Ruim',
@@ -70,7 +72,7 @@ const lista: PatuaDef[] = [
   },
   {
     id: 'carnavalesco-beija-flor',
-    nome: 'Carnavalesco',
+    nome: 'João Vitor Araújo',
     tipo: 'Profissional',
     cargo: 'Carnavalesco',
     nivel: 'Bom',

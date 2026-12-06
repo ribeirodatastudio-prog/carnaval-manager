@@ -34,6 +34,7 @@ import {
   QUESITOS,
   receitaSemanal,
   sairDosFornecedores,
+  type Cargo,
   type CombateState,
   type EscolhaFolga,
   type TemporadaState,
@@ -141,6 +142,8 @@ function TelaInicio({ onComecar }: { onComecar: () => void }) {
 // Escolha da escola (cada uma joga de um jeito; o arquétipo não aparece com nome)
 // ---------------------------------------------------------------------------
 
+const NOME_CARGO: Record<Cargo, string> = { MestreDeBateria: 'mestre de bateria', Interprete: 'intérprete', Carnavalesco: 'carnavalesco' };
+
 function TelaEscola({ onEscolher }: { onEscolher: (id: string) => void }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[1000px] flex-col justify-center px-6 py-10">
@@ -166,7 +169,7 @@ function TelaEscola({ onEscolher }: { onEscolher: (id: string) => void }) {
                   <li key={id} className="text-prata/85">
                     <strong className="text-white">
                       {p.nome}
-                      {p.nivel ? ` (${p.nivel})` : ''}
+                      {p.cargo ? ` (${NOME_CARGO[p.cargo]}, ${p.nivel})` : ''}
                     </strong>
                     : {p.texto}
                   </li>
@@ -261,7 +264,7 @@ function BarraTopo({ t }: { t: TemporadaState }) {
             >
               <strong>
                 {p.nome}
-                {p.nivel ? ` (${p.nivel})` : ''}
+                {p.cargo ? ` (${NOME_CARGO[p.cargo]}, ${p.nivel})` : ''}
               </strong>
               <span className="text-prata/70"> {p.texto}</span>
             </li>

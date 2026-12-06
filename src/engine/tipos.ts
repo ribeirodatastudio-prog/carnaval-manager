@@ -63,6 +63,8 @@ export type Efeito =
   | { k: 'multiplicarProtecao'; fator: number }
   | { k: 'multiplicarAxe'; fator: number }
   | { k: 'multiplicarMaterial'; fator: number }
+  /** Traz a carta para a mão de onde estiver (compra, descarte ou exaustas); cria se não existir. */
+  | { k: 'buscarCarta'; id: string }
   /** A Proteção não zera no começo do turno até o fim da semana (Barricade). */
   | { k: 'manterProtecao' }
   /** Ganha (ou paga) reais no caixa da escola durante a semana. */

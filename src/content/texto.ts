@@ -69,6 +69,8 @@ export function textoEfeito(e: Efeito): string {
       return e.reais > 0 ? `Entra ${mil(e.reais)} no caixa` : `Sai ${mil(-e.reais)} do caixa`;
     case 'exaurirAleatoria':
       return `Exaure ${e.n === 1 ? 'uma carta aleatória' : `${e.n} cartas aleatórias`} da mão`;
+    case 'buscarCarta':
+      return `Traz ${e.id} para a mão, de onde estiver`;
     case 'manterProtecao':
       return 'Sua Proteção não zera mais no começo do turno';
     case 'aoExaurir': {

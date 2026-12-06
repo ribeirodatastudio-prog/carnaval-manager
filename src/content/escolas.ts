@@ -43,7 +43,7 @@ export const BEIJA_FLOR: EscolaDef = {
   corSecundaria: '#ffffff',
   arquetipo: 'Luxo',
   descricao: 'Nilópolis e o luxo. Caixa cheio, barracão que não para e um carnavalesco que transforma material em espetáculo.',
-  comunidadeMax: 50,
+  comunidadeMax: 55,
   caixaInicial: 300000,
   receitaSemanal: 25000,
   energiaMax: 3,

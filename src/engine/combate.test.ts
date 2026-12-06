@@ -103,8 +103,13 @@ describe('cartas', () => {
     expect(s.mao.filter((c) => c.defId === 'riscado-do-carnavalesco')).toHaveLength(1);
     s = { ...s, energia: 3 };
     s = jogarCarta(s, riscado.uid);
-    expect(s.problema).toBe(40 - 5 - 9);
+    expect(s.problema).toBe(40 - 10 - 9);
     expect(s.material).toBe(9);
+    // Jogado, vai para o descarte; o Abre-Alas (Summon Forth) traz de volta.
+    expect(s.descarte.some((c) => c.defId === 'riscado-do-carnavalesco')).toBe(true);
+    s = jogarCarta({ ...s, mao: [...s.mao, { uid: 'aa', defId: 'abre-alas' }], energia: 1 }, 'aa');
+    expect(s.mao.some((c) => c.defId === 'riscado-do-carnavalesco')).toBe(true);
+    expect(s.material).toBe(15);
   });
 
   it('Firmeza soma na Proteção de carta; Pisada Firme resolve a Proteção', () => {
@@ -161,7 +166,7 @@ describe('cartas', () => {
   });
 
   it('não deixa jogar sem energia nem cartas de status', () => {
-    expect(podeJogar(comMao(['abre-alas'], { energia: 1 }), 't0').ok).toBe(false);
+    expect(podeJogar(comMao(['carro-alegorico'], { energia: 1 }), 't0').ok).toBe(false);
     expect(podeJogar(comMao(['cansaco']), 't0').ok).toBe(false);
     expect(() => jogarCarta(comMao(['cansaco']), 't0')).toThrow();
   });
@@ -206,7 +211,7 @@ describe('prévia da carta', () => {
     const s = comMao([], { axe: 2, cadencia: 1, material: 3, jogadasNoTurno: { Bateria: 1 } });
     expect(previaResolucao(s, carta('ensaio-de-quadra'))).toEqual({ agora: 8, base: 6 });
     expect(previaResolucao(s, carta('paradinha'))).toEqual({ agora: 9, base: 6 });
-    expect(previaResolucao(s, carta('riscado-do-carnavalesco'))).toEqual({ agora: 5 + 2 + 3, base: 5 });
+    expect(previaResolucao(s, carta('riscado-do-carnavalesco'))).toEqual({ agora: 10 + 2 + 3, base: 10 });
     expect(previaResolucao(s, carta('chamada-da-bateria'))).toEqual({ agora: 8 + 3, base: 4 });
     expect(previaResolucao(s, carta('jogo-de-cintura'))).toBeNull();
   });
@@ -244,7 +249,7 @@ describe('vez do desafio', () => {
     let s = comMao([], {}, { desafioId: 'fornecedor-atrasou-o-ferro' });
     s = encerrarTurno(s);
     expect(s.travas.Barracao).toBe(1);
-    const riscado = { ...s, mao: [{ uid: 'r', defId: 'riscado-do-carnavalesco' }], energia: 2 };
+    const riscado = { ...s, mao: [{ uid: 'r', defId: 'riscado-do-carnavalesco' }], energia: 1 };
     expect(podeJogar(riscado, 'r').ok).toBe(false);
     s = encerrarTurno({ ...s, mao: [] });
     expect(s.travas.Barracao ?? 0).toBe(0);

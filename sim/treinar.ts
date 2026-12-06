@@ -51,7 +51,7 @@ async function principal() {
   const VALIDACAO = arg('validacao', 400);
   const t0 = Date.now();
 
-  const notas: Record<string, number> = existsSync(ARQ_NOTAS)
+  const notas: Record<string, number> = args.includes('--reusar-notas') && existsSync(ARQ_NOTAS)
     ? JSON.parse(readFileSync(ARQ_NOTAS, 'utf8'))
     : medirNotasTodas();
   writeFileSync(ARQ_NOTAS, JSON.stringify(notas, null, 1));

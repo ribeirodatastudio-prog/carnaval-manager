@@ -323,6 +323,22 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
     case 'multiplicarMaterial':
       s.material = Math.floor(s.material * e.fator);
       break;
+    case 'buscarCarta': {
+      const daCarta = (c: CartaInst) => c.defId.replace(/\+$/, '') === e.id;
+      if (s.mao.some(daCarta)) break;
+      let achou: CartaInst | undefined;
+      for (const pilha of [s.compra, s.descarte, s.exaustas]) {
+        const i = pilha.findIndex(daCarta);
+        if (i >= 0) {
+          achou = pilha.splice(i, 1)[0];
+          break;
+        }
+      }
+      const inst = achou ?? { uid: `c${s.proximoUid++}`, defId: e.id };
+      if (s.mao.length < MAO_MAXIMA) s.mao.push(inst);
+      else s.descarte.push(inst);
+      break;
+    }
     case 'manterProtecao':
       s.manterProtecao = true;
       break;
