@@ -1,0 +1,66 @@
+{
+ "params": {
+  "protecao": 1.878340924015398,
+  "axe": 4.391045047618641,
+  "cadencia": 0.4701691311639376,
+  "material": 1.9839358698373197,
+  "empolgacao": 1.8087401540561578,
+  "porTurnoAxe": 9.80914594745863,
+  "porTurnoMaterial": 1.2096884897989248,
+  "porTurnoEmpolgacao": 3.571985037594017,
+  "porTurnoProtecao": 3.6499674957380064,
+  "mao": 1.9129156264228897,
+  "comunidade": 0.8425216604955224,
+  "caixa": 0.7053330703003476,
+  "folgaLimiar": 0.3022563860949374,
+  "notaFolgaBaixa": 4.338889441262072,
+  "notaFolgaAlta": 2.7531830842330036,
+  "criseLimiar": 0.7001323494899343,
+  "notaCrise": 0.7289607599664158,
+  "notaEvento": 1.4118251221556148,
+  "notaFornecedores": 0.20055808319766433,
+  "caixaFornecedores": 90.14275550670209,
+  "notaPreparo": 0.6229544716382449,
+  "limiarPular": 0.09678627071043788,
+  "bonusFamilia": 0.045633072297605146,
+  "baralhoCheio": 16.03380585068041,
+  "descansoLimiar": 0.3974034991108742,
+  "limiarCompra": 0.6615380422189447,
+  "eventoComunidade": 1.5193292667482428
+ },
+ "origem": "média final",
+ "validacao": [
+  {
+   "nome": "bot antigo",
+   "nota": 0.9541447207667502,
+   "vitorias": 0.695
+  },
+  {
+   "nome": "média final",
+   "nota": 1.0428553660293007,
+   "vitorias": 0.8275
+  },
+  {
+   "nome": "melhor de uma rodada",
+   "nota": 1.0310915968918284,
+   "vitorias": 0.815
+  }
+ ],
+ "treino": [
+  "iter 1/14: melhor 0.997 (63/80 finais), média atual 0.929 (54), bot antigo 0.929 (54) — 5.2 min",
+  "iter 2/14: melhor 1.004 (64/80 finais), média atual 0.958 (57), bot antigo 0.909 (50) — 8.1 min",
+  "iter 3/14: melhor 1.007 (61/80 finais), média atual 0.934 (56), bot antigo 0.921 (51) — 10.8 min",
+  "iter 4/14: melhor 1.015 (63/80 finais), média atual 0.969 (55), bot antigo 0.933 (54) — 13.4 min",
+  "iter 5/14: melhor 1.042 (66/80 finais), média atual 0.986 (59), bot antigo 0.951 (54) — 15.7 min",
+  "iter 6/14: melhor 1.035 (65/80 finais), média atual 0.951 (53), bot antigo 0.913 (52) — 18.2 min",
+  "iter 7/14: melhor 1.029 (64/80 finais), média atual 1.017 (63), bot antigo 0.987 (61) — 20.7 min",
+  "iter 8/14: melhor 1.051 (67/80 finais), média atual 1.017 (61), bot antigo 1.007 (61) — 23.1 min",
+  "iter 9/14: melhor 1.038 (67/80 finais), média atual 0.961 (56), bot antigo 0.936 (53) — 25.6 min",
+  "iter 10/14: melhor 1.045 (69/80 finais), média atual 1.029 (67), bot antigo 0.941 (55) — 28.2 min",
+  "iter 11/14: melhor 1.057 (69/80 finais), média atual 0.972 (57), bot antigo 0.964 (57) — 31.0 min",
+  "iter 12/14: melhor 1.028 (63/80 finais), média atual 0.985 (60), bot antigo 0.931 (53) — 33.6 min",
+  "iter 13/14: melhor 1.072 (68/80 finais), média atual 1.003 (61), bot antigo 0.967 (56) — 36.3 min",
+  "iter 14/14: melhor 1.041 (67/80 finais), média atual 1.029 (65), bot antigo 0.989 (61) — 38.9 min"
+ ],
+ "quando": "2026-12-06T18:32:10.320Z"
+}

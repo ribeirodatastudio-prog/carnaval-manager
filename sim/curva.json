@@ -1,86 +1,86 @@
 {
- "atos": 600,
- "chegou": 0.9866666666666667,
- "venceu": 0.7266666666666667,
- "combatesPorAto": 5.976666666666667,
+ "atos": 800,
+ "chegou": 0.94125,
+ "venceu": 0.755,
+ "combatesPorAto": 8.04375,
  "serie": [
   {
    "semana": 1,
    "vivas": 100,
    "alvo": 100,
-   "perdaMedia": 2.0483333333333333
+   "perdaMedia": 1.785
   },
   {
    "semana": 2,
    "vivas": 100,
    "alvo": 100,
-   "perdaMedia": 1.875
+   "perdaMedia": 1.622754491017964
   },
   {
    "semana": 3,
    "vivas": 100,
    "alvo": 99.93333333333334,
-   "perdaMedia": 1.8849557522123894
+   "perdaMedia": 1.5063291139240507
   },
   {
    "semana": 4,
    "vivas": 100,
    "alvo": 99.9,
-   "perdaMedia": 2.85
+   "perdaMedia": 3.267543859649123
   },
   {
    "semana": 5,
    "vivas": 100,
    "alvo": 99.2,
-   "perdaMedia": 14.416666666666666
+   "perdaMedia": 11.434782608695652
   },
   {
    "semana": 6,
    "vivas": 100,
    "alvo": 95.33333333333333,
-   "perdaMedia": 9.3584229390681
+   "perdaMedia": 7.2336874051593325
   },
   {
    "semana": 7,
-   "vivas": 100,
+   "vivas": 99.75,
    "alvo": 90.2,
    "perdaMedia": null
   },
   {
    "semana": 8,
-   "vivas": 100,
+   "vivas": 99.75,
    "alvo": 86.93333333333334,
-   "perdaMedia": 9.492537313432836
+   "perdaMedia": 5.964556962025316
   },
   {
    "semana": 9,
-   "vivas": 100,
+   "vivas": 99.625,
    "alvo": 85.13333333333333,
-   "perdaMedia": 7.391304347826087
+   "perdaMedia": 5.346153846153846
   },
   {
    "semana": 10,
-   "vivas": 100,
+   "vivas": 99,
    "alvo": 82.3,
-   "perdaMedia": 6.434210526315789
+   "perdaMedia": 5.897540983606557
   },
   {
    "semana": 11,
-   "vivas": 99.66666666666667,
+   "vivas": 97.75,
    "alvo": 80.36666666666666,
-   "perdaMedia": 5.344398340248962
+   "perdaMedia": 5.271386430678466
   },
   {
    "semana": 12,
-   "vivas": 98.66666666666667,
+   "vivas": 94.125,
    "alvo": 77.63333333333334,
    "perdaMedia": null
   },
   {
    "semana": 13,
-   "vivas": 98.66666666666667,
+   "vivas": 94.125,
    "alvo": 76.6,
-   "perdaMedia": 19.596283783783782
+   "perdaMedia": 15.00265604249668
   }
  ]
 }
