@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { carta, podeMelhorar } from '@/content/cartas';
 import { desafio } from '@/content/desafios';
 import { PORTELA } from '@/content/escolas';
@@ -26,6 +26,7 @@ import {
   podeDispensar,
   podeEscolherOpcaoEvento,
   podeJogar,
+  PREPARO_VITORIA,
   previaResolucao,
   proximosNos,
   QUESITOS,
@@ -38,6 +39,7 @@ import {
 } from '@/engine';
 import Carta from './Carta';
 import { ESTILO_NO, Trilha } from './Mapa';
+import { apagarPartidas, lerPartidas, salvarPartida } from './historico';
 import { descreverAcao, dinheiro, GLOSSARIO, NOME_QUESITO, palavrasChave } from './texto';
 
 export default function Jogo() {
@@ -66,6 +68,10 @@ export default function Jogo() {
       setErro(e instanceof Error ? e.message : String(e));
     }
   };
+
+  useEffect(() => {
+    if (t && (t.status === 'fimDeAto' || t.status === 'demitido')) salvarPartida(t);
+  }, [t]);
 
   if (!t && escolhendoStaff) return <TelaCarnavalesco onEscolher={comecar} />;
   if (!t) return <TelaInicio onComecar={() => setEscolhendoStaff(true)} />;
@@ -123,6 +129,7 @@ function TelaInicio({ onComecar }: { onComecar: () => void }) {
         </button>
         <span className="text-sm text-prata/60">Fase 2: o Ato 1 completo, até a final do samba.</span>
       </div>
+      <CopiarHistorico />
     </main>
   );
 }
@@ -313,6 +320,17 @@ function TelaMapa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id: strin
               </span>
               <span className="mt-3 font-display text-2xl font-bold text-white">{e.nome}</span>
               <span className="mt-1 text-prata/80">{e.descricao}</span>
+              {n.desafioId && (
+                <span className="mt-4 rounded-xl bg-paete/10 px-3 py-2 text-sm text-white">
+                  Prepara para o desfile:{' '}
+                  <strong>
+                    {desafio(n.desafioId)
+                      .quesitos.map((q) => NOME_QUESITO[q])
+                      .join(' e ')}
+                  </strong>{' '}
+                  (+{PREPARO_VITORIA[desafio(n.desafioId).tipo]} cada, se vencer)
+                </span>
+              )}
             </button>
           );
         })}
@@ -821,6 +839,66 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
 }
 
 // ---------------------------------------------------------------------------
+// Histórico das partidas (para comparar com o simulador)
+// ---------------------------------------------------------------------------
+
+function CopiarHistorico() {
+  // Lê o histórico do navegador sem quebrar a renderização no servidor (lá ele é sempre 0).
+  const salvas = useSyncExternalStore(
+    () => () => {},
+    () => lerPartidas().length,
+    () => 0,
+  );
+  const [apagadas, setApagadas] = useState(false);
+  const n = apagadas ? 0 : salvas;
+  const [texto, setTexto] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+  if (n === 0) return null;
+  const copiar = async () => {
+    const json = JSON.stringify(lerPartidas(), null, 1);
+    try {
+      await navigator.clipboard.writeText(json);
+      setAviso(`Histórico de ${n} partida${n > 1 ? 's' : ''} copiado. Cole no chat.`);
+      setTexto(null);
+    } catch {
+      setTexto(json);
+      setAviso('Não deu para copiar automaticamente. Selecione o texto abaixo e copie.');
+    }
+  };
+  return (
+    <div className="mt-8 max-w-[640px] rounded-2xl border border-white/15 p-4 text-sm">
+      <p className="text-prata/85">
+        {n} partida{n > 1 ? 's' : ''} guardada{n > 1 ? 's' : ''} neste navegador. Copie o histórico para comparar com o simulador.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={copiar} className="rounded-full border border-paete px-4 py-2 font-bold text-paete">
+          Copiar histórico das partidas
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            apagarPartidas();
+            setApagadas(true);
+          }}
+          className="rounded-full border border-white/20 px-4 py-2 text-prata/80"
+        >
+          Apagar histórico
+        </button>
+      </div>
+      {aviso && <p className="mt-2 text-folha">{aviso}</p>}
+      {texto && (
+        <textarea
+          readOnly
+          value={texto}
+          onFocus={(e) => e.currentTarget.select()}
+          className="mt-2 h-40 w-full rounded-lg bg-black/30 p-2 font-mono text-xs"
+        />
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Fim do ato
 // ---------------------------------------------------------------------------
 
@@ -857,6 +935,7 @@ function TelaFimDeAto({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () =
       >
         Começar outra temporada
       </button>
+      <CopiarHistorico />
     </main>
   );
 }
@@ -886,6 +965,7 @@ function TelaDemitido({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () =
       >
         Começar outra temporada
       </button>
+      <CopiarHistorico />
     </main>
   );
 }

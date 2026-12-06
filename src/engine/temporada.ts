@@ -115,7 +115,7 @@ export function novaTemporada(escola: EscolaDef, semente: string, carnavalescoId
   const staffIds = [...escola.staffFixo, carnavalescoId];
   const preparo = Object.fromEntries(QUESITOS.map((q) => [q, 0])) as Record<Quesito, number>;
   const m = gerarMapa(gerarSemente(semente), DIVISOES[escola.divisao].linhasDeCrise);
-  return {
+  const t: TemporadaState = {
     semente,
     rng: m.rng,
     escola,
@@ -143,6 +143,8 @@ export function novaTemporada(escola: EscolaDef, semente: string, carnavalescoId
     historico: [],
     aviso: null,
   };
+  revelarOpcoes(t);
+  return t;
 }
 
 // ---------------------------------------------------------------------------
@@ -193,20 +195,37 @@ export function escolherNo(estado: TemporadaState, noId: string): TemporadaState
   return t;
 }
 
-function iniciarSemana(t: TemporadaState, tipo: 'Comum' | 'Crise' | 'Chefe'): void {
-  let desafioId: string;
-  if (tipo === 'Chefe') desafioId = CHEFE_ATO_1;
-  else {
-    const jaVistos = t.historico.map((h) => h.desafioId);
-    const comunsJogadas = t.historico.filter((h) => desafio(h.desafioId).tipo === 'Comum').length;
-    const base = tipo === 'Crise' ? CRISES : comunsJogadas < SEMANAS_DE_INICIO ? COMUNS_INICIO : COMUNS_FIM;
-    // Evita repetir desafio no ato enquanto houver opção nova.
-    const novos = base.filter((d) => !jaVistos.includes(d.id));
-    const pool = novos.length > 0 ? novos : base.filter((d) => d.id !== jaVistos.at(-1));
-    const d = escolher(t.rng, pool);
+/**
+ * Sorteia o desafio de cada semana de combate que acabou de aparecer à frente do jogador.
+ * Assim a escolha do caminho mostra quais quesitos cada semana prepara.
+ */
+function revelarOpcoes(t: TemporadaState): void {
+  const jaVistos = t.historico.map((h) => h.desafioId);
+  const comunsJogadas = t.historico.filter((h) => desafio(h.desafioId).tipo === 'Comum').length;
+  const usadosAgora: string[] = [];
+  for (const n of proximosNos(t.mapa, t.posicao)) {
+    if (n.desafioId) {
+      usadosAgora.push(n.desafioId);
+      continue;
+    }
+    if (n.tipo === 'Chefe') {
+      t.mapa.nos[n.id].desafioId = CHEFE_ATO_1;
+      continue;
+    }
+    if (n.tipo !== 'Comum' && n.tipo !== 'Crise') continue;
+    const base = n.tipo === 'Crise' ? CRISES : comunsJogadas < SEMANAS_DE_INICIO ? COMUNS_INICIO : COMUNS_FIM;
+    // Evita repetir desafio no ato e entre as opções da mesma semana enquanto houver nome novo.
+    const novos = base.filter((d) => !jaVistos.includes(d.id) && !usadosAgora.includes(d.id));
+    const pool = novos.length > 0 ? novos : base.filter((d) => !usadosAgora.includes(d.id));
+    const d = escolher(t.rng, pool.length > 0 ? pool : base);
     t.rng = d.rng;
-    desafioId = d.valor.id;
+    t.mapa.nos[n.id].desafioId = d.valor.id;
+    usadosAgora.push(d.valor.id);
   }
+}
+
+function iniciarSemana(t: TemporadaState, tipo: 'Comum' | 'Crise' | 'Chefe'): void {
+  const desafioId = t.mapa.nos[t.posicao!].desafioId ?? (tipo === 'Chefe' ? CHEFE_ATO_1 : COMUNS_INICIO[0].id);
   const r = proximo(t.rng);
   t.rng = r.rng;
   t.combate = iniciarCombate({
@@ -231,6 +250,7 @@ function concluirNo(t: TemporadaState): void {
   t.loja = null;
   t.recompensa = null;
   t.status = 'mapa';
+  revelarOpcoes(t);
 }
 
 export function receitaSemanal(t: Pick<TemporadaState, 'escola' | 'patuas'>): number {

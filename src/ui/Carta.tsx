@@ -17,6 +17,13 @@ interface Props {
   onFoco?: (foco: boolean) => void;
 }
 
+/** Selo de raridade no topo da carta. Inicial e geradas não levam selo. */
+const SELO: Partial<Record<CartaDef['raridade'], { fundo: string; cor: string }>> = {
+  Comum: { fundo: 'rgb(20 26 46 / 0.14)', cor: '#141a2e' },
+  Incomum: { fundo: '#1b3fa0', cor: '#ffffff' },
+  Rara: { fundo: '#141a2e', cor: '#e8b931' },
+};
+
 /** A carta é a peça visual principal do jogo: faixa na cor da família, custo em paetê. */
 export default function Carta({ def, onClick, desabilitada, motivo, atalho, tamanho = 'mao', custoAtual, resolveAgora, onFoco }: Props) {
   const custo = custoAtual ?? def.custo;
@@ -50,9 +57,19 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
       <div className="h-[46px] w-full px-3 pt-2.5" style={{ background: fam.cor }}>
         <div className="flex items-start justify-between gap-2">
           <span className="font-display text-[13px] font-semibold leading-tight text-[#141a2e]/80">{fam.nome}</span>
-          {atalho !== undefined && (
-            <kbd className="rounded bg-[#141a2e]/15 px-1.5 font-sans text-[11px] text-[#141a2e]/70">{atalho}</kbd>
-          )}
+          <span className="flex items-center gap-1">
+            {SELO[def.raridade] && (
+              <span
+                className="rounded-full px-1.5 py-px text-[10.5px] font-bold leading-tight"
+                style={{ background: SELO[def.raridade]!.fundo, color: SELO[def.raridade]!.cor }}
+              >
+                {def.raridade}
+              </span>
+            )}
+            {atalho !== undefined && (
+              <kbd className="rounded bg-[#141a2e]/15 px-1.5 font-sans text-[11px] text-[#141a2e]/70">{atalho}</kbd>
+            )}
+          </span>
         </div>
       </div>
 

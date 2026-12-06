@@ -134,23 +134,33 @@ describe('mapa', () => {
 });
 
 describe('semanas com nome', () => {
-  it('as 3 primeiras semanas comuns saem do grupo de começo do ato, sem repetir', () => {
+  it('as 3 primeiras semanas comuns saem do grupo de começo do ato; depois vem o grupo de fim', () => {
     for (let i = 0; i < 10; i++) {
-      let t = novaTemporada(PORTELA, `nomes-${i}`, AFRO);
-      const vistos: string[] = [];
-      for (let k = 0; k < 3; k++) {
-        t = { ...t, status: 'mapa', posicao: null, combate: null };
-        const no = proximosNos(t.mapa, null)[0];
-        t = escolherNo(t, no.id);
-        const id = t.combate!.desafioId;
-        expect(desafio(id).fase).toBe('Inicio');
-        expect(vistos).not.toContain(id);
-        vistos.push(id);
-        t = { ...t, historico: [...t.historico, { semana: k + 1, desafioId: id, resultado: 'vitoria', turnos: 3, comunidadePerdida: 0, cartaEscolhida: null }] };
-      }
-      t = escolherNo({ ...t, status: 'mapa', posicao: null, combate: null }, proximosNos(t.mapa, null)[0].id);
-      expect(desafio(t.combate!.desafioId).fase).toBe('Fim');
+      const t0 = novaTemporada(PORTELA, `nomes-${i}`, AFRO);
+      const primeiras = proximosNos(t0.mapa, null);
+      expect(new Set(primeiras.map((n) => n.desafioId)).size).toBe(primeiras.length);
+      for (const n of primeiras) expect(desafio(n.desafioId!).fase).toBe('Inicio');
+      const historico = ['quadra-vazia-na-segunda', 'interprete-rouco', 'casal-desencontrado'].map((id, k) => ({
+        semana: k + 1,
+        desafioId: id,
+        resultado: 'vitoria' as const,
+        turnos: 3,
+        comunidadePerdida: 0,
+        cartaEscolhida: null,
+      }));
+      // Um patrocínio (sem combate) passa a semana e revela as próximas opções, já do grupo de fim.
+      const patrocinio = Object.values(t0.mapa.nos).find((n) => n.tipo === 'Patrocinio')!;
+      const pai = Object.values(t0.mapa.nos).find((n) => n.proximos.includes(patrocinio.id))!;
+      const t = escolherNo({ ...t0, historico, posicao: pai.id }, patrocinio.id);
+      const comuns = proximosNos(t.mapa, t.posicao).filter((n) => n.tipo === 'Comum');
+      for (const n of comuns) expect(desafio(n.desafioId!).fase).toBe('Fim');
     }
+  });
+
+  it('a opção mostra o desafio que será jogado', () => {
+    const t0 = novaTemporada(PORTELA, 'mostra', AFRO);
+    const no = proximosNos(t0.mapa, null)[0];
+    expect(escolherNo(t0, no.id).combate!.desafioId).toBe(no.desafioId);
   });
 });
 

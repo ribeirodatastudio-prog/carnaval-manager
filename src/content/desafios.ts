@@ -25,7 +25,7 @@ const lista: DesafioDef[] = [
     problema: 52,
     prazo: 5,
     quesitos: ['AlegoriasAderecos'],
-    padrao: [[{ k: 'trava', tag: 'Barracao', n: 1 }, { k: 'estrago', valor: 4 }], [{ k: 'estrago', valor: 8 }], [{ k: 'estrago', valor: 8 }]],
+    padrao: [[{ k: 'trava', tag: 'Barracao', n: 1 }, { k: 'estrago', valor: 6 }], [{ k: 'estrago', valor: 10 }], [{ k: 'estrago', valor: 10 }]],
   },
   {
     id: 'briga-na-ala-das-passistas',
@@ -36,7 +36,7 @@ const lista: DesafioDef[] = [
     problema: 42,
     prazo: 4,
     quesitos: ['Evolucao', 'ComissaoDeFrente'],
-    padrao: [[{ k: 'estrago', valor: 9 }], [{ k: 'pressao', n: 3 }], [{ k: 'estrago', valor: 9 }]],
+    padrao: [[{ k: 'estrago', valor: 11 }], [{ k: 'pressao', n: 3 }], [{ k: 'estrago', valor: 11 }]],
   },
   {
     id: 'chuva-no-ensaio-de-quadra',
@@ -58,7 +58,7 @@ const lista: DesafioDef[] = [
     problema: 52,
     prazo: 5,
     quesitos: ['Fantasia'],
-    padrao: [[{ k: 'estrago', valor: 4, vezes: 2 }], [{ k: 'cansaco', n: 1 }, { k: 'estrago', valor: 4 }], [{ k: 'estrago', valor: 9 }]],
+    padrao: [[{ k: 'estrago', valor: 6, vezes: 2 }], [{ k: 'cansaco', n: 1 }, { k: 'estrago', valor: 6 }], [{ k: 'estrago', valor: 11 }]],
   },
   {
     id: 'fiscalizacao-da-prefeitura',
@@ -69,7 +69,7 @@ const lista: DesafioDef[] = [
     problema: 48,
     prazo: 4,
     quesitos: ['AlegoriasAderecos', 'Enredo'],
-    padrao: [[{ k: 'estrago', valor: 11 }], [{ k: 'papelada', n: 1 }, { k: 'estrago', valor: 4 }], [{ k: 'estrago', valor: 8 }]],
+    padrao: [[{ k: 'estrago', valor: 13 }], [{ k: 'papelada', n: 1 }, { k: 'estrago', valor: 6 }], [{ k: 'estrago', valor: 10 }]],
   },
   {
     id: 'interprete-rouco',
@@ -115,9 +115,9 @@ const lista: DesafioDef[] = [
     prazo: 5,
     quesitos: ['SambaEnredo', 'Harmonia'],
     padrao: [
-      [{ k: 'trava', tag: 'Canto', n: 1 }, { k: 'estrago', valor: 6 }],
-      [{ k: 'estrago', valor: 5, vezes: 2 }],
-      [{ k: 'pressao', n: 2 }, { k: 'estrago', valor: 4 }],
+      [{ k: 'trava', tag: 'Canto', n: 1 }, { k: 'estrago', valor: 8 }],
+      [{ k: 'estrago', valor: 7, vezes: 2 }],
+      [{ k: 'pressao', n: 2 }, { k: 'estrago', valor: 6 }],
     ],
   },
 
@@ -155,7 +155,7 @@ const lista: DesafioDef[] = [
     descricao:
       'Noite da final na quadra lotada. As parcerias rivais trouxeram torcida, e a escola precisa sair com um samba que a comunidade abrace.',
     tipo: 'Chefe',
-    problema: 170,
+    problema: 175,
     prazo: 7,
     quesitos: ['SambaEnredo', 'Harmonia'],
     padrao: [

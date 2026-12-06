@@ -19,6 +19,9 @@ import {
   acaoNaSemana,
   baralhoInicial,
   comprarCarta,
+  comprarPatua,
+  dispensarCarta,
+  podeDispensar,
   escolherFolga,
   escolherNo,
   escolherOpcaoEvento,
@@ -119,14 +122,50 @@ const sortear = (n: number) => {
   return r.valor;
 };
 
-/** Política simples: foge de crise com pouca Comunidade, descansa quando está baixo, compra uma carta se der. */
+/**
+ * Nota de uma carta para o baralho atual. Vem do impacto medido de cada carta (Comunidade poupada por
+ * semana quando ela entra no baralho inicial), mais um bônus pela família que o baralho já tem.
+ * Medido uma vez antes do ato, com menos semanas que a parte C.
+ */
+const NOTA_MEDIDA = new Map<string, number>();
+function medirNotas() {
+  const n = 150;
+  const perdaCom = (extra: readonly string[]) => {
+    const perdas: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const d = DESAFIOS_COMUNS[i % DESAFIOS_COMUNS.length];
+      const fim = semanaIsolada(d.id, [...BARALHO, ...extra], `nota-${i}`);
+      perdas.push(fim.comunidadeInicial - fim.comunidade);
+    }
+    return media(perdas);
+  };
+  const base0 = perdaCom([]);
+  for (const c of POOL_RECOMPENSA) NOTA_MEDIDA.set(c.id, base0 - perdaCom([c.id]));
+}
+function notaCarta(id: string, baralho: readonly string[]): number {
+  const c = carta(id.replace(/\+$/, ''));
+  const mesmaFamilia = baralho.filter((b) => carta(b).tags[0] === c.tags[0]).length;
+  return (NOTA_MEDIDA.get(c.id) ?? 0) + Math.min(3, mesmaFamilia) * 0.15 - (baralho.length >= 18 ? 0.5 : 0);
+}
+
+const BASICAS = ['ensaio-de-quadra', 'jogo-de-cintura'];
+
+/**
+ * Política do bot no ato: monta baralho (pega raras, economia e a família que já tem; pula quando o
+ * baralho cresce), enfrenta crise com Comunidade alta, compra e dispensa nos Fornecedores e melhora cartas.
+ */
 function passoDoBot(t: TemporadaState): TemporadaState {
   const frac = t.comunidade / t.comunidadeMax;
   switch (t.status) {
     case 'mapa': {
       const opcoes = proximosNos(t.mapa, t.posicao);
-      const nota = (tipo: string) =>
-        tipo === 'Folga' ? (frac < 0.5 ? 3 : 1) : tipo === 'Crise' ? (frac > 0.6 ? 2 : -2) : tipo === 'Comum' ? 1 : 1.5;
+      const nota = (tipo: string) => {
+        if (tipo === 'Folga') return frac < 0.5 ? 4 : 1;
+        if (tipo === 'Crise') return frac > 0.75 ? 2 : -2;
+        if (tipo === 'Fornecedores') return t.caixa > 120000 ? 2.5 : 0.5;
+        if (tipo === 'Evento') return 1.5;
+        return 1;
+      };
       const melhor = Math.max(...opcoes.map((o) => nota(o.tipo)));
       const boas = opcoes.filter((o) => nota(o.tipo) === melhor);
       return escolherNo(t, boas[sortear(boas.length)].id);
@@ -146,9 +185,9 @@ function passoDoBot(t: TemporadaState): TemporadaState {
     }
     case 'recompensa': {
       for (const id of t.recompensa!.cartas) ofertasPorRaridade[carta(id).raridade] = (ofertasPorRaridade[carta(id).raridade] ?? 0) + 1;
-      const pular = proximo(rngBot);
-      rngBot = pular.rng;
-      return escolherRecompensa(t, pular.valor < 0.2 ? null : t.recompensa!.cartas[sortear(3)]);
+      const notas = t.recompensa!.cartas.map((id) => ({ id, n: notaCarta(id, t.baralho) }));
+      notas.sort((a, b2) => b2.n - a.n);
+      return escolherRecompensa(t, notas[0].n > 0 ? notas[0].id : null);
     }
     case 'evento': {
       const ev = evento(t.evento!);
@@ -166,16 +205,28 @@ function passoDoBot(t: TemporadaState): TemporadaState {
       return escolherOpcaoEvento(t, validas[0]);
     }
     case 'folga': {
-      if (frac < 0.7) return escolherFolga(t, 'descansar');
-      const basicas = ['ensaio-de-quadra', 'jogo-de-cintura'];
-      const candidatas = t.baralho.map((id, i) => ({ id, i })).filter(({ id }) => podeMelhorar(id) && !basicas.includes(id));
-      if (candidatas.length > 0) return escolherFolga(t, { melhorar: candidatas[sortear(candidatas.length)].i });
+      if (frac < 0.5) return escolherFolga(t, 'descansar');
+      const candidatas = t.baralho
+        .map((id, i) => ({ id, i }))
+        .filter(({ id }) => podeMelhorar(id) && !BASICAS.includes(id))
+        .sort((a, b2) => notaCarta(b2.id, t.baralho) - notaCarta(a.id, t.baralho));
+      if (candidatas.length > 0) return escolherFolga(t, { melhorar: candidatas[0].i });
       return escolherFolga(t, 'ensaiar');
     }
     case 'fornecedores': {
-      const compraveis = t.loja!.cartas.map((c, i) => ({ c, i })).filter(({ c }) => !c.vendido && c.preco <= t.caixa - 40000);
-      if (compraveis.length > 0) return sairDosFornecedores(comprarCarta(t, compraveis[sortear(compraveis.length)].i));
-      return sairDosFornecedores(t);
+      let s2 = t;
+      for (let k = 0; k < 2; k++) {
+        const opcoes = s2.loja!.cartas
+          .map((c, i) => ({ c, i, n: notaCarta(c.id, s2.baralho) }))
+          .filter(({ c, n }) => !c.vendido && c.preco <= s2.caixa - 30000 && n > 0.3)
+          .sort((a, b2) => b2.n - a.n);
+        if (opcoes.length === 0) break;
+        s2 = comprarCarta(s2, opcoes[0].i);
+      }
+      if (s2.loja!.patua && !s2.loja!.patua.vendido && s2.loja!.patua.preco <= s2.caixa - 50000) s2 = comprarPatua(s2);
+      const basica = s2.baralho.findIndex((id) => id === 'jogo-de-cintura' || id === 'ensaio-de-quadra');
+      if (basica >= 0 && podeDispensar(s2, basica)) s2 = dispensarCarta(s2, basica);
+      return sairDosFornecedores(s2);
     }
     default:
       throw new Error(`Status inesperado: ${t.status}`);
@@ -198,6 +249,7 @@ interface ResumoAto {
   baralhoFinal: number[];
 }
 const resumos: Record<string, ResumoAto> = {};
+if (PARTES.includes('B')) medirNotas();
 for (const carnavalesco of PARTES.includes('B') ? PORTELA.carnavalescos : []) {
   const r: ResumoAto = { chegouNoChefe: 0, venceuChefe: 0, demitido: 0, comunidadeAntesDoChefe: [], perdaPorSemana: [], preparoTotal: [], caixaFinal: [], baralhoFinal: [] };
   for (let i = 0; i < TEMPORADAS; i++) {

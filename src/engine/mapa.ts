@@ -12,6 +12,8 @@ export interface NoMapa {
   coluna: number;
   tipo: TipoNo;
   proximos: string[];
+  /** Desafio sorteado quando o nó aparece para o jogador, para mostrar o que a semana prepara. */
+  desafioId?: string;
 }
 
 export interface Mapa {

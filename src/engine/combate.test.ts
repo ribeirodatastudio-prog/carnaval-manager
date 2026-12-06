@@ -244,11 +244,11 @@ describe('vez do desafio', () => {
 
   it('Pressão aumenta todo estrago seguinte', () => {
     let s = comMao([], {}, { desafioId: 'briga-na-ala-das-passistas' });
-    s = encerrarTurno(s); // estrago 9
+    s = encerrarTurno(s); // estrago 11
     s = { ...s, mao: [] };
     s = encerrarTurno(s); // pressão +3
     expect(s.pressao).toBe(3);
-    expect(estragoPrevisto(s)).toBe(12);
+    expect(estragoPrevisto(s)).toBe(14);
   });
 
   it('Cansaço tem limite por semana e pune se ficar na mão', () => {

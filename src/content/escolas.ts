@@ -8,7 +8,7 @@ export const PORTELA: EscolaDef = {
   bandeira: '/flags/portela.jpg',
   corPrincipal: '#002580',
   corSecundaria: '#d7d7e3',
-  comunidadeMax: 60,
+  comunidadeMax: 55,
   caixaInicial: 150000,
   receitaSemanal: 15000,
   energiaMax: 3,
