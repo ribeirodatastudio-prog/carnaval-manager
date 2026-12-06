@@ -24,21 +24,27 @@ export interface Mapa {
   chefeId: string;
 }
 
-export const LINHAS = 9;
+export const LINHAS = 12;
 export const COLUNAS = 7;
-export const CAMINHOS = 5;
-/** Linha (0 = primeira) com patrocínio garantido e linha com folga antes do chefe. */
-export const LINHA_PATROCINIO = 4;
+export const CAMINHOS = 6;
+/** Linha (0 = primeira) com patrocínio garantido (o baú do StS) e linha com folga antes do chefe. */
+export const LINHA_PATROCINIO = 6;
 export const LINHA_FOLGA = LINHAS - 1;
+/** Crise e folga só a partir desta linha (no StS, elite e fogueira só depois do andar 5 de 15). */
+export const LINHA_MINIMA_CRISE_FOLGA = 4;
 
+/**
+ * Pesos no estilo do StS: combate é o grosso do mapa (~50%), evento ~22%, folga ~12%, crise ~8%, loja ~6%.
+ * Quem foge de combate pelo "?" ainda pode cair numa semana comum (ver CHANCE_COMBATE_EVENTO).
+ */
 const PESOS: Array<{ tipo: TipoNo; peso: number; desde: number }> = [
-  { tipo: 'Comum', peso: 45, desde: 0 },
+  { tipo: 'Comum', peso: 50, desde: 0 },
   { tipo: 'Evento', peso: 22, desde: 1 },
-  { tipo: 'Crise', peso: 14, desde: 3 },
-  { tipo: 'Fornecedores', peso: 9, desde: 2 },
-  { tipo: 'Folga', peso: 10, desde: 3 },
+  { tipo: 'Crise', peso: 8, desde: LINHA_MINIMA_CRISE_FOLGA },
+  { tipo: 'Fornecedores', peso: 6, desde: 2 },
+  { tipo: 'Folga', peso: 12, desde: LINHA_MINIMA_CRISE_FOLGA },
 ];
-/** Tipos que não podem se repetir em sequência no mesmo caminho. */
+/** Tipos que não podem aparecer duas vezes seguidas no mesmo caminho, nem como duas opções da mesma semana. */
 const SEM_REPETIR: readonly TipoNo[] = ['Crise', 'Fornecedores', 'Folga'];
 
 const idNo = (linha: number, coluna: number) => `${linha}-${coluna}`;
@@ -83,11 +89,18 @@ export function gerarMapa(rngInicial: number, linhasDeCrise: readonly number[] =
   nos[chefeId] = { id: chefeId, linha: LINHAS, coluna: Math.floor(COLUNAS / 2), tipo: 'Chefe', proximos: [] };
   for (const n of Object.values(nos)) if (n.linha === LINHAS - 1) n.proximos = [chefeId];
 
-  // 3. Tipos, linha a linha, sem repetir crise, loja e folga em sequência.
+  // 3. Tipos, linha a linha. Regras do StS: crise, loja e folga nunca em sequência no mesmo caminho,
+  // nem repetidas entre as opções de uma mesma semana; nada de folga logo antes da folga obrigatória.
   const pais = (id: string) => Object.values(nos).filter((n) => n.proximos.includes(id));
+  const irmaos = (n: NoMapa) =>
+    pais(n.id)
+      .flatMap((p) => p.proximos)
+      .filter((id) => id !== n.id)
+      .map((id) => nos[id]);
   const ordenados = Object.values(nos)
     .filter((n) => n.tipo !== 'Chefe')
     .sort((a, b) => a.linha - b.linha || a.coluna - b.coluna);
+  const definidos = new Set<string>();
   for (const n of ordenados) {
     if (n.linha === 0) n.tipo = 'Comum';
     else if (linhasDeCrise.includes(n.linha)) n.tipo = 'Crise';
@@ -95,12 +108,12 @@ export function gerarMapa(rngInicial: number, linhasDeCrise: readonly number[] =
     else if (n.linha === LINHA_FOLGA) n.tipo = 'Folga';
     else {
       const tiposPais = pais(n.id).map((p) => p.tipo);
-      const validos = PESOS.filter(
-        (p) =>
-          n.linha >= p.desde &&
-          !(SEM_REPETIR.includes(p.tipo) && tiposPais.includes(p.tipo)) &&
-          !(p.tipo === 'Crise' && linhasDeCrise.includes(n.linha + 1)),
-      );
+      const tiposIrmaos = irmaos(n).filter((i) => definidos.has(i.id)).map((i) => i.tipo);
+      const proibido = (tipo: TipoNo) =>
+        (SEM_REPETIR.includes(tipo) && (tiposPais.includes(tipo) || tiposIrmaos.includes(tipo))) ||
+        (tipo === 'Crise' && linhasDeCrise.includes(n.linha + 1)) ||
+        (tipo === 'Folga' && n.linha + 1 === LINHA_FOLGA);
+      const validos = PESOS.filter((p) => n.linha >= p.desde && !proibido(p.tipo));
       const total = validos.reduce((t, p) => t + p.peso, 0);
       const r = inteiro(rng, 0, total - 1);
       rng = r.rng;
@@ -113,6 +126,7 @@ export function gerarMapa(rngInicial: number, linhasDeCrise: readonly number[] =
         }
       }
     }
+    definidos.add(n.id);
   }
   // Uma rolagem extra deixa o rng avançar mesmo em mapas iguais.
   rng = proximo(rng).rng;

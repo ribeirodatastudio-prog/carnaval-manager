@@ -223,9 +223,10 @@ const lista: CartaDef[] = [
     custo: 1,
     tags: ['Bateria'],
     efeitos: [{ k: 'criarCarta', id: 'atabaque', n: 3 }],
+    exaure: true,
     origem: 'Recompensa',
-    texto: 'Coloca 3 Atabaques na sua mão.',
-    melhoria: { efeitos: [{ k: 'criarCarta', id: 'atabaque', n: 4 }], texto: 'Coloca 4 Atabaques na sua mão.' },
+    texto: 'Coloca 3 Atabaques na sua mão. Exaure.',
+    melhoria: { efeitos: [{ k: 'criarCarta', id: 'atabaque', n: 4 }], texto: 'Coloca 4 Atabaques na sua mão. Exaure.' },
   },
   {
     id: 'agogo',

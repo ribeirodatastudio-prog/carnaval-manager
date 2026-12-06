@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { carta, POOL_RECOMPENSA } from '../content/cartas';
 import { desafio } from '../content/desafios';
 import { PORTELA } from '../content/escolas';
-import { LINHA_FOLGA, LINHA_PATROCINIO, proximosNos } from './mapa';
+import { LINHA_FOLGA, LINHA_MINIMA_CRISE_FOLGA, LINHA_PATROCINIO, proximosNos } from './mapa';
 import { PITY_INICIAL, poolDaEscola, sortearOferta } from './recompensas';
 import {
   acaoNaSemana,
@@ -106,15 +106,16 @@ describe('mapa', () => {
         if (n.linha === 0) expect(n.tipo).toBe('Comum');
         if (n.linha === LINHA_PATROCINIO) expect(n.tipo).toBe('Patrocinio');
         if (n.linha === LINHA_FOLGA) expect(n.tipo).toBe('Folga');
-        if (n.linha < 3) expect(n.tipo).not.toBe('Crise');
+        if (n.linha < LINHA_MINIMA_CRISE_FOLGA) expect(['Crise', 'Folga']).not.toContain(n.tipo);
+        if (n.linha === LINHA_FOLGA - 1) expect(n.tipo).not.toBe('Folga');
       }
     }
   });
 
-  it('no Grupo Especial a linha 6 é toda de crise obrigatória', () => {
+  it('no Grupo Especial a linha 8 é toda de crise obrigatória', () => {
     for (let i = 0; i < 20; i++) {
       const { mapa } = novaTemporada(PORTELA, `asc-${i}`, AFRO);
-      const linha6 = Object.values(mapa.nos).filter((n) => n.linha === 6);
+      const linha6 = Object.values(mapa.nos).filter((n) => n.linha === 8);
       expect(linha6.length).toBeGreaterThan(0);
       for (const n of linha6) expect(n.tipo).toBe('Crise');
     }
@@ -126,10 +127,39 @@ describe('mapa', () => {
       for (const n of Object.values(mapa.nos)) {
         for (const p of n.proximos) {
           const f = mapa.nos[p];
-          if (['Crise', 'Fornecedores'].includes(n.tipo) && f.linha !== LINHA_FOLGA) expect(f.tipo).not.toBe(n.tipo);
+          if (['Crise', 'Fornecedores', 'Folga'].includes(n.tipo)) expect(f.tipo).not.toBe(n.tipo);
         }
+        // Opções da mesma semana não repetem crise, loja ou folga.
+        const filhos = n.proximos.map((p) => mapa.nos[p].tipo).filter((x) => ['Crise', 'Fornecedores', 'Folga'].includes(x));
+        if (n.linha + 1 !== 8 && n.linha + 1 !== LINHA_FOLGA) expect(new Set(filhos).size).toBe(filhos.length);
       }
     }
+  });
+
+  it('o "?" às vezes vira combate, com chance crescente', () => {
+    let viraram = 0;
+    let eventos = 0;
+    for (let i = 0; i < 200; i++) {
+      let t = novaTemporada(PORTELA, `ev-${i}`, AFRO);
+      t = { ...t, chanceCombateEvento: 40 };
+      const no = Object.values(t.mapa.nos).find((n) => n.tipo === 'Evento');
+      if (!no) continue;
+      t = { ...t, posicao: null, mapa: { ...t.mapa, nos: { ...t.mapa.nos } } };
+      // força o nó a ser uma opção: troca a primeira opção pelo evento
+      const primeira = proximosNos(t.mapa, null)[0];
+      t.mapa.nos[primeira.id] = { ...primeira, tipo: 'Evento', desafioId: undefined };
+      const depois = escolherNo(t, primeira.id);
+      eventos++;
+      if (depois.status === 'semana') {
+        viraram++;
+        expect(depois.chanceCombateEvento).toBe(10);
+      } else {
+        expect(depois.status).toBe('evento');
+        expect(depois.chanceCombateEvento).toBe(50);
+      }
+    }
+    expect(viraram / eventos).toBeGreaterThan(0.28);
+    expect(viraram / eventos).toBeLessThan(0.52);
   });
 });
 

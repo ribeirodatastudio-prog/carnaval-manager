@@ -8,7 +8,7 @@ import { aplicarAcao, iniciarCombate, type AcaoCombate } from './combate';
 import { gerarMapa, proximosNos, type Mapa } from './mapa';
 import { PITY_INICIAL, poolDaEscola, sortearOferta } from './recompensas';
 import { escolher, inteiro, proximo, semente as gerarSemente } from './rng';
-import { QUESITOS, type CombateState, type EscolaDef, type Quesito, type Sinergia } from './tipos';
+import { QUESITOS, type CombateState, type DesafioDef, type EscolaDef, type Quesito, type Sinergia } from './tipos';
 
 /**
  * Uma temporada (fase 2: o Ato 1). O jogador sobe o mapa semana a semana até o chefe.
@@ -84,6 +84,8 @@ export interface TemporadaState {
   historico: ResultadoSemana[];
   /** Mensagem curta mostrada no mapa depois de um nó sem tela própria (patrocínio). */
   aviso: string | null;
+  /** Chance (%) de o próximo "?" virar semana de combate. Sobe a cada evento sem combate. */
+  chanceCombateEvento: number;
 }
 
 export const PREPARO_VITORIA = { Comum: 10, Crise: 18, Chefe: 25 } as const;
@@ -97,6 +99,8 @@ export const PRECO_CARTA = { Comum: 25000, Incomum: 45000, Rara: 80000 } as cons
 export const PRECO_PATUA = 110000;
 export const DISPENSA_BASE = 30000;
 export const DISPENSA_PASSO = 10000;
+/** Como no "?" do StS: 10% de virar combate, +10 p.p. a cada evento que não virou, volta a 10% quando vira. */
+export const CHANCE_COMBATE_EVENTO = { inicial: 10, passo: 10 } as const;
 
 // ---------------------------------------------------------------------------
 // Início
@@ -142,6 +146,7 @@ export function novaTemporada(escola: EscolaDef, semente: string, carnavalescoId
     loja: null,
     historico: [],
     aviso: null,
+    chanceCombateEvento: CHANCE_COMBATE_EVENTO.inicial,
   };
   revelarOpcoes(t);
   return t;
@@ -167,6 +172,17 @@ export function escolherNo(estado: TemporadaState, noId: string): TemporadaState
       iniciarSemana(t, no.tipo);
       break;
     case 'Evento': {
+      const rolagem = inteiro(t.rng, 1, 100);
+      t.rng = rolagem.rng;
+      if (rolagem.valor <= t.chanceCombateEvento) {
+        t.chanceCombateEvento = CHANCE_COMBATE_EVENTO.inicial;
+        const d = sortearDesafioComum(t, []);
+        t.mapa.nos[noId].desafioId = d;
+        iniciarSemana(t, 'Comum');
+        t.aviso = `O imprevisto virou semana de combate: ${desafio(d).nome}.`;
+        break;
+      }
+      t.chanceCombateEvento += CHANCE_COMBATE_EVENTO.passo;
       const naoVistos = LISTA_EVENTOS.filter((e) => !t.eventosVistos.includes(e.id));
       const e = escolher(t.rng, naoVistos.length > 0 ? naoVistos : LISTA_EVENTOS);
       t.rng = e.rng;
@@ -200,8 +216,6 @@ export function escolherNo(estado: TemporadaState, noId: string): TemporadaState
  * Assim a escolha do caminho mostra quais quesitos cada semana prepara.
  */
 function revelarOpcoes(t: TemporadaState): void {
-  const jaVistos = t.historico.map((h) => h.desafioId);
-  const comunsJogadas = t.historico.filter((h) => desafio(h.desafioId).tipo === 'Comum').length;
   const usadosAgora: string[] = [];
   for (const n of proximosNos(t.mapa, t.posicao)) {
     if (n.desafioId) {
@@ -213,15 +227,26 @@ function revelarOpcoes(t: TemporadaState): void {
       continue;
     }
     if (n.tipo !== 'Comum' && n.tipo !== 'Crise') continue;
-    const base = n.tipo === 'Crise' ? CRISES : comunsJogadas < SEMANAS_DE_INICIO ? COMUNS_INICIO : COMUNS_FIM;
-    // Evita repetir desafio no ato e entre as opções da mesma semana enquanto houver nome novo.
-    const novos = base.filter((d) => !jaVistos.includes(d.id) && !usadosAgora.includes(d.id));
-    const pool = novos.length > 0 ? novos : base.filter((d) => !usadosAgora.includes(d.id));
-    const d = escolher(t.rng, pool.length > 0 ? pool : base);
-    t.rng = d.rng;
-    t.mapa.nos[n.id].desafioId = d.valor.id;
-    usadosAgora.push(d.valor.id);
+    const id = n.tipo === 'Crise' ? sortear(t, CRISES, usadosAgora) : sortearDesafioComum(t, usadosAgora);
+    t.mapa.nos[n.id].desafioId = id;
+    usadosAgora.push(id);
   }
+}
+
+/** Semana comum do grupo certo da fase do ato (começo nas 3 primeiras, fim depois). */
+function sortearDesafioComum(t: TemporadaState, usadosAgora: readonly string[]): string {
+  const comunsJogadas = t.historico.filter((h) => desafio(h.desafioId).tipo === 'Comum').length;
+  return sortear(t, comunsJogadas < SEMANAS_DE_INICIO ? COMUNS_INICIO : COMUNS_FIM, usadosAgora);
+}
+
+/** Evita repetir desafio no ato e entre as opções da mesma semana enquanto houver nome novo. */
+function sortear(t: TemporadaState, base: readonly DesafioDef[], usadosAgora: readonly string[]): string {
+  const jaVistos = t.historico.map((h) => h.desafioId);
+  const novos = base.filter((d) => !jaVistos.includes(d.id) && !usadosAgora.includes(d.id));
+  const pool = novos.length > 0 ? novos : base.filter((d) => !usadosAgora.includes(d.id));
+  const d = escolher(t.rng, pool.length > 0 ? pool : base);
+  t.rng = d.rng;
+  return d.valor.id;
 }
 
 function iniciarSemana(t: TemporadaState, tipo: 'Comum' | 'Crise' | 'Chefe'): void {
@@ -283,6 +308,7 @@ function encerrarSemana(estado: TemporadaState, c: CombateState): TemporadaState
   const d = desafio(c.desafioId);
   const comunidadePerdida = Math.max(0, c.comunidadeInicial - c.comunidade);
 
+  t.aviso = null;
   t.comunidade = c.comunidade;
   t.caixa = c.caixa;
   t.empolgacaoGuardada += c.empolgacao;

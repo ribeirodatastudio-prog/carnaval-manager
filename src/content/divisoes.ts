@@ -10,7 +10,7 @@ export interface ConfigDivisao {
 }
 
 export const DIVISOES: Record<Divisao, ConfigDivisao> = {
-  'Grupo Especial': { linhasDeCrise: [6] },
+  'Grupo Especial': { linhasDeCrise: [8] },
   'Série Ouro': { linhasDeCrise: [] },
   'Série Prata': { linhasDeCrise: [] },
   'Série Bronze': { linhasDeCrise: [] },

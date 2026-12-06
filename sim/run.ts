@@ -7,34 +7,18 @@
  *    nas mesmas sementes. Mesma régua da análise do StS2 (delta de dano e de turnos por luta).
  * Gera sim/relatorio.md. Os números são evidência para o design, não conclusão.
  */
-import { writeFileSync } from 'node:fs';
-import { carta, podeMelhorar, POOL_RECOMPENSA } from '../src/content/cartas';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { carta, POOL_RECOMPENSA } from '../src/content/cartas';
 import { CRISES, DESAFIOS, DESAFIOS_COMUNS } from '../src/content/desafios';
 import { PORTELA } from '../src/content/escolas';
-import { encerrarTurno, iniciarCombate, jogarCarta } from '../src/engine/combate';
-import { inteiro, proximo, semente } from '../src/engine/rng';
+import { iniciarCombate } from '../src/engine/combate';
+import { semente } from '../src/engine/rng';
 import { proximosNos } from '../src/engine/mapa';
 import { REGRAS } from '../src/engine/regras';
-import {
-  acaoNaSemana,
-  baralhoInicial,
-  comprarCarta,
-  comprarPatua,
-  dispensarCarta,
-  podeDispensar,
-  escolherFolga,
-  escolherNo,
-  escolherOpcaoEvento,
-  escolherRecompensa,
-  novaTemporada,
-  podeEscolherOpcaoEvento,
-  sairDosFornecedores,
-  type TemporadaState,
-} from '../src/engine/temporada';
-import { evento } from '../src/content/eventos';
+import { baralhoInicial, novaTemporada } from '../src/engine/temporada';
 import { staff } from '../src/content/staff';
 import type { CombateState } from '../src/engine/tipos';
-import { escolherJogada } from './bot';
+import { criarBot, jogarCombate as jogarCombateP, medirNotas, PADRAO, type Params } from './politica';
 
 const args = process.argv.slice(2);
 const arg = (nome: string, padrao: number) => {
@@ -57,20 +41,12 @@ const PARTES = (() => {
   return i >= 0 ? args[i + 1] : 'ABCD';
 })();
 const BARALHO = baralhoInicial(PORTELA, [...PORTELA.staffFixo, 'carnavalesco-afro']);
-
-function jogarCombate(inicial: CombateState): CombateState {
-  let s = inicial;
-  let passos = 0;
-  while (s.status === 'emCurso') {
-    if (passos++ > 2000) throw new Error(`Combate travado em ${s.desafioId}`);
-    const uid = escolherJogada(s);
-    s = uid ? jogarCarta(s, uid) : encerrarTurno(s);
-  }
-  return s;
-}
+/** Bot treinado (sim/treinar.ts) quando existir; senão, o bot feito à mão. */
+const PARAMS: Params = existsSync('sim/pesos-treinados.json') ? JSON.parse(readFileSync('sim/pesos-treinados.json', 'utf8')).params : PADRAO;
+const NOME_BOT = existsSync('sim/pesos-treinados.json') ? 'bot treinado' : 'bot feito à mão';
 
 function semanaIsolada(desafioId: string, baralho: readonly string[], chave: string): CombateState {
-  return jogarCombate(
+  return jogarCombateP(
     iniciarCombate({
       rng: semente(chave),
       desafioId,
@@ -81,6 +57,7 @@ function semanaIsolada(desafioId: string, baralho: readonly string[], chave: str
       energiaMax: PORTELA.energiaMax,
       patuas: [PORTELA.patuaInicial],
     }),
+    PARAMS,
   );
 }
 
@@ -115,123 +92,6 @@ for (const d of PARTES.includes('A') ? Object.values(DESAFIOS) : []) {
 // ---------------------------------------------------------------------------
 // B. Ato 1 inteiro, com mapa, para cada carnavalesco
 // ---------------------------------------------------------------------------
-let rngBot = semente('bot');
-const sortear = (n: number) => {
-  const r = inteiro(rngBot, 0, n - 1);
-  rngBot = r.rng;
-  return r.valor;
-};
-
-/**
- * Nota de uma carta para o baralho atual. Vem do impacto medido de cada carta (Comunidade poupada por
- * semana quando ela entra no baralho inicial), mais um bônus pela família que o baralho já tem.
- * Medido uma vez antes do ato, com menos semanas que a parte C.
- */
-const NOTA_MEDIDA = new Map<string, number>();
-function medirNotas() {
-  const n = 150;
-  const perdaCom = (extra: readonly string[]) => {
-    const perdas: number[] = [];
-    for (let i = 0; i < n; i++) {
-      const d = DESAFIOS_COMUNS[i % DESAFIOS_COMUNS.length];
-      const fim = semanaIsolada(d.id, [...BARALHO, ...extra], `nota-${i}`);
-      perdas.push(fim.comunidadeInicial - fim.comunidade);
-    }
-    return media(perdas);
-  };
-  const base0 = perdaCom([]);
-  for (const c of POOL_RECOMPENSA) NOTA_MEDIDA.set(c.id, base0 - perdaCom([c.id]));
-}
-function notaCarta(id: string, baralho: readonly string[]): number {
-  const c = carta(id.replace(/\+$/, ''));
-  const mesmaFamilia = baralho.filter((b) => carta(b).tags[0] === c.tags[0]).length;
-  return (NOTA_MEDIDA.get(c.id) ?? 0) + Math.min(3, mesmaFamilia) * 0.15 - (baralho.length >= 18 ? 0.5 : 0);
-}
-
-const BASICAS = ['ensaio-de-quadra', 'jogo-de-cintura'];
-
-/**
- * Política do bot no ato: monta baralho (pega raras, economia e a família que já tem; pula quando o
- * baralho cresce), enfrenta crise com Comunidade alta, compra e dispensa nos Fornecedores e melhora cartas.
- */
-function passoDoBot(t: TemporadaState): TemporadaState {
-  const frac = t.comunidade / t.comunidadeMax;
-  switch (t.status) {
-    case 'mapa': {
-      const opcoes = proximosNos(t.mapa, t.posicao);
-      const nota = (tipo: string) => {
-        if (tipo === 'Folga') return frac < 0.5 ? 4 : 1;
-        if (tipo === 'Crise') return frac > 0.75 ? 2 : -2;
-        if (tipo === 'Fornecedores') return t.caixa > 120000 ? 2.5 : 0.5;
-        if (tipo === 'Evento') return 1.5;
-        return 1;
-      };
-      const melhor = Math.max(...opcoes.map((o) => nota(o.tipo)));
-      const boas = opcoes.filter((o) => nota(o.tipo) === melhor);
-      return escolherNo(t, boas[sortear(boas.length)].id);
-    }
-    case 'semana': {
-      const c = t.combate!;
-      const uid = escolherJogada(c);
-      if (!uid) return acaoNaSemana(t, { tipo: 'encerrarTurno' });
-      const inst = c.mao.find((x) => x.uid === uid)!;
-      const depois = acaoNaSemana(t, { tipo: 'jogar', uid });
-      const id = inst.defId.replace(/\+$/, '');
-      const reg = (usoCartas[id] ??= { jogadas: 0, resolvido: 0, energia: 0 });
-      reg.jogadas++;
-      reg.energia += c.energia - (depois.combate?.energia ?? c.energia);
-      reg.resolvido += c.problema - (depois.combate?.problema ?? 0);
-      return depois;
-    }
-    case 'recompensa': {
-      for (const id of t.recompensa!.cartas) ofertasPorRaridade[carta(id).raridade] = (ofertasPorRaridade[carta(id).raridade] ?? 0) + 1;
-      const notas = t.recompensa!.cartas.map((id) => ({ id, n: notaCarta(id, t.baralho) }));
-      notas.sort((a, b2) => b2.n - a.n);
-      return escolherRecompensa(t, notas[0].n > 0 ? notas[0].id : null);
-    }
-    case 'evento': {
-      const ev = evento(t.evento!);
-      const valor = (i: number) =>
-        ev.opcoes[i].efeitos.reduce((v, e) => {
-          if (e.k === 'comunidade') return v + e.n * (frac < 0.5 ? 2 : 1);
-          if (e.k === 'caixa') return v + e.n / 10000;
-          if (e.k === 'patua') return v + 6;
-          if (e.k === 'carta') return v + 2;
-          if (e.k === 'comunidadeMax') return v + e.n;
-          return v + 0.5;
-        }, 0);
-      const validas = ev.opcoes.map((_, i) => i).filter((i) => podeEscolherOpcaoEvento(t, i));
-      validas.sort((a, b2) => valor(b2) - valor(a));
-      return escolherOpcaoEvento(t, validas[0]);
-    }
-    case 'folga': {
-      if (frac < 0.5) return escolherFolga(t, 'descansar');
-      const candidatas = t.baralho
-        .map((id, i) => ({ id, i }))
-        .filter(({ id }) => podeMelhorar(id) && !BASICAS.includes(id))
-        .sort((a, b2) => notaCarta(b2.id, t.baralho) - notaCarta(a.id, t.baralho));
-      if (candidatas.length > 0) return escolherFolga(t, { melhorar: candidatas[0].i });
-      return escolherFolga(t, 'ensaiar');
-    }
-    case 'fornecedores': {
-      let s2 = t;
-      for (let k = 0; k < 2; k++) {
-        const opcoes = s2.loja!.cartas
-          .map((c, i) => ({ c, i, n: notaCarta(c.id, s2.baralho) }))
-          .filter(({ c, n }) => !c.vendido && c.preco <= s2.caixa - 30000 && n > 0.3)
-          .sort((a, b2) => b2.n - a.n);
-        if (opcoes.length === 0) break;
-        s2 = comprarCarta(s2, opcoes[0].i);
-      }
-      if (s2.loja!.patua && !s2.loja!.patua.vendido && s2.loja!.patua.preco <= s2.caixa - 50000) s2 = comprarPatua(s2);
-      const basica = s2.baralho.findIndex((id) => id === 'jogo-de-cintura' || id === 'ensaio-de-quadra');
-      if (basica >= 0 && podeDispensar(s2, basica)) s2 = dispensarCarta(s2, basica);
-      return sairDosFornecedores(s2);
-    }
-    default:
-      throw new Error(`Status inesperado: ${t.status}`);
-  }
-}
 
 const ofertasPorRaridade: Record<string, number> = {};
 
@@ -249,10 +109,24 @@ interface ResumoAto {
   baralhoFinal: number[];
 }
 const resumos: Record<string, ResumoAto> = {};
-if (PARTES.includes('B')) medirNotas();
+const NOTAS: Record<string, number> = !PARTES.includes('B')
+  ? {}
+  : existsSync('sim/notas-cartas.json')
+    ? JSON.parse(readFileSync('sim/notas-cartas.json', 'utf8'))
+    : medirNotas(POOL_RECOMPENSA);
 for (const carnavalesco of PARTES.includes('B') ? PORTELA.carnavalescos : []) {
   const r: ResumoAto = { chegouNoChefe: 0, venceuChefe: 0, demitido: 0, comunidadeAntesDoChefe: [], perdaPorSemana: [], preparoTotal: [], caixaFinal: [], baralhoFinal: [] };
   for (let i = 0; i < TEMPORADAS; i++) {
+    const bot = criarBot(PARAMS, NOTAS, `bot-${carnavalesco}-${i}`);
+    bot.aoOfertar = (cartas) => {
+      for (const id of cartas) ofertasPorRaridade[carta(id).raridade] = (ofertasPorRaridade[carta(id).raridade] ?? 0) + 1;
+    };
+    bot.aoJogar = (id, antes, depois) => {
+      const reg = (usoCartas[id] ??= { jogadas: 0, resolvido: 0, energia: 0 });
+      reg.jogadas++;
+      reg.energia += antes.energia - (depois?.energia ?? antes.energia);
+      reg.resolvido += antes.problema - (depois?.problema ?? 0);
+    };
     let t = novaTemporada(PORTELA, `ato-${i}`, carnavalesco);
     let passos = 0;
     while (t.status !== 'fimDeAto' && t.status !== 'demitido') {
@@ -262,7 +136,7 @@ for (const carnavalesco of PARTES.includes('B') ? PORTELA.carnavalescos : []) {
         r.chegouNoChefe++;
         r.comunidadeAntesDoChefe.push(t.comunidade / t.comunidadeMax);
       }
-      t = passoDoBot(t);
+      t = bot.passo(t);
       if (antes === 'semana' && t.status !== 'semana') {
         totalSemanas++;
         r.perdaPorSemana.push(t.historico.at(-1)!.comunidadePerdida);
@@ -393,7 +267,7 @@ const linhasFamilia = (FAZ_D ? FAMILIAS : []).map((f) => {
 
 const relatorio = `# Relatório do simulador
 
-Gerado por \`npm run sim\` em ${new Date().toISOString().slice(0, 10)}. Bot guloso de uma jogada (sim/bot.ts), com o patuá da Portela.
+Gerado por \`npm run sim\` em ${new Date().toISOString().slice(0, 10)}. Bot que planeja o turno inteiro (sim/politica.ts), com o patuá da Portela.
 Total de semanas simuladas: ${totalSemanas}. Tempo: ${((Date.now() - t0) / 1000).toFixed(1)} s. Comunidade máxima: ${PORTELA.comunidadeMax}.
 
 ## A. Cada desafio com o baralho inicial e Comunidade cheia (${SEMANAS_POR_DESAFIO} semanas cada)
@@ -404,7 +278,7 @@ ${linhasA.join('\n')}
 
 ## B. Ato 1 inteiro com mapa (${TEMPORADAS} atos por carnavalesco)
 
-O bot foge de crise com pouca Comunidade, descansa quando está abaixo de 75%, escolhe eventos pelo saldo e compra no máximo uma carta por visita aos Fornecedores.
+Jogado pelo ${NOME_BOT} (sim/politica.ts; pesos em sim/pesos-treinados.json quando existem).
 
 | Carnavalesco | Chegou à final | Venceu a final (de quem chegou) | Demitido no caminho | Comunidade antes da final | Comunidade perdida por semana | Preparo total | Caixa no fim | Cartas no baralho |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

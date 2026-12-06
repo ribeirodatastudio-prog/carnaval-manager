@@ -248,7 +248,7 @@ describe('vez do desafio', () => {
     s = { ...s, mao: [] };
     s = encerrarTurno(s); // pressão +3
     expect(s.pressao).toBe(3);
-    expect(estragoPrevisto(s)).toBe(14);
+    expect(estragoPrevisto(s)).toBe(17 + 3);
   });
 
   it('Cansaço tem limite por semana e pune se ficar na mão', () => {

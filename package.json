@@ -9,7 +9,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "sim": "tsx sim/run.ts",
-    "build:web": "node scripts/build-web.mjs"
+    "build:web": "node scripts/build-web.mjs",
+    "treinar": "tsx sim/treinar.ts",
+    "curva": "tsx sim/curva.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

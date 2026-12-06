@@ -83,6 +83,7 @@ export default function Jogo() {
       {t.status === 'semana' && t.combate && (
         <TelaSemana
           c={t.combate}
+          aviso={t.aviso}
           onJogar={(uid) => atualizar((s) => acaoNaSemana(s, { tipo: 'jogar', uid }))}
           onEncerrar={() => atualizar((s) => acaoNaSemana(s, { tipo: 'encerrarTurno' }))}
         />
@@ -549,10 +550,12 @@ function TelaFornecedores({
 
 function TelaSemana({
   c,
+  aviso,
   onJogar,
   onEncerrar,
 }: {
   c: CombateState;
+  aviso: string | null;
   onJogar: (uid: string) => void;
   onEncerrar: () => void;
 }) {
@@ -605,6 +608,7 @@ function TelaSemana({
             </span>
           </div>
           <p className="mt-2 max-w-[70ch] text-prata/75">{d.descricao}</p>
+          {aviso && c.turno === 1 && <p className="mt-2 font-bold text-fam-canto">{aviso}</p>}
 
           <div className="mt-5">
             <div className="flex justify-between text-sm">

@@ -5,7 +5,7 @@ import type { TipoNo } from '@/engine';
 export const ESTILO_NO: Record<TipoNo, { cor: string; sigla: string; nome: string; descricao: string }> = {
   Comum: { cor: '#8fa3d9', sigla: 'S', nome: 'Semana comum', descricao: 'Um problema da escola. Prepara os quesitos dele.' },
   Crise: { cor: '#e0444e', sigla: '!', nome: 'Crise', descricao: 'Mais difícil. Paga melhor e dá um patuá.' },
-  Evento: { cor: '#d9468f', sigla: '?', nome: 'Evento', descricao: 'Uma escolha. A consequência aparece antes.' },
+  Evento: { cor: '#d9468f', sigla: '?', nome: 'Evento', descricao: 'Em geral uma escolha com a consequência à vista. Às vezes vira semana de combate.' },
   Patrocinio: { cor: '#57b65a', sigla: 'R$', nome: 'Patrocínio', descricao: 'Um padrinho aparece com dinheiro e um patuá.' },
   Fornecedores: { cor: '#d0803f', sigla: 'F', nome: 'Fornecedores', descricao: 'Compre cartas e patuás, ou dispense uma carta.' },
   Folga: { cor: '#3fb6b0', sigla: 'D', nome: 'Folga', descricao: 'Descansar, melhorar uma carta ou fazer um ensaio geral.' },
