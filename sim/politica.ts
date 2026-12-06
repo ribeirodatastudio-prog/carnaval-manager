@@ -10,7 +10,7 @@ import { ESCOLAS, escola, PORTELA } from '../src/content/escolas';
 import { poolDaEscola } from '../src/engine/recompensas';
 import { encerrarTurno, estragoPrevisto, iniciarCombate, jogarCarta, podeJogar } from '../src/engine/combate';
 import { proximosNos } from '../src/engine/mapa';
-import { inteiro, semente } from '../src/engine/rng';
+import { embaralhar, inteiro, semente } from '../src/engine/rng';
 import {
   acaoNaSemana,
   baralhoInicial,
@@ -113,7 +113,10 @@ export function avaliar(s: CombateState, p: Params): number {
 }
 
 /** Planeja o turno (busca em profundidade com limite de estados) e devolve a primeira carta da melhor sequência. */
-export function escolherJogada(s: CombateState, p: Params, limite = 400): string | null {
+export function escolherJogada(sReal: CombateState, p: Params, limite = 400): string | null {
+  // O bot não pode saber a ordem do monte de compra (o jogador não sabe): planeja com o monte embaralhado de novo.
+  const emb = embaralhar(semente(`${sReal.rng}-${sReal.turno}-${sReal.mao.length}`), sReal.compra);
+  const s: CombateState = { ...sReal, compra: emb.valor };
   let estados = 0;
   let melhor = { valor: avaliar(s, p), primeira: null as string | null };
   const buscar = (atual: CombateState, primeira: string | null) => {
