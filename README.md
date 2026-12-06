@@ -40,6 +40,7 @@ Atalhos na semana: teclas 1 a 9 jogam a carta da posição, E encerra o turno.
 | `src/ui/` | Telas em React (Next.js + Tailwind). Só leem o estado e despacham ações. |
 | `sim/` | Bot e simulador para balanceamento. |
 | `src/data/` | Base das 84 escolas (prestígio e histórico) e cores, para as próximas fases. |
+| `docs/referencias/` | Material de consulta para o design, como a lista de todas as cartas do Slay the Spire 2. Não é usado pelo jogo. |
 | `legacy/` | Código da versão anterior, guardado como referência. Não compila nem é usado. |
 
 ## Próximas fases
