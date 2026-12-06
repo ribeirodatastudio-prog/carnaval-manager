@@ -1,6 +1,7 @@
 import { carta } from '../content/cartas';
 import { desafio } from '../content/desafios';
 import { patua } from '../content/patuas';
+import { REGRAS } from './regras';
 import { embaralhar } from './rng';
 import type { AcaoDesafio, CartaDef, CartaInst, CombateState, Condicao, Efeito } from './tipos';
 
@@ -165,7 +166,7 @@ export function encerrarTurno(estado: CombateState): CombateState {
   if (s.empolgacao > 0) {
     s.log.push(`A Empolgação da quadra resolveu ${Math.min(s.empolgacao, s.problema)}.`);
     s.problema = Math.max(0, s.problema - s.empolgacao);
-    s.empolgacao -= 1;
+    if (REGRAS.empolgacaoCai) s.empolgacao -= 1;
     if (verificarFim(s)) return s;
   }
 
@@ -297,6 +298,9 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
     case 'resolverPorEmpolgacao':
       reduzirProblema(s, Math.floor(s.empolgacao * e.fator) + resolucaoBase(s, def));
       break;
+    case 'dispararEmpolgacao':
+      for (let i = 0; i < e.vezes; i++) reduzirProblema(s, s.empolgacao);
+      break;
     case 'multiplicarEmpolgacao':
       s.empolgacao = Math.floor(s.empolgacao * e.fator);
       break;
@@ -365,6 +369,9 @@ export function previaResolucao(s: CombateState, def: CartaDef): { agora: number
       } else if (e.k === 'resolverPorMaterial') {
         total += fichas * e.porFicha;
         if (e.consome) fichas = 0;
+        tem = true;
+      } else if (e.k === 'dispararEmpolgacao') {
+        total += empolgacao * e.vezes;
         tem = true;
       } else if (e.k === 'resolverPorEmpolgacao') {
         total += Math.floor(empolgacao * e.fator) + bonus;

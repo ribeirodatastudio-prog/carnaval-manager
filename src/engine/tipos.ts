@@ -45,6 +45,8 @@ export type Efeito =
   /** Reduz o Problema em valor + Axé (+ Cadência se a carta for de Bateria). */
   | { k: 'resolver'; valor: number }
   | { k: 'resolverPorMaterial'; porFicha: number; consome: boolean }
+  /** A Empolgação resolve agora, n vezes, sem cair. */
+  | { k: 'dispararEmpolgacao'; vezes: number }
   /** Multiplica a Empolgação atual. */
   | { k: 'multiplicarEmpolgacao'; fator: number }
   | { k: 'resolverPorBateriaNoTurno'; porCarta: number }

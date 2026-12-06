@@ -14,6 +14,7 @@ import { PORTELA } from '../src/content/escolas';
 import { encerrarTurno, iniciarCombate, jogarCarta } from '../src/engine/combate';
 import { inteiro, proximo, semente } from '../src/engine/rng';
 import { proximosNos } from '../src/engine/mapa';
+import { REGRAS } from '../src/engine/regras';
 import {
   acaoNaSemana,
   baralhoInicial,
@@ -41,6 +42,13 @@ const SEMANAS_POR_DESAFIO = arg('semanas', 300);
 const TEMPORADAS = arg('temporadas', 500);
 const IMPACTO = arg('impacto', 400);
 const SINERGIA = arg('sinergia', 200);
+/** --variante A: Empolgação não cai; --variante semB: sem as cartas que disparam a Empolgação. */
+const VARIANTE = (() => {
+  const i = args.indexOf('--variante');
+  return i >= 0 ? args[i + 1] : 'padrão';
+})();
+if (VARIANTE === 'A') REGRAS.empolgacaoCai = false;
+if (VARIANTE === 'semB') for (const id of ['coro-da-comunidade', 'virada-do-refrao']) REGRAS.cartasFora.add(id);
 const PARTES = (() => {
   const i = args.indexOf('--partes');
   return i >= 0 ? args[i + 1] : 'ABCD';
@@ -124,8 +132,17 @@ function passoDoBot(t: TemporadaState): TemporadaState {
       return escolherNo(t, boas[sortear(boas.length)].id);
     }
     case 'semana': {
-      const uid = escolherJogada(t.combate!);
-      return acaoNaSemana(t, uid ? { tipo: 'jogar', uid } : { tipo: 'encerrarTurno' });
+      const c = t.combate!;
+      const uid = escolherJogada(c);
+      if (!uid) return acaoNaSemana(t, { tipo: 'encerrarTurno' });
+      const inst = c.mao.find((x) => x.uid === uid)!;
+      const depois = acaoNaSemana(t, { tipo: 'jogar', uid });
+      const id = inst.defId.replace(/\+$/, '');
+      const reg = (usoCartas[id] ??= { jogadas: 0, resolvido: 0, energia: 0 });
+      reg.jogadas++;
+      reg.energia += c.energia - (depois.combate?.energia ?? c.energia);
+      reg.resolvido += c.problema - (depois.combate?.problema ?? 0);
+      return depois;
     }
     case 'recompensa': {
       const pular = proximo(rngBot);
@@ -163,6 +180,9 @@ function passoDoBot(t: TemporadaState): TemporadaState {
       throw new Error(`Status inesperado: ${t.status}`);
   }
 }
+
+/** Quanto cada carta resolveu de fato quando o bot a jogou no ato. */
+const usoCartas: Record<string, { jogadas: number; resolvido: number; energia: number }> = {};
 
 interface ResumoAto {
   chegouNoChefe: number;
@@ -206,6 +226,16 @@ const linhasB = Object.entries(resumos).map(
   ([id, r]) =>
     `| ${staff(id).nome} | ${pct(r.chegouNoChefe, TEMPORADAS)} | ${pct(r.venceuChefe, r.chegouNoChefe)} | ${pct(r.demitido, TEMPORADAS)} | ${pct(100 * media(r.comunidadeAntesDoChefe), 100)} | ${media(r.perdaPorSemana).toFixed(1)} | ${media(r.preparoTotal).toFixed(0)} | R$ ${(media(r.caixaFinal) / 1000).toFixed(0)} mil | ${media(r.baralhoFinal).toFixed(1)} |`,
 );
+
+const linhasUso = Object.entries(usoCartas)
+  .filter(([, u]) => u.jogadas >= 300 && u.resolvido > 0)
+  .map(([id, u]) => ({ id, ...u, porJogada: u.resolvido / u.jogadas, porEnergia: u.energia > 0 ? u.resolvido / u.energia : Infinity }))
+  .sort((a, b) => b.porJogada - a.porJogada)
+  .slice(0, 18)
+  .map(
+    (u) =>
+      `| ${carta(u.id).nome} | ${u.jogadas} | ${u.porJogada.toFixed(1)} | ${(u.energia / u.jogadas).toFixed(2)} | ${Number.isFinite(u.porEnergia) ? u.porEnergia.toFixed(1) : 'custo 0'} |`,
+  );
 
 // ---------------------------------------------------------------------------
 // C. Impacto de cada carta (baralho inicial + carta vs. baralho inicial)
@@ -259,7 +289,8 @@ function perdaMedia(extra: readonly string[]): number {
 }
 const FAMILIAS = ['Bateria', 'Canto', 'Axe', 'Barracao'] as const;
 const NOME_FAM: Record<(typeof FAMILIAS)[number], string> = { Bateria: 'Bateria (Cadência)', Canto: 'Canto (Empolgação)', Axe: 'Axé', Barracao: 'Barracão (Material)' };
-const cartasDaFamilia = (f: string) => POOL_RECOMPENSA.filter((c) => c.tags[0] === f && !c.custoVerba).map((c) => c.id);
+const cartasDaFamilia = (f: string) =>
+  POOL_RECOMPENSA.filter((c) => c.tags[0] === f && !c.custoVerba && !REGRAS.cartasFora.has(c.id)).map((c) => c.id);
 const FAZ_D = PARTES.includes('D');
 const perdaBase = FAZ_D ? perdaMedia([]) : 0;
 const efeitoSozinha = new Map<string, number>();
@@ -311,6 +342,14 @@ O bot foge de crise com pouca Comunidade, descansa quando está abaixo de 75%, e
 | Carnavalesco | Chegou à final | Venceu a final (de quem chegou) | Demitido no caminho | Comunidade antes da final | Comunidade perdida por semana | Preparo total | Caixa no fim | Cartas no baralho |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 ${linhasB.join('\n')}
+
+### Quanto cada carta resolve quando é jogada (dentro do ato, com Axé, Cadência e Material)
+
+Cartas jogadas pelo menos 300 vezes, ordenadas por Resolução média por jogada. Versão das regras: ${VARIANTE}.
+
+| Carta | Jogadas | Resolve por jogada | Energia por jogada | Resolve por energia |
+| --- | --- | --- | --- | --- |
+${linhasUso.join('\n')}
 
 ## C. Impacto de cada carta no baralho inicial
 

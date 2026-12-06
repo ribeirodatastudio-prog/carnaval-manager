@@ -463,6 +463,40 @@ const lista: CartaDef[] = [
     texto: 'Resolve igual à sua Empolgação agora, sem gastar a Empolgação.',
     melhoria: { efeitos: [{ k: 'resolverPorEmpolgacao', fator: 1.5 }], texto: 'Resolve 1,5 vez a sua Empolgação agora, sem gastar a Empolgação.' },
   },
+  // Cartas que disparam a Empolgação na hora (opção B, adotada em 05/12/2026).
+  {
+    id: 'virada-do-refrao',
+    nome: 'Virada do Refrão',
+    tipo: 'Acao',
+    raridade: 'Comum',
+    custo: 1,
+    tags: ['Canto'],
+    efeitos: [
+      { k: 'empolgacao', n: 2 },
+      { k: 'dispararEmpolgacao', vezes: 1 },
+    ],
+    origem: 'Recompensa',
+    texto: 'Ganha 2 Empolgação. A Empolgação resolve agora, sem cair.',
+    melhoria: {
+      efeitos: [
+        { k: 'empolgacao', n: 3 },
+        { k: 'dispararEmpolgacao', vezes: 1 },
+      ],
+      texto: 'Ganha 3 Empolgação. A Empolgação resolve agora, sem cair.',
+    },
+  },
+  {
+    id: 'coro-da-comunidade',
+    nome: 'Coro da Comunidade',
+    tipo: 'Acao',
+    raridade: 'Incomum',
+    custo: 2,
+    tags: ['Canto'],
+    efeitos: [{ k: 'dispararEmpolgacao', vezes: 2 }],
+    origem: 'Recompensa',
+    texto: 'A Empolgação resolve agora 2 vezes, sem cair.',
+    melhoria: { custo: 1, texto: 'A Empolgação resolve agora 2 vezes, sem cair.' },
+  },
   {
     id: 'esquenta',
     nome: 'Esquenta',

@@ -1,4 +1,5 @@
 import { POOL_RECOMPENSA } from '../content/cartas';
+import { REGRAS } from './regras';
 import { TAG_DA_SINERGIA, TAGS_NEUTRAS } from '../content/staff';
 import { inteiro, proximo } from './rng';
 import type { CartaDef, Raridade, Sinergia, Tag, TipoDesafio } from './tipos';
@@ -19,7 +20,7 @@ const CHANCES: Record<TipoDesafio, { rara: number; incomum: number }> = {
 /** Cartas que a escola pode receber: as famílias das sinergias do staff e as neutras. */
 export function poolDaEscola(sinergias: readonly Sinergia[]): CartaDef[] {
   const tags = new Set<Tag>([...sinergias.map((s) => TAG_DA_SINERGIA[s]), ...TAGS_NEUTRAS]);
-  return POOL_RECOMPENSA.filter((c) => tags.has(c.tags[0]));
+  return POOL_RECOMPENSA.filter((c) => tags.has(c.tags[0]) && !REGRAS.cartasFora.has(c.id));
 }
 
 export interface OfertaSorteada {

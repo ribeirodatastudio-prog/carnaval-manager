@@ -159,6 +159,14 @@ describe('cartas novas e melhorias', () => {
   });
 });
 
+describe('disparar a Empolgação', () => {
+  it('Coro da Comunidade faz a Empolgação resolver 2 vezes sem cair', () => {
+    const s = jogarCarta(comMao(['coro-da-comunidade'], { empolgacao: 6 }), 't0');
+    expect(s.problema).toBe(40 - 12);
+    expect(s.empolgacao).toBe(6);
+  });
+});
+
 describe('prévia da carta', () => {
   it('mostra quanto a carta resolve agora, com Axé, Cadência e Material', () => {
     const s = comMao([], { axe: 2, cadencia: 1, material: 3, jogadasNoTurno: { Bateria: 1 } });

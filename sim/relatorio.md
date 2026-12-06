@@ -1,7 +1,7 @@
 # Relatório do simulador
 
 Gerado por `npm run sim` em 2026-12-06. Bot guloso de uma jogada (sim/bot.ts), com o patuá da Portela.
-Total de semanas simuladas: 74412. Tempo: 241.9 s. Comunidade máxima: 60.
+Total de semanas simuladas: 84611. Tempo: 270.4 s. Comunidade máxima: 60.
 
 ## A. Cada desafio com o baralho inicial e Comunidade cheia (300 semanas cada)
 
@@ -25,8 +25,29 @@ O bot foge de crise com pouca Comunidade, descansa quando está abaixo de 75%, e
 
 | Carnavalesco | Chegou à final | Venceu a final (de quem chegou) | Demitido no caminho | Comunidade antes da final | Comunidade perdida por semana | Preparo total | Caixa no fim | Cartas no baralho |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Carnavalesco de enredo afro | 90% | 68% | 35% | 72% | 13.3 | 121 | R$ 357 mil | 15.5 |
-| Carnavalesco de barracão | 90% | 58% | 43% | 71% | 13.3 | 116 | R$ 345 mil | 15.4 |
+| Carnavalesco de enredo afro | 90% | 65% | 39% | 70% | 13.4 | 120 | R$ 365 mil | 15.6 |
+| Carnavalesco de barracão | 88% | 54% | 46% | 71% | 13.4 | 114 | R$ 343 mil | 15.5 |
+
+### Quanto cada carta resolve quando é jogada (dentro do ato, com Axé, Cadência e Material)
+
+Cartas jogadas pelo menos 300 vezes, ordenadas por Resolução média por jogada. Versão das regras: padrão.
+
+| Carta | Jogadas | Resolve por jogada | Energia por jogada | Resolve por energia |
+| --- | --- | --- | --- | --- |
+| Riscado do Carnavalesco | 1877 | 23.2 | 2.02 | 11.5 |
+| Hora Extra Paga | 589 | 10.6 | 0.00 | custo 0 |
+| Paradinha | 6351 | 8.0 | 1.00 | 8.0 |
+| Ensaio de Quadra | 16887 | 7.6 | 1.00 | 7.6 |
+| Enredo de Raiz | 3637 | 7.1 | 1.00 | 7.1 |
+| Grito de Guerra | 578 | 6.8 | 1.05 | 6.4 |
+| Bossa do Surdo | 629 | 6.7 | 1.00 | 6.7 |
+| Virada do Refrão | 628 | 6.3 | 1.04 | 6.0 |
+| Puxa a Ala | 6510 | 5.8 | 1.00 | 5.8 |
+| Tamborim Afiado | 470 | 5.6 | 1.00 | 5.6 |
+| Atabaque | 2408 | 5.5 | 0.00 | custo 0 |
+| Agogô | 644 | 5.5 | 1.00 | 5.5 |
+| Virada de Caixa | 725 | 5.3 | 0.00 | custo 0 |
+| Repique | 684 | 4.8 | 0.00 | custo 0 |
 
 ## C. Impacto de cada carta no baralho inicial
 
@@ -51,6 +72,7 @@ Negativo em Comunidade é bom (perde menos).
 | Segura a Evolução | Comum | −0.4 | +0.12 | 0 pp | ajuda |
 | Ferragem Reaproveitada | Comum | −0.3 | +0.11 | 0 pp | ajuda |
 | Gerador do Barracão | Rara | −0.3 | +0.11 | 0 pp | ajuda |
+| Coro da Comunidade | Incomum | −0.3 | +0.11 | 0 pp | ajuda |
 | Arrastão | Rara | −0.3 | +0.09 | 0 pp | ajuda |
 | Agogô | Comum | −0.2 | −0.19 | 0 pp | enchimento? |
 | Chamada da Bateria | Incomum | −0.2 | +0.10 | 0 pp | enchimento? |
@@ -59,6 +81,7 @@ Negativo em Comunidade é bom (perde menos).
 | Grito de Guerra | Comum | +0.0 | −0.10 | 0 pp | enchimento? |
 | Refrão que Explode | Incomum | +0.1 | +0.15 | 0 pp | enchimento? |
 | Abre-Alas | Incomum | +0.2 | +0.03 | 0 pp | enchimento? |
+| Virada do Refrão | Comum | +0.2 | +0.10 | 0 pp | enchimento? |
 | Reunião de Diretoria | Comum | +0.3 | +0.11 | 0 pp | atrapalha |
 | Força dos Orixás | Incomum | +0.3 | −0.05 | 0 pp | atrapalha |
 | Bênção das Baianas | Comum | +0.4 | +0.02 | 0 pp | atrapalha |
@@ -83,10 +106,10 @@ O bot joga uma carta de cada vez sem planejar o turno inteiro, então ele subest
 
 | | Bateria (Cadência) | Canto (Empolgação) | Axé | Barracão (Material) |
 | --- | --- | --- | --- | --- |
-| Bateria (Cadência) | +0.34 | −0.01 | +0.43 | +0.06 |
-| Canto (Empolgação) | −0.01 | −0.18 | +0.21 | −0.18 |
-| Axé | +0.43 | +0.21 | +0.26 | +0.46 |
-| Barracão (Material) | +0.06 | −0.18 | +0.46 | −0.19 |
+| Bateria (Cadência) | +0.34 | −0.04 | +0.43 | +0.06 |
+| Canto (Empolgação) | −0.04 | −0.32 | +0.27 | −0.29 |
+| Axé | +0.43 | +0.27 | +0.26 | +0.46 |
+| Barracão (Material) | +0.06 | −0.29 | +0.46 | −0.19 |
 
 A diagonal mede se a família conversa com ela mesma. Fora da diagonal, se as famílias se misturam bem.
 
@@ -95,7 +118,7 @@ A diagonal mede se a família conversa com ela mesma. Fora da diagonal, se as fa
 | Família | Cartas | Efeito do conjunto | Soma das cartas sozinhas | Sinergia |
 | --- | --- | --- | --- | --- |
 | Bateria (Cadência) | 8 | −1.1 | +3.8 | +4.9 |
-| Canto (Empolgação) | 6 | −0.8 | −0.8 | −0.0 |
+| Canto (Empolgação) | 8 | −1.3 | +0.0 | +1.3 |
 | Axé | 4 | +1.8 | +2.7 | +0.9 |
 | Barracão (Material) | 4 | +0.6 | +4.8 | +4.1 |
 
@@ -119,7 +142,7 @@ Os efeitos são em Comunidade perdida (negativo = perde menos). Sinergia positiv
 | Par | Sinergia |
 | --- | --- |
 | Escultor de Isopor + Abre-Alas | −2.33 |
+| Arrastão + Coro da Comunidade | −1.40 |
+| Refrão que Explode + Coro da Comunidade | −1.40 |
 | Refrão que Explode + Arrastão | −1.40 |
 | Chamada da Bateria + Arrastão | −1.26 |
-| Chamada da Bateria + Refrão que Explode | −1.26 |
-| Arrastão + Ferragem Reaproveitada | −1.12 |
