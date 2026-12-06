@@ -12,8 +12,9 @@ import type { CartaDef, Raridade, Sinergia, Tag, TipoDesafio } from './tipos';
 export const PITY_INICIAL = -5;
 
 const CHANCES: Record<TipoDesafio, { rara: number; incomum: number }> = {
-  Comum: { rara: 3, incomum: 37 },
-  Crise: { rara: 10, incomum: 40 },
+  // Calibrado pela análise do StS2: no ato, as ofertas ficam perto de 50/35/15 (comum/incomum/rara).
+  Comum: { rara: 6, incomum: 36 },
+  Crise: { rara: 20, incomum: 40 },
   Chefe: { rara: 100, incomum: 0 },
 };
 

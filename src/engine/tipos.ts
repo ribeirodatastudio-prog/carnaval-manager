@@ -111,6 +111,8 @@ export interface DesafioDef {
   nome: string;
   descricao: string;
   tipo: TipoDesafio;
+  /** Para semanas comuns: aparece no começo do ato (mais fácil) ou do meio para o fim. */
+  fase?: 'Inicio' | 'Fim';
   problema: number;
   /** Número de turnos que o jogador tem para zerar o Problema. */
   prazo: number;

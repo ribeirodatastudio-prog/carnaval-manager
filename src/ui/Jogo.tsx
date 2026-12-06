@@ -621,6 +621,22 @@ function TelaSemana({
               Se o Problema não zerar neste turno, o que sobrar vira {Math.ceil(c.problema / 3)} de estrago a mais.
             </p>
           )}
+          <details className="mt-4 text-sm text-prata/80">
+            <summary className="cursor-pointer text-prata">Como {d.nome} age</summary>
+            <p className="mt-2">Esse desafio sempre repete a mesma sequência:</p>
+            <ol className="mt-1 space-y-1">
+              {d.padrao.map((acoes, i) => {
+                const agora = i === c.intencaoIdx % d.padrao.length;
+                return (
+                  <li key={i} className={agora ? 'font-bold text-white' : ''}>
+                    {i + 1}. {acoes.map((a) => descreverAcao(a, 0)).join(' e ')}
+                    {agora ? ' (agora)' : ''}
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="mt-1">Depois volta ao passo 1. A Pressão soma em todo estrago.</p>
+          </details>
         </section>
 
         {/* Recursos */}

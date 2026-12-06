@@ -145,6 +145,7 @@ function passoDoBot(t: TemporadaState): TemporadaState {
       return depois;
     }
     case 'recompensa': {
+      for (const id of t.recompensa!.cartas) ofertasPorRaridade[carta(id).raridade] = (ofertasPorRaridade[carta(id).raridade] ?? 0) + 1;
       const pular = proximo(rngBot);
       rngBot = pular.rng;
       return escolherRecompensa(t, pular.valor < 0.2 ? null : t.recompensa!.cartas[sortear(3)]);
@@ -180,6 +181,8 @@ function passoDoBot(t: TemporadaState): TemporadaState {
       throw new Error(`Status inesperado: ${t.status}`);
   }
 }
+
+const ofertasPorRaridade: Record<string, number> = {};
 
 /** Quanto cada carta resolveu de fato quando o bot a jogou no ato. */
 const usoCartas: Record<string, { jogadas: number; resolvido: number; energia: number }> = {};
@@ -259,6 +262,18 @@ const impactos = (PARTES.includes('C') ? POOL_RECOMPENSA : []).map((c) => {
   const m = medir([...BARALHO, c.id]);
   return { c, dPerda: m.perda - base.perda, dTurnos: m.turnos - base.turnos, dVit: m.vitoria - base.vitoria };
 }).sort((a, b) => a.dPerda - b.dPerda);
+
+const RARIDADES = ['Comum', 'Incomum', 'Rara'] as const;
+const porRaridade = RARIDADES.map((r) => {
+  const xs = impactos.filter((x) => x.c.raridade === r);
+  return { r, n: xs.length, perda: media(xs.map((x) => x.dPerda)), turnos: media(xs.map((x) => x.dTurnos)) };
+});
+const totalOfertas = Object.values(ofertasPorRaridade).reduce((a, b) => a + b, 0);
+const linhasRaridade = porRaridade.map(
+  (p) => `| ${p.r} | ${p.n} | ${pct(ofertasPorRaridade[p.r] ?? 0, totalOfertas)} | ${sinal(p.perda, 2)} | ${sinal(p.turnos, 2)} |`,
+);
+const degrau1 = porRaridade[1].perda - porRaridade[0].perda;
+const degrau2 = porRaridade[2].perda - porRaridade[1].perda;
 
 const classificar = (d: number) =>
   Math.abs(d) > 6 ? 'quebrada?' : Math.abs(d) < 0.2 ? 'enchimento?' : d < 0 ? 'ajuda' : 'atrapalha';
@@ -357,6 +372,17 @@ Cada carta somada ao baralho inicial, ${IMPACTO} semanas comuns, mesmas sementes
 (linha de base: ${base.perda.toFixed(1)} de Comunidade perdida e ${base.turnos.toFixed(2)} turnos por semana, ${pct(base.vitoria * 100, 100)} de vitórias).
 Régua da análise do StS2: entre os 10% piores e os 10% melhores, de −1,1 a +0,7 de HP por luta; uma rara forte mexe de 1 a 3.
 Negativo em Comunidade é bom (perde menos).
+
+### Por raridade
+
+| Raridade | Cartas | Parcela das ofertas no ato | Δ Comunidade perdida (média) | Δ Turnos (média) |
+| --- | --- | --- | --- | --- |
+${linhasRaridade.join('\n')}
+
+Régua do StS2: ofertas perto de 50/35/15, ordem comum < incomum ≪ rara, e o degrau incomum→rara perto do dobro do degrau comum→incomum.
+Aqui: degrau comum→incomum ${sinal(-degrau1, 2)}, degrau incomum→rara ${sinal(-degrau2, 2)} de Comunidade poupada por semana.
+
+### Carta a carta
 
 | Carta | Raridade | Δ Comunidade perdida | Δ Turnos | Δ Vitórias | Leitura |
 | --- | --- | --- | --- | --- | --- |

@@ -1,5 +1,5 @@
 import { carta, podeMelhorar } from '../content/cartas';
-import { CHEFE_ATO_1, CRISES, DESAFIOS_COMUNS, desafio } from '../content/desafios';
+import { CHEFE_ATO_1, COMUNS_FIM, COMUNS_INICIO, CRISES, desafio, SEMANAS_DE_INICIO } from '../content/desafios';
 import { evento, LISTA_EVENTOS } from '../content/eventos';
 import { PATUAS_TEMPORADA, patua } from '../content/patuas';
 import { DIVISOES } from '../content/divisoes';
@@ -197,8 +197,12 @@ function iniciarSemana(t: TemporadaState, tipo: 'Comum' | 'Crise' | 'Chefe'): vo
   let desafioId: string;
   if (tipo === 'Chefe') desafioId = CHEFE_ATO_1;
   else {
-    const ultimo = t.historico.at(-1)?.desafioId;
-    const pool = (tipo === 'Crise' ? CRISES : DESAFIOS_COMUNS).filter((d) => d.id !== ultimo);
+    const jaVistos = t.historico.map((h) => h.desafioId);
+    const comunsJogadas = t.historico.filter((h) => desafio(h.desafioId).tipo === 'Comum').length;
+    const base = tipo === 'Crise' ? CRISES : comunsJogadas < SEMANAS_DE_INICIO ? COMUNS_INICIO : COMUNS_FIM;
+    // Evita repetir desafio no ato enquanto houver opção nova.
+    const novos = base.filter((d) => !jaVistos.includes(d.id));
+    const pool = novos.length > 0 ? novos : base.filter((d) => d.id !== jaVistos.at(-1));
     const d = escolher(t.rng, pool);
     t.rng = d.rng;
     desafioId = d.valor.id;
