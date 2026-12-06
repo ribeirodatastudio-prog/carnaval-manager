@@ -9,7 +9,7 @@ import type { TemporadaState } from '@/engine';
  * Fica no localStorage: só quem jogou vê, e pode sumir se o navegador limpar os dados.
  */
 const CHAVE = 'carnaval-manager:partidas';
-export const VERSAO_REGRAS = 'fase-2-2026-12-05b';
+export const VERSAO_REGRAS = 'fase-2-2026-12-05c';
 
 export interface ResumoPartida {
   versao: string;
@@ -17,7 +17,7 @@ export interface ResumoPartida {
   semente: string;
   escola: string;
   carnavalesco: string;
-  resultado: 'final vencida' | 'final perdida' | 'demitido';
+  resultado: 'final vencida' | 'final perdida' | 'demitido' | 'em andamento';
   semanaFinal: number;
   comunidadeFinal: number;
   comunidadeMax: number;
@@ -38,8 +38,14 @@ export interface ResumoPartida {
 
 export function resumir(t: TemporadaState): ResumoPartida {
   const ultimo = t.historico.at(-1);
-  const resultado =
-    t.status === 'demitido' ? 'demitido' : ultimo?.resultado === 'vitoria' ? 'final vencida' : 'final perdida';
+  const resultado: ResumoPartida['resultado'] =
+    t.status === 'demitido'
+      ? 'demitido'
+      : t.status !== 'fimDeAto'
+        ? 'em andamento'
+        : ultimo?.resultado === 'vitoria'
+          ? 'final vencida'
+          : 'final perdida';
   const hoje = new Date();
   const data = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
   return {

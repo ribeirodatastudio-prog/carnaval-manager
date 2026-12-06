@@ -39,7 +39,7 @@ import {
 } from '@/engine';
 import Carta from './Carta';
 import { ESTILO_NO, Trilha } from './Mapa';
-import { apagarPartidas, lerPartidas, salvarPartida } from './historico';
+import { apagarPartidas, lerPartidas, resumir, salvarPartida } from './historico';
 import { descreverAcao, dinheiro, GLOSSARIO, NOME_QUESITO, palavrasChave } from './texto';
 
 export default function Jogo() {
@@ -238,6 +238,7 @@ function BarraTopo({ t }: { t: TemporadaState }) {
         >
           Preparo para o desfile
         </button>
+        <CopiarHistorico atual={t} compacto />
       </div>
 
       <ul aria-label="Patuás e sinergias" className="mt-2 flex flex-wrap gap-2">
@@ -842,7 +843,11 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
 // Histórico das partidas (para comparar com o simulador)
 // ---------------------------------------------------------------------------
 
-function CopiarHistorico() {
+/**
+ * Copia a partida atual (se houver) e as partidas guardadas neste navegador, em JSON, para colar no chat.
+ * Funciona mesmo quando o navegador bloqueia o armazenamento: a partida atual vem direto da memória.
+ */
+function CopiarHistorico({ atual, compacto = false }: { atual?: TemporadaState; compacto?: boolean }) {
   // Lê o histórico do navegador sem quebrar a renderização no servidor (lá ele é sempre 0).
   const salvas = useSyncExternalStore(
     () => () => {},
@@ -853,47 +858,79 @@ function CopiarHistorico() {
   const n = apagadas ? 0 : salvas;
   const [texto, setTexto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  if (n === 0) return null;
+  if (n === 0 && !atual) return null;
+
+  const montar = () => {
+    const guardadas = apagadas ? [] : lerPartidas();
+    if (!atual) return guardadas;
+    const daVez = resumir(atual);
+    return [...guardadas.filter((p) => p.semente !== daVez.semente), daVez];
+  };
   const copiar = async () => {
-    const json = JSON.stringify(lerPartidas(), null, 1);
+    const partidas = montar();
+    const json = JSON.stringify(partidas, null, 1);
     try {
       await navigator.clipboard.writeText(json);
-      setAviso(`Histórico de ${n} partida${n > 1 ? 's' : ''} copiado. Cole no chat.`);
+      setAviso(`${partidas.length} partida${partidas.length > 1 ? 's' : ''} copiada${partidas.length > 1 ? 's' : ''}. Cole no chat.`);
       setTexto(null);
     } catch {
       setTexto(json);
       setAviso('Não deu para copiar automaticamente. Selecione o texto abaixo e copie.');
     }
   };
+  const caixaTexto = texto && (
+    <textarea
+      readOnly
+      value={texto}
+      onFocus={(e) => e.currentTarget.select()}
+      className="mt-2 h-40 w-full rounded-lg bg-black/40 p-2 font-mono text-xs text-prata"
+    />
+  );
+
+  if (compacto) {
+    return (
+      <div className="relative">
+        <button type="button" onClick={copiar} className="rounded-full border border-white/20 px-4 py-2 text-sm hover:border-paete">
+          Copiar partida
+        </button>
+        {aviso && (
+          <div className="absolute right-0 top-12 z-20 w-[min(420px,85vw)] rounded-2xl border border-white/15 bg-avenida p-3 text-sm shadow-xl">
+            <p className="text-folha">{aviso}</p>
+            {caixaTexto}
+            <button type="button" onClick={() => { setAviso(null); setTexto(null); }} className="mt-2 text-prata/70 underline">
+              Fechar
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="mt-8 max-w-[640px] rounded-2xl border border-white/15 p-4 text-sm">
       <p className="text-prata/85">
-        {n} partida{n > 1 ? 's' : ''} guardada{n > 1 ? 's' : ''} neste navegador. Copie o histórico para comparar com o simulador.
+        {atual ? 'Copie esta partida' : 'Copie as partidas guardadas'}
+        {n > 0 ? ` (com ${n} guardada${n > 1 ? 's' : ''} neste navegador)` : ''} para colar no chat e comparar com o simulador.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={copiar} className="rounded-full border border-paete px-4 py-2 font-bold text-paete">
-          Copiar histórico das partidas
+          {atual ? 'Copiar partida' : 'Copiar histórico das partidas'}
         </button>
-        <button
-          type="button"
-          onClick={() => {
-            apagarPartidas();
-            setApagadas(true);
-          }}
-          className="rounded-full border border-white/20 px-4 py-2 text-prata/80"
-        >
-          Apagar histórico
-        </button>
+        {n > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              apagarPartidas();
+              setApagadas(true);
+            }}
+            className="rounded-full border border-white/20 px-4 py-2 text-prata/80"
+          >
+            Apagar histórico
+          </button>
+        )}
       </div>
       {aviso && <p className="mt-2 text-folha">{aviso}</p>}
-      {texto && (
-        <textarea
-          readOnly
-          value={texto}
-          onFocus={(e) => e.currentTarget.select()}
-          className="mt-2 h-40 w-full rounded-lg bg-black/30 p-2 font-mono text-xs"
-        />
-      )}
+      {caixaTexto}
     </div>
   );
 }
@@ -935,7 +972,7 @@ function TelaFimDeAto({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () =
       >
         Começar outra temporada
       </button>
-      <CopiarHistorico />
+      <CopiarHistorico atual={t} />
     </main>
   );
 }
@@ -965,7 +1002,7 @@ function TelaDemitido({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () =
       >
         Começar outra temporada
       </button>
-      <CopiarHistorico />
+      <CopiarHistorico atual={t} />
     </main>
   );
 }
