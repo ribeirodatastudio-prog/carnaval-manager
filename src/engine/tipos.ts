@@ -111,8 +111,11 @@ export interface DesafioDef {
   nome: string;
   descricao: string;
   tipo: TipoDesafio;
-  /** Para semanas comuns: aparece no começo do ato (mais fácil) ou do meio para o fim. */
-  fase?: 'Inicio' | 'Fim';
+  /**
+   * Como os inimigos do StS: cada desafio age sempre igual, em qualquer semana. O balanceamento vem do
+   * próprio desafio e de quando ele pode aparecer: a partir da semana X e, para os fáceis, só até a semana Y.
+   */
+  semanas: { de: number; ate?: number };
   problema: number;
   /** Número de turnos que o jogador tem para zerar o Problema. */
   prazo: number;

@@ -192,12 +192,12 @@ describe('mapa', () => {
 });
 
 describe('semanas com nome', () => {
-  it('as 3 primeiras semanas comuns saem do grupo de começo do ato; depois vem o grupo de fim', () => {
+  it('cada desafio só aparece dentro da sua janela de semanas', () => {
     for (let i = 0; i < 10; i++) {
       const t0 = novaTemporada(PORTELA, `nomes-${i}`, AFRO);
       const primeiras = proximosNos(t0.mapa, null);
       expect(new Set(primeiras.map((n) => n.desafioId)).size).toBe(primeiras.length);
-      for (const n of primeiras) expect(desafio(n.desafioId!).fase).toBe('Inicio');
+      for (const n of primeiras) expect(desafio(n.desafioId!).semanas.de).toBe(1);
       const historico = ['quadra-vazia-na-segunda', 'interprete-rouco', 'casal-desencontrado'].map((id, k) => ({
         semana: k + 1,
         desafioId: id,
@@ -206,12 +206,16 @@ describe('semanas com nome', () => {
         comunidadePerdida: 0,
         cartaEscolhida: null,
       }));
-      // Um patrocínio (sem combate) passa a semana e revela as próximas opções, já do grupo de fim.
+      // Depois do patrocínio (semana 7) os fáceis (até a semana 5) não aparecem mais.
       const patrocinio = Object.values(t0.mapa.nos).find((n) => n.tipo === 'Patrocinio')!;
       const pai = Object.values(t0.mapa.nos).find((n) => n.proximos.includes(patrocinio.id))!;
       const t = escolherNo({ ...t0, historico, posicao: pai.id }, patrocinio.id);
       const comuns = proximosNos(t.mapa, t.posicao).filter((n) => n.tipo === 'Comum');
-      for (const n of comuns) expect(desafio(n.desafioId!).fase).toBe('Fim');
+      for (const n of comuns) {
+        const d = desafio(n.desafioId!);
+        expect(d.semanas.de).toBeLessThanOrEqual(n.linha + 1);
+        expect(d.semanas.ate ?? 99).toBeGreaterThanOrEqual(n.linha + 1);
+      }
     }
   });
 

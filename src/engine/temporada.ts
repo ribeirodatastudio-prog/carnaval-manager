@@ -1,5 +1,5 @@
 import { carta, podeMelhorar } from '../content/cartas';
-import { CHEFE_ATO_1, COMUNS_FIM, COMUNS_INICIO, CRISES, desafio, SEMANAS_DE_INICIO } from '../content/desafios';
+import { CHEFE_ATO_1, COMUNS_INICIO, CRISES, desafio, DESAFIOS_COMUNS } from '../content/desafios';
 import { evento, LISTA_EVENTOS } from '../content/eventos';
 import { PATUAS_TEMPORADA, patua } from '../content/patuas';
 import { DIVISOES } from '../content/divisoes';
@@ -186,7 +186,7 @@ export function escolherNo(estado: TemporadaState, noId: string): TemporadaState
       t.rng = rolagem.rng;
       if (rolagem.valor <= t.chanceCombateEvento) {
         t.chanceCombateEvento = CHANCE_COMBATE_EVENTO.inicial;
-        const d = sortearDesafioComum(t, []);
+        const d = sortear(t, DESAFIOS_COMUNS, [], t.mapa.nos[noId].linha + 1);
         t.mapa.nos[noId].desafioId = d;
         iniciarSemana(t, 'Comum');
         t.aviso = `O imprevisto virou semana de combate: ${desafio(d).nome}.`;
@@ -237,20 +237,17 @@ function revelarOpcoes(t: TemporadaState): void {
       continue;
     }
     if (n.tipo !== 'Comum' && n.tipo !== 'Crise') continue;
-    const id = n.tipo === 'Crise' ? sortear(t, CRISES, usadosAgora) : sortearDesafioComum(t, usadosAgora);
+    const id = sortear(t, n.tipo === 'Crise' ? CRISES : DESAFIOS_COMUNS, usadosAgora, n.linha + 1);
     t.mapa.nos[n.id].desafioId = id;
     usadosAgora.push(id);
   }
 }
 
-/** Semana comum do grupo certo da fase do ato (começo nas 3 primeiras, fim depois). */
-function sortearDesafioComum(t: TemporadaState, usadosAgora: readonly string[]): string {
-  const comunsJogadas = t.historico.filter((h) => desafio(h.desafioId).tipo === 'Comum').length;
-  return sortear(t, comunsJogadas < SEMANAS_DE_INICIO ? COMUNS_INICIO : COMUNS_FIM, usadosAgora);
-}
-
 /** Evita repetir desafio no ato e entre as opções da mesma semana enquanto houver nome novo. */
-function sortear(t: TemporadaState, base: readonly DesafioDef[], usadosAgora: readonly string[]): string {
+function sortear(t: TemporadaState, todos: readonly DesafioDef[], usadosAgora: readonly string[], semana: number): string {
+  // Só os desafios que podem aparecer nesta semana (como os encontros do StS que só surgem depois do andar X).
+  const naSemana = todos.filter((d) => semana >= d.semanas.de && (d.semanas.ate === undefined || semana <= d.semanas.ate));
+  const base = naSemana.length > 0 ? naSemana : todos;
   const jaVistos = t.historico.map((h) => h.desafioId);
   const novos = base.filter((d) => !jaVistos.includes(d.id) && !usadosAgora.includes(d.id));
   const pool = novos.length > 0 ? novos : base.filter((d) => !usadosAgora.includes(d.id));

@@ -10,7 +10,7 @@ const lista: DesafioDef[] = [
     nome: 'Ensaio de Rua Desafinado',
     descricao: 'A escola saiu para o ensaio de rua e as alas não acertam o passo com o samba.',
     tipo: 'Comum',
-    fase: 'Inicio',
+    semanas: { de: 1, ate: 5 },
     problema: 46,
     prazo: 5,
     quesitos: ['Harmonia', 'Evolucao'],
@@ -21,7 +21,7 @@ const lista: DesafioDef[] = [
     nome: 'Fornecedor Atrasou o Ferro',
     descricao: 'A ferragem do abre-alas não chegou e o barracão parou.',
     tipo: 'Comum',
-    fase: 'Fim',
+    semanas: { de: 4 },
     problema: 52,
     prazo: 5,
     quesitos: ['AlegoriasAderecos'],
@@ -32,7 +32,7 @@ const lista: DesafioDef[] = [
     nome: 'Briga na Ala das Passistas',
     descricao: 'Duas passistas brigaram por posição e metade da ala ameaça não desfilar.',
     tipo: 'Comum',
-    fase: 'Fim',
+    semanas: { de: 4 },
     problema: 42,
     prazo: 4,
     quesitos: ['Evolucao', 'ComissaoDeFrente'],
@@ -43,7 +43,7 @@ const lista: DesafioDef[] = [
     nome: 'Chuva no Ensaio de Quadra',
     descricao: 'Temporal no dia do ensaio. A bateria molhou e o pessoal quer ir embora.',
     tipo: 'Comum',
-    fase: 'Inicio',
+    semanas: { de: 1, ate: 5 },
     problema: 44,
     prazo: 5,
     quesitos: ['Bateria', 'Harmonia'],
@@ -54,7 +54,7 @@ const lista: DesafioDef[] = [
     nome: 'Costureiras Sobrecarregadas',
     descricao: 'O ateliê está com três alas atrasadas e as costureiras ameaçam parar.',
     tipo: 'Comum',
-    fase: 'Fim',
+    semanas: { de: 5 },
     problema: 52,
     prazo: 5,
     quesitos: ['Fantasia'],
@@ -65,7 +65,7 @@ const lista: DesafioDef[] = [
     nome: 'Fiscalização da Prefeitura',
     descricao: 'Fiscais apareceram no barracão cobrando alvará e laudo dos bombeiros.',
     tipo: 'Comum',
-    fase: 'Fim',
+    semanas: { de: 6 },
     problema: 48,
     prazo: 4,
     quesitos: ['AlegoriasAderecos', 'Enredo'],
@@ -76,7 +76,7 @@ const lista: DesafioDef[] = [
     nome: 'Intérprete Rouco',
     descricao: 'O intérprete perdeu a voz a dias da final do samba.',
     tipo: 'Comum',
-    fase: 'Inicio',
+    semanas: { de: 1, ate: 5 },
     problema: 40,
     prazo: 4,
     quesitos: ['SambaEnredo', 'Harmonia'],
@@ -87,7 +87,7 @@ const lista: DesafioDef[] = [
     nome: 'Casal Desencontrado',
     descricao: 'Mestre-sala e porta-bandeira não se entendem na coreografia nova.',
     tipo: 'Comum',
-    fase: 'Inicio',
+    semanas: { de: 1, ate: 5 },
     problema: 44,
     prazo: 5,
     quesitos: ['MestreSalaPortaBandeira'],
@@ -99,7 +99,7 @@ const lista: DesafioDef[] = [
     nome: 'Quadra Vazia na Segunda',
     descricao: 'Ensaio de segunda-feira com metade da comunidade. Quem veio está cansado e quer ir embora cedo.',
     tipo: 'Comum',
-    fase: 'Inicio',
+    semanas: { de: 1, ate: 5 },
     problema: 38,
     prazo: 5,
     quesitos: ['Evolucao', 'Harmonia'],
@@ -110,7 +110,7 @@ const lista: DesafioDef[] = [
     nome: 'Torcida Comprada',
     descricao: 'Uma parceria rival pagou ônibus e camisa para lotar a quadra. A torcida vaia qualquer samba que não seja o deles.',
     tipo: 'Comum',
-    fase: 'Fim',
+    semanas: { de: 7 },
     problema: 54,
     prazo: 5,
     quesitos: ['SambaEnredo', 'Harmonia'],
@@ -127,6 +127,7 @@ const lista: DesafioDef[] = [
     nome: 'Incêndio no Barracão',
     descricao: 'Um curto-circuito queimou parte de duas alegorias. A escola corre contra o tempo.',
     tipo: 'Crise',
+    semanas: { de: 5 },
     problema: 84,
     prazo: 6,
     quesitos: ['AlegoriasAderecos', 'Fantasia'],
@@ -142,6 +143,7 @@ const lista: DesafioDef[] = [
     nome: 'Debandada da Bateria',
     descricao: 'Uma escola rival está levando ritmistas com cachê. A bateria está rachada.',
     tipo: 'Crise',
+    semanas: { de: 7 },
     problema: 82,
     prazo: 6,
     quesitos: ['Bateria'],
@@ -155,6 +157,7 @@ const lista: DesafioDef[] = [
     descricao:
       'Noite da final na quadra lotada. As parcerias rivais trouxeram torcida, e a escola precisa sair com um samba que a comunidade abrace.',
     tipo: 'Chefe',
+    semanas: { de: 13 },
     problema: 115,
     prazo: 7,
     quesitos: ['SambaEnredo', 'Harmonia'],
@@ -171,9 +174,8 @@ const lista: DesafioDef[] = [
 export const DESAFIOS: Readonly<Record<string, DesafioDef>> = Object.fromEntries(lista.map((d) => [d.id, d]));
 export const DESAFIOS_COMUNS = lista.filter((d) => d.tipo === 'Comum');
 /** As primeiras semanas comuns de cada ato saem do grupo de começo; as seguintes, do grupo de fim. */
-export const COMUNS_INICIO = DESAFIOS_COMUNS.filter((d) => d.fase === 'Inicio');
-export const COMUNS_FIM = DESAFIOS_COMUNS.filter((d) => d.fase === 'Fim');
-export const SEMANAS_DE_INICIO = 3;
+export const COMUNS_INICIO = DESAFIOS_COMUNS.filter((d) => d.semanas.de === 1);
+export const COMUNS_FIM = DESAFIOS_COMUNS.filter((d) => d.semanas.de > 1);
 export const CRISES = lista.filter((d) => d.tipo === 'Crise');
 export const CHEFE_ATO_1 = 'final-do-samba';
 

@@ -28,7 +28,7 @@ const escalar = (ds: readonly DesafioDef[], f: number | null, fp: number | null)
   }
 };
 escalar(COMUNS_FIM, num('fim'), num('fimProblema'));
-escalar(COMUNS_INICIO, num('inicio'), null);
+escalar(COMUNS_INICIO, num("inicio"), null);
 escalar(CRISES, num('crise'), num('criseProblema'));
 if (num('chefe')) DESAFIOS['final-do-samba'].problema = num('chefe')!;
 escalar([DESAFIOS['final-do-samba']], num('chefeEstrago'), null);
