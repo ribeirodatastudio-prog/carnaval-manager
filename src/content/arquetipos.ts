@@ -75,7 +75,17 @@ const RAIZ: Nova[] = [
   { id: 'grito-do-morro', nome: 'Grito do Morro', ref: 'Headbutt', tipo: 'Acao', raridade: 'Comum', custo: 1, tags: ['Axe'],
     efeitos: [{ k: 'resolver', valor: 9 }], mais: [{ k: 'resolver', valor: 12 }] },
 
+  { id: 'ponto-de-ogum', nome: 'Ponto de Ogum', ref: 'Setup Strike', tipo: 'Acao', raridade: 'Comum', custo: 1, tags: ['Axe'],
+    efeitos: [{ k: 'resolver', valor: 7 }, { k: 'axeTurno', n: 2 }], mais: [{ k: 'resolver', valor: 9 }, { k: 'axeTurno', n: 3 }] },
+  { id: 'encontrao', nome: 'Encontrão', ref: 'Clothesline', tipo: 'Acao', raridade: 'Comum', custo: 2, tags: ['Axe'],
+    efeitos: [{ k: 'resolver', valor: 12 }, { k: 'fraqueza', n: 2 }], mais: [{ k: 'resolver', valor: 14 }, { k: 'fraqueza', n: 3 }] },
+  { id: 'trovao-do-surdo', nome: 'Trovão do Surdo', ref: 'Thunderclap', tipo: 'Acao', raridade: 'Comum', custo: 1, tags: ['Axe'],
+    efeitos: [{ k: 'resolver', valor: 4 }, { k: 'vulneravel', n: 1 }], mais: [{ k: 'resolver', valor: 7 }, { k: 'vulneravel', n: 1 }] },
+
   // Incomuns
+  { id: 'rasteira', nome: 'Rasteira', ref: 'Uppercut', tipo: 'Acao', raridade: 'Incomum', custo: 2, tags: ['Axe'],
+    efeitos: [{ k: 'resolver', valor: 13 }, { k: 'fraqueza', n: 1 }, { k: 'vulneravel', n: 1 }],
+    mais: [{ k: 'resolver', valor: 13 }, { k: 'fraqueza', n: 2 }, { k: 'vulneravel', n: 2 }] },
   { id: 'couro-grosso', nome: 'Couro Grosso', ref: 'Feel No Pain', tipo: 'Poder', raridade: 'Incomum', custo: 1, tags: ['Axe'],
     efeitos: [{ k: 'aoExaurir', protecao: 3 }], mais: [{ k: 'aoExaurir', protecao: 4 }] },
   { id: 'roda-de-saida', nome: 'Roda de Saída', ref: 'Dark Embrace', tipo: 'Poder', raridade: 'Incomum', custo: 2, tags: ['Axe'],

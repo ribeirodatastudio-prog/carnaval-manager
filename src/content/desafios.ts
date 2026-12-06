@@ -69,7 +69,7 @@ const lista: DesafioDef[] = [
     problema: 48,
     prazo: 3,
     quesitos: ['AlegoriasAderecos', 'Enredo'],
-    padrao: [[{ k: 'estrago', valor: 20 }], [{ k: 'papelada', n: 1 }, { k: 'estrago', valor: 9 }], [{ k: 'estrago', valor: 15 }]],
+    padrao: [[{ k: 'fraqueza', n: 1 }, { k: 'estrago', valor: 20 }], [{ k: 'papelada', n: 1 }, { k: 'estrago', valor: 9 }], [{ k: 'estrago', valor: 15 }]],
   },
   {
     id: 'interprete-rouco',
@@ -147,7 +147,7 @@ const lista: DesafioDef[] = [
     problema: 82,
     prazo: 5,
     quesitos: ['Bateria'],
-    padrao: [[{ k: 'pressao', n: 2 }], [{ k: 'estrago', valor: 8, vezes: 2 }], [{ k: 'estrago', valor: 14 }]],
+    padrao: [[{ k: 'vulneravel', n: 1 }, { k: 'pressao', n: 2 }], [{ k: 'estrago', valor: 8, vezes: 2 }], [{ k: 'estrago', valor: 14 }]],
   },
 
   // ---------- Chefe do Ato 1 ----------

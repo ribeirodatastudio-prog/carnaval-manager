@@ -57,6 +57,11 @@ export function iniciarCombate(p: ParamsCombate): CombateState {
     cadencia: 0,
     material: 0,
     firmeza: 0,
+    axeTurno: 0,
+    desafioVulneravel: 0,
+    desafioFraco: 0,
+    voceVulneravel: 0,
+    voceFraco: 0,
     manterProtecao: false,
     aoExaurir: { protecao: 0, compra: 0 },
     aoPerderComunidade: { axe: 0 },
@@ -171,6 +176,9 @@ export function encerrarTurno(estado: CombateState): CombateState {
   s.descarte.push(...s.mao.filter((c) => !carta(c.defId).retem));
   s.mao = s.mao.filter((c) => carta(c.defId).retem);
   if (verificarFim(s)) return s;
+  // Axé de um turno só (Flex) some aqui.
+  s.axe -= s.axeTurno;
+  s.axeTurno = 0;
 
   // Empolgação: resolve sozinha e cai 1 (como o veneno do StS).
   if (s.empolgacao > 0) {
@@ -183,6 +191,11 @@ export function encerrarTurno(estado: CombateState): CombateState {
   // Vez do desafio.
   for (const acao of intencaoAtual(s)) executarAcaoDesafio(s, acao);
   if (verificarFim(s)) return s;
+  // Vulnerável e Fraco caem 1 no fim de cada rodada.
+  s.desafioVulneravel = Math.max(0, s.desafioVulneravel - 1);
+  s.desafioFraco = Math.max(0, s.desafioFraco - 1);
+  s.voceVulneravel = Math.max(0, s.voceVulneravel - 1);
+  s.voceFraco = Math.max(0, s.voceFraco - 1);
 
   // Prazo esgotado.
   if (s.turno >= s.prazo) {
@@ -219,7 +232,7 @@ export function estragoPrevisto(s: CombateState): number {
   let pressao = s.pressao;
   for (const a of intencaoAtual(s)) {
     if (a.k === 'pressao') pressao += a.n;
-    if (a.k === 'estrago') total += (a.valor + pressao) * (a.vezes ?? 1);
+    if (a.k === 'estrago') total += Math.floor((a.valor + pressao) * fatorEstrago(s)) * (a.vezes ?? 1);
   }
   return total;
 }
@@ -229,14 +242,15 @@ function executarAcaoDesafio(s: CombateState, a: AcaoDesafio): void {
     case 'estrago': {
       const vezes = a.vezes ?? 1;
       for (let i = 0; i < vezes; i++) {
-        let valor = a.valor + s.pressao;
+        let valor = Math.floor((a.valor + s.pressao) * fatorEstrago(s));
+        const bruto = valor;
         const absorvido = Math.min(s.protecao, valor);
         s.protecao -= absorvido;
         valor -= absorvido;
         s.comunidade = Math.max(0, s.comunidade - valor);
         s.log.push(
           absorvido > 0
-            ? `O desafio causou ${a.valor + s.pressao} de estrago (${absorvido} absorvido). Comunidade −${valor}.`
+            ? `O desafio causou ${bruto} de estrago (${absorvido} absorvido). Comunidade −${valor}.`
             : `O desafio causou ${valor} de estrago na Comunidade.`,
         );
       }
@@ -264,6 +278,15 @@ function executarAcaoDesafio(s: CombateState, a: AcaoDesafio): void {
       s.log.push(`A pressão subiu: +${a.n} em todo estrago.`);
       break;
     }
+    // +1 porque o contador cai no fim desta mesma rodada: dura n turnos seus.
+    case 'vulneravel':
+      s.voceVulneravel += a.n + 1;
+      s.log.push(`Você ficou Vulnerável por ${a.n} turno(s): estrago +50%.`);
+      break;
+    case 'fraqueza':
+      s.voceFraco += a.n + 1;
+      s.log.push(`Você ficou Fraco por ${a.n} turno(s): suas cartas resolvem −25%.`);
+      break;
   }
 }
 
@@ -275,8 +298,17 @@ function resolucaoBase(s: CombateState, def: CartaDef): number {
   return s.axe + (def.tags.includes('Bateria') ? s.cadencia : 0);
 }
 
+/** Vulnerável no desafio: +50%. Você Fraco: −25%. */
+export function fatorResolucao(s: Pick<CombateState, 'desafioVulneravel' | 'voceFraco'>): number {
+  return (s.desafioVulneravel > 0 ? 1.5 : 1) * (s.voceFraco > 0 ? 0.75 : 1);
+}
+/** Desafio Fraco: −25%. Você Vulnerável: +50%. */
+export function fatorEstrago(s: Pick<CombateState, 'desafioFraco' | 'voceVulneravel'>): number {
+  return (s.desafioFraco > 0 ? 0.75 : 1) * (s.voceVulneravel > 0 ? 1.5 : 1);
+}
+
 function reduzirProblema(s: CombateState, valor: number): void {
-  const v = Math.max(0, valor);
+  const v = Math.floor(Math.max(0, valor) * fatorResolucao(s));
   s.problema = Math.max(0, s.problema - v);
   s.log.push(`Resolveu ${v}.`);
 }
@@ -306,6 +338,18 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
       break;
     case 'firmeza':
       s.firmeza += e.n;
+      break;
+    case 'axeTurno':
+      s.axe += e.n;
+      s.axeTurno += e.n;
+      break;
+    case 'vulneravel':
+      s.desafioVulneravel += e.n;
+      s.log.push(`O desafio ficou Vulnerável (${s.desafioVulneravel} turnos).`);
+      break;
+    case 'fraqueza':
+      s.desafioFraco += e.n;
+      s.log.push(`O desafio ficou Fraco (${s.desafioFraco} turnos).`);
       break;
     case 'exaurirAleatoria':
       for (let i = 0; i < e.n && s.mao.length > 0; i++) {
@@ -478,7 +522,8 @@ export function previaResolucao(s: CombateState, def: CartaDef): { agora: number
   const agora = calcular(s.axe, s.cadencia, s.material, s.jogadasNoTurno.Bateria ?? 0, s.empolgacao, s.protecao);
   if (agora === null) return null;
   const x = vezesX(s, def);
-  return { agora: agora * x, base: calcular(0, 0, 0, 0, 0, 0)! * x };
+  // Vulnerável/Fraco valem por golpe; aqui é uma aproximação do total.
+  return { agora: Math.floor(agora * fatorResolucao(s)) * x, base: calcular(0, 0, 0, 0, 0, 0)! * x };
 }
 
 /** Quantas vezes os efeitos se repetem (custo X usa toda a energia atual). */

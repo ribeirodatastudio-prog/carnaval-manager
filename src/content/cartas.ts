@@ -128,11 +128,11 @@ const lista: CartaDef[] = [
     tags: ['Axe'],
     efeitos: [
       { k: 'resolver', valor: 8 },
-      { k: 'axe', n: 1 },
+      { k: 'vulneravel', n: 2 },
     ],
     origem: 'Identidade', // ref. StS2: Bash
-    texto: 'Resolve 8. Ganha 1 Axé.',
-    melhoria: { efeitos: [{ k: 'resolver', valor: 11 }, { k: 'axe', n: 1 }], texto: 'Resolve 11. Ganha 1 Axé.' },
+    texto: 'Resolve 8. Desafio Vulnerável 2.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 10 }, { k: 'vulneravel', n: 3 }], texto: 'Resolve 10. Desafio Vulnerável 3.' },
   },
 
   // ---------- Bateria / Cadência ----------
@@ -281,12 +281,13 @@ const lista: CartaDef[] = [
     nome: 'Bênção das Baianas',
     tipo: 'Habilidade',
     raridade: 'Comum',
-    custo: 1,
+    custo: 0,
     tags: ['Axe'],
-    efeitos: [{ k: 'axe', n: 2 }],
+    // ref. StS: Flex. Axé que dura só o turno; o Atabaque de Terreiro (Inflame) é o permanente.
+    efeitos: [{ k: 'axeTurno', n: 3 }],
     origem: 'Recompensa',
-    texto: 'Ganha 2 Axé.',
-    melhoria: { efeitos: [{ k: 'axe', n: 3 }], texto: 'Ganha 3 Axé.' },
+    texto: '+3 de Axé neste turno.',
+    melhoria: { efeitos: [{ k: 'axeTurno', n: 5 }], texto: '+5 de Axé neste turno.' },
   },
   {
     id: 'oferenda',

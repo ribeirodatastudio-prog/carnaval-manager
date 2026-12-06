@@ -704,6 +704,14 @@ function TelaSemana({
           <Recurso nome="Empolgação" valor={c.empolgacao} cor="var(--color-fam-canto)" dica={GLOSSARIO['Empolgação']} />
           {c.firmeza > 0 && <Recurso nome="Firmeza" valor={c.firmeza} cor="var(--color-folha)" dica={GLOSSARIO['Firmeza']} />}
           {c.manterProtecao && <Recurso nome="Proteção não zera" valor={1} cor="var(--color-folha)" />}
+          {c.voceVulneravel > 0 && (
+            <Recurso nome="Você Vulnerável" valor={c.voceVulneravel} cor="var(--color-rubro)" dica={GLOSSARIO['Vulnerável']} />
+          )}
+          {c.voceFraco > 0 && <Recurso nome="Você Fraco" valor={c.voceFraco} cor="var(--color-rubro)" dica={GLOSSARIO.Fraco} />}
+          {c.desafioVulneravel > 0 && (
+            <Recurso nome="Desafio Vulnerável" valor={c.desafioVulneravel} cor="var(--color-paete)" dica={GLOSSARIO['Vulnerável']} />
+          )}
+          {c.desafioFraco > 0 && <Recurso nome="Desafio Fraco" valor={c.desafioFraco} cor="var(--color-paete)" dica={GLOSSARIO.Fraco} />}
           {c.pressao > 0 && <Recurso nome="Pressão do desafio" valor={c.pressao} cor="var(--color-rubro)" />}
         </section>
 
@@ -819,10 +827,10 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
   const ultimo = t.historico.at(-1)!;
   const d = desafio(ultimo.desafioId);
   return (
-    <main className="flex flex-1 flex-col justify-center py-6">
+    <main className="flex flex-1 flex-col justify-center py-4">
       <p className="text-folha">Problema resolvido em {ultimo.turnos} turnos</p>
-      <h2 className="mt-1 font-display text-3xl font-bold text-white sm:text-4xl">{d.nome}: semana vencida</h2>
-      <ul className="mt-4 space-y-1 text-prata/85">
+      <h2 className="mt-1 font-display text-3xl font-bold text-white">{d.nome}: semana vencida</h2>
+      <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm text-prata/85">
         <li>
           Preparo:{' '}
           {Object.entries(r.preparo)
@@ -837,24 +845,34 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
       </ul>
 
       {r.patua && (
-        <div className="mt-6 max-w-[60ch] rounded-2xl border border-paete/60 bg-paete/10 p-4">
-          <p className="text-sm text-paete">Novo patuá, vale até o fim da temporada</p>
-          <p className="mt-1 font-display text-xl font-bold text-white">{patua(r.patua).nome}</p>
-          <p className="text-prata/85">{patua(r.patua).texto}</p>
-        </div>
+        <p className="mt-3 max-w-[90ch] rounded-xl border border-paete/60 bg-paete/10 px-4 py-2 text-prata/90">
+          <span className="text-paete">Novo patuá até o fim da temporada: </span>
+          <strong className="text-white">{patua(r.patua).nome}</strong>. {patua(r.patua).texto}
+        </p>
       )}
 
-      <h3 className="mt-8 font-display text-xl font-bold text-white">Escolha uma carta para o baralho</h3>
-      <p className="text-sm text-prata/70">
-        Seu baralho tem {t.baralho.length} cartas. Carta fraca dilui o baralho, então pular também é uma boa escolha.
-      </p>
-      <div className="mt-6 flex flex-wrap gap-5">
+      <div className="mt-5 flex flex-wrap items-end gap-8">
+        <div>
+          <h3 className="font-display text-xl font-bold text-white">Escolha uma carta para o baralho</h3>
+          <p className="text-sm text-prata/70">
+            Seu baralho tem {t.baralho.length} cartas. Carta fraca dilui o baralho, então pular também é uma boa escolha.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onEscolher(null)}
+          className="rounded-full border border-white/25 px-5 py-2.5 hover:border-paete"
+        >
+          Pular a carta
+        </button>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-5">
         {r.cartas.map((id) => {
           const def = carta(id);
           return (
-            <div key={id} className="flex w-[188px] flex-col gap-3">
+            <div key={id} className="flex w-[188px] flex-col gap-2">
               <Carta def={def} tamanho="grande" onClick={() => onEscolher(id)} />
-              <dl className="space-y-2 text-[13px] leading-snug text-prata/80">
+              <dl className="max-h-[150px] space-y-1.5 overflow-y-auto text-[12.5px] leading-snug text-prata/80">
                 {palavrasChave(def).map((k) => (
                   <div key={k}>
                     <dt className="inline font-bold text-white">{k}: </dt>
@@ -866,13 +884,6 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
           );
         })}
       </div>
-      <button
-        type="button"
-        onClick={() => onEscolher(null)}
-        className="mt-6 self-start rounded-full border border-white/25 px-5 py-2.5 hover:border-paete"
-      >
-        Pular a carta
-      </button>
     </main>
   );
 }

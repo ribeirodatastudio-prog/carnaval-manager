@@ -63,6 +63,12 @@ export function textoEfeito(e: Efeito): string {
       return `+${e.n} de Empolgação`;
     case 'firmeza':
       return `+${e.n} de Firmeza`;
+    case 'axeTurno':
+      return `+${e.n} de Axé neste turno`;
+    case 'vulneravel':
+      return `Desafio Vulnerável ${e.n}`;
+    case 'fraqueza':
+      return `Desafio Fraco ${e.n}`;
     case 'comunidade':
       return e.n > 0 ? `Recupera ${e.n} de Comunidade` : `Perde ${-e.n} de Comunidade`;
     case 'caixa':

@@ -56,6 +56,11 @@ export type Efeito =
   | { k: 'resolver'; valor: number; vezes?: number }
   /** Resolve fator × a Proteção atual, sem gastá-la (Body Slam). */
   | { k: 'resolverPorProtecao'; fator: number }
+  /** Axé só até o fim do turno (Flex, Setup Strike). */
+  | { k: 'axeTurno'; n: number }
+  /** Deixa o desafio Vulnerável (suas cartas resolvem +50%) ou Fraco (estrago −25%) por n turnos. */
+  | { k: 'vulneravel'; n: number }
+  | { k: 'fraqueza'; n: number }
   /** Firmeza: soma em toda Proteção dada por carta (a Destreza do StS). */
   | { k: 'firmeza'; n: number }
   /** Exaure n cartas aleatórias da mão (True Grit). */
@@ -143,7 +148,10 @@ export type AcaoDesafio =
   | { k: 'trava'; tag: Tag; n: number }
   /** O jogador compra n cartas a menos no próximo turno. */
   | { k: 'papelada'; n: number }
-  | { k: 'pressao'; n: number };
+  | { k: 'pressao'; n: number }
+  /** Deixa você Vulnerável (estrago +50%) ou Fraco (suas cartas resolvem −25%) por n turnos. */
+  | { k: 'vulneravel'; n: number }
+  | { k: 'fraqueza'; n: number };
 
 export type TipoDesafio = 'Comum' | 'Crise' | 'Chefe';
 
@@ -195,6 +203,13 @@ export interface CombateState {
   cadencia: number;
   material: number;
   firmeza: number;
+  /** Parte do Axé que some no fim do turno. */
+  axeTurno: number;
+  /** Turnos restantes de cada estado. No desafio: Vulnerável/Fraco. Em você: os mesmos, aplicados pelo desafio. */
+  desafioVulneravel: number;
+  desafioFraco: number;
+  voceVulneravel: number;
+  voceFraco: number;
   manterProtecao: boolean;
   aoExaurir: { protecao: number; compra: number };
   aoPerderComunidade: { axe: number };

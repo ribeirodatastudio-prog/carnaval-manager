@@ -63,9 +63,9 @@ describe('cartas', () => {
   it('Axé soma em toda Resolução, e Força dos Orixás conta o Axé duas vezes', () => {
     let s = comMao(['bencao-das-baianas', 'forca-dos-orixas']);
     s = jogarCarta(s, 't0');
-    expect(s.axe).toBe(2);
+    expect(s.axe).toBe(3);
     s = jogarCarta(s, 't1');
-    expect(s.problema).toBe(40 - (10 + 2) - 2);
+    expect(s.problema).toBe(40 - (10 + 3) - 3);
   });
 
   it('Paradinha só ganha Cadência se outra carta de Bateria já foi jogada', () => {
@@ -172,6 +172,23 @@ describe('cartas', () => {
     const s = jogarCarta(comMao(['cansaco'], { energia: 1 }), 't0');
     expect(s.exaustas.some((c) => c.defId === 'cansaco')).toBe(true);
     expect(s.energia).toBe(0);
+  });
+
+  it('Vulnerável no desafio aumenta a Resolução em 50% e dura n rodadas', () => {
+    let s = comMao(['enredo-de-raiz', 'ensaio-de-quadra'], { energia: 3 });
+    s = jogarCarta(s, 't0');
+    expect(s.problema).toBe(40 - 8);
+    s = jogarCarta(s, 't1');
+    expect(s.problema).toBe(40 - 8 - 9);
+    expect(s.desafioVulneravel).toBe(2);
+  });
+
+  it('Axé de turno some no fim do turno', () => {
+    let s = comMao(['bencao-das-baianas'], { axe: 1 });
+    s = jogarCarta(s, 't0');
+    expect(s.axe).toBe(4);
+    s = encerrarTurno(s);
+    expect(s.axe).toBe(1);
   });
 
   it('custo X gasta toda a energia e repete o efeito X vezes', () => {

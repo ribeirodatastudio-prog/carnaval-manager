@@ -53,6 +53,8 @@ export const ESPACO = {
   mao: { padrao: 1.5, min: 0, max: 5 },
   comunidade: { padrao: 1.2, min: 0.3, max: 4 },
   caixa: { padrao: 1, min: 0, max: 4 }, // por R$ 20 mil
+  desafioVulneravel: { padrao: 3, min: 0, max: 10 }, // por turno restante
+  desafioFraco: { padrao: 2, min: 0, max: 10 },
   // Mapa
   folgaLimiar: { padrao: 0.5, min: 0.2, max: 0.9 },
   notaFolgaBaixa: { padrao: 4, min: 0, max: 6 },
@@ -97,7 +99,9 @@ export function avaliar(s: CombateState, p: Params): number {
   return (
     -s.problema +
     Math.min(s.protecao, estragoPrevisto(s)) * p.protecao +
-    s.axe * p.axe +
+    (s.axe - s.axeTurno) * p.axe +
+    Math.min(s.desafioVulneravel, turnosRestantes) * p.desafioVulneravel +
+    Math.min(s.desafioFraco, turnosRestantes) * p.desafioFraco +
     s.cadencia * p.cadencia +
     (temPagamentoDeMaterial(s) ? s.material * p.material : 0) +
     empolgacaoFutura(s.empolgacao, turnosRestantes) * p.empolgacao +

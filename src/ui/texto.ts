@@ -65,6 +65,10 @@ export function descreverAcao(a: AcaoDesafio, pressao: number): string {
       return `Você compra ${a.n} carta a menos no próximo turno`;
     case 'pressao':
       return `Pressão +${a.n} em todo estrago`;
+    case 'vulneravel':
+      return `Deixa você Vulnerável por ${a.n} turno(s)`;
+    case 'fraqueza':
+      return `Deixa você Fraco por ${a.n} turno(s)`;
   }
 }
 
@@ -76,6 +80,8 @@ export const GLOSSARIO: Record<string, string> = {
   'Cadência': 'Cada ponto soma +1 nas cartas de Bateria que Resolvem, até o fim da semana.',
   Material: 'Fichas do barracão. Ficam até o fim da semana. O primeiro Material da semana coloca o Riscado do Carnavalesco na mão. Só o Riscado resolve mais quanto mais Material houver (sem gastar).',
   Firmeza: 'Cada ponto soma +1 em toda Proteção dada por carta, até o fim da semana.',
+  'Vulnerável': 'No desafio: suas cartas resolvem 50% a mais. Em você: o estrago é 50% maior. Cai 1 por turno.',
+  Fraco: 'No desafio: o estrago dele é 25% menor. Em você: suas cartas resolvem 25% menos. Cai 1 por turno.',
   'Empolgação': 'No fim de cada turno, a quadra empolgada resolve sozinha o valor da Empolgação, e depois ela cai 1.',
   Poder: 'Fica ativo até o fim da semana. Sai do baralho da semana depois de jogado.',
   Exaure: 'Sai do baralho da semana depois de jogada.',
