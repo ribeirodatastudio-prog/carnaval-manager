@@ -20,6 +20,9 @@ import {
   estragoPrevisto,
   FOLGA_CURA,
   FOLGA_ENSAIO,
+  PREPARO_MINIMO_FINAL,
+  PROBLEMA_POR_QUESITO,
+  quesitosDescobertos,
   intencaoAtual,
   LINHAS,
   novaTemporada,
@@ -264,6 +267,15 @@ function BarraTopo({ t }: { t: TemporadaState }) {
         })}
       </ul>
 
+      {preparoAberto && (
+        <p className="mt-3 border-t border-white/10 pt-3 text-sm text-prata/85">
+          Cada quesito com menos de {PREPARO_MINIMO_FINAL} de Preparo soma +{PROBLEMA_POR_QUESITO} de Problema na final. Hoje:{' '}
+          <strong className="text-white">
+            {quesitosDescobertos(t).length} quesito{quesitosDescobertos(t).length === 1 ? '' : 's'} (+
+            {quesitosDescobertos(t).length * PROBLEMA_POR_QUESITO})
+          </strong>
+        </p>
+      )}
       {preparoAberto && (
         <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-white/10 pt-3 sm:grid-cols-3">
           {QUESITOS.map((q) => (

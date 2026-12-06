@@ -1,0 +1,86 @@
+{
+ "atos": 600,
+ "chegou": 0.81,
+ "venceu": 0.66,
+ "combatesPorAto": 5.703333333333333,
+ "serie": [
+  {
+   "semana": 1,
+   "vivas": 100,
+   "alvo": 100,
+   "perdaMedia": 2.0483333333333333
+  },
+  {
+   "semana": 2,
+   "vivas": 100,
+   "alvo": 100,
+   "perdaMedia": 1.75
+  },
+  {
+   "semana": 3,
+   "vivas": 100,
+   "alvo": 99.93333333333334,
+   "perdaMedia": 2.243362831858407
+  },
+  {
+   "semana": 4,
+   "vivas": 100,
+   "alvo": 99.9,
+   "perdaMedia": 4.213636363636364
+  },
+  {
+   "semana": 5,
+   "vivas": 100,
+   "alvo": 99.2,
+   "perdaMedia": 25.25
+  },
+  {
+   "semana": 6,
+   "vivas": 98.16666666666667,
+   "alvo": 95.33333333333333,
+   "perdaMedia": 16.28985507246377
+  },
+  {
+   "semana": 7,
+   "vivas": 98.16666666666667,
+   "alvo": 90.2,
+   "perdaMedia": null
+  },
+  {
+   "semana": 8,
+   "vivas": 98.16666666666667,
+   "alvo": 86.93333333333334,
+   "perdaMedia": 14.98134328358209
+  },
+  {
+   "semana": 9,
+   "vivas": 96.16666666666667,
+   "alvo": 85.13333333333333,
+   "perdaMedia": 13.154109589041095
+  },
+  {
+   "semana": 10,
+   "vivas": 94.16666666666667,
+   "alvo": 82.3,
+   "perdaMedia": 11.692567567567568
+  },
+  {
+   "semana": 11,
+   "vivas": 89.66666666666667,
+   "alvo": 80.36666666666666,
+   "perdaMedia": 9.59049773755656
+  },
+  {
+   "semana": 12,
+   "vivas": 81,
+   "alvo": 77.63333333333334,
+   "perdaMedia": null
+  },
+  {
+   "semana": 13,
+   "vivas": 81,
+   "alvo": 76.6,
+   "perdaMedia": 20.11934156378601
+  }
+ ]
+}

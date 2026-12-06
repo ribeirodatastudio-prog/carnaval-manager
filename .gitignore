@@ -42,3 +42,4 @@ next-env.d.ts
 
 # página única gerada por build:web
 /dist
+sim/curva-*.json

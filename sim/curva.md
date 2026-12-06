@@ -1,28 +1,28 @@
 # Curva do Ato 1 (bot treinado, 600 atos)
 
-Chegou à final: 76.2% (StS2: 76,6%). Venceu a final: 61.2% (StS2 passa do chefe: 61.6%). Vence quem chegou: 80% (StS2: 80%).
+Chegou à final: 81.0% (StS2: 76,6%). Venceu a final: 66.0% (StS2 passa do chefe: 61.6%). Vence quem chegou: 81% (StS2: 80%).
 
-afro: chega 74%, vence 61% · barracao: chega 78%, vence 61%
+afro: chega 80%, vence 68% · barracao: chega 82%, vence 64%
 
-Semanas de combate por ato: 7.4.
+Semanas de combate por ato: 5.7.
 
-- Comum: 5.2 de Comunidade por semana (2918 semanas, 68 demissões)
-- Evento: 6.4 de Comunidade por semana (292 semanas, 7 demissões)
-- Crise: 12.2 de Comunidade por semana (747 semanas, 66 demissões)
-- Chefe: 19.8 de Comunidade por semana (457 semanas, 40 demissões)
+- Comum: 4.8 de Comunidade por semana (1873 semanas, 85 demissões)
+- Evento: 5.0 de Comunidade por semana (545 semanas, 16 demissões)
+- Crise: 27.4 de Comunidade por semana (518 semanas, 13 demissões)
+- Chefe: 20.1 de Comunidade por semana (486 semanas, 52 demissões)
 
 | Semana | Vivas ao chegar | Alvo StS2 | Comunidade perdida (média, quem lutou) |
 | --- | --- | --- | --- |
 | 1 | 100.0% | 100.0% | 2.0 |
-| 2 | 100.0% | 100.0% | 1.9 |
-| 3 | 100.0% | 99.9% | 2.0 |
-| 4 | 100.0% | 99.9% | 6.0 |
-| 5 | 100.0% | 99.2% | 10.6 |
-| 6 | 99.8% | 95.3% | 10.0 |
-| 7 | 99.0% | 90.2% | – |
-| 8 | 99.0% | 86.9% | 8.2 |
-| 9 | 97.5% | 85.1% | 11.9 |
-| 10 | 88.0% | 82.3% | 6.7 |
-| 11 | 82.0% | 80.4% | 7.7 |
-| 12 | 76.2% | 77.6% | – |
-| Final | 76.2% | 76.6% | 19.8 |
+| 2 | 100.0% | 100.0% | 1.8 |
+| 3 | 100.0% | 99.9% | 2.2 |
+| 4 | 100.0% | 99.9% | 4.2 |
+| 5 | 100.0% | 99.2% | 25.3 |
+| 6 | 98.2% | 95.3% | 16.3 |
+| 7 | 98.2% | 90.2% | – |
+| 8 | 98.2% | 86.9% | 15.0 |
+| 9 | 96.2% | 85.1% | 13.2 |
+| 10 | 94.2% | 82.3% | 11.7 |
+| 11 | 89.7% | 80.4% | 9.6 |
+| 12 | 81.0% | 77.6% | – |
+| Final | 81.0% | 76.6% | 20.1 |

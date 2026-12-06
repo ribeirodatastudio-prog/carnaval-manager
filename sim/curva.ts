@@ -32,7 +32,7 @@ escalar(COMUNS_INICIO, num('inicio'), null);
 escalar(CRISES, num('crise'), num('criseProblema'));
 if (num('chefe')) DESAFIOS['final-do-samba'].problema = num('chefe')!;
 escalar([DESAFIOS['final-do-samba']], num('chefeEstrago'), null);
-const params: Params = !usarAntigo && existsSync('sim/pesos-treinados.json') ? JSON.parse(readFileSync('sim/pesos-treinados.json', 'utf8')).params : PADRAO;
+const params: Params = !usarAntigo && existsSync('sim/pesos-treinados.json') ? { ...PADRAO, ...JSON.parse(readFileSync('sim/pesos-treinados.json', 'utf8')).params } : PADRAO;
 const notas: Record<string, number> = existsSync('sim/notas-cartas.json')
   ? JSON.parse(readFileSync('sim/notas-cartas.json', 'utf8'))
   : medirNotas(POOL_RECOMPENSA);
@@ -54,10 +54,12 @@ for (const carnavalesco of ['carnavalesco-afro', 'carnavalesco-barracao'])
 
 const n = resultados.length;
 const linhas: string[] = [];
+const serie: Array<{ semana: number; vivas: number; alvo: number; perdaMedia: number | null }> = [];
 for (let k = 0; k <= LINHAS; k++) {
   const vivos = resultados.filter((r) => r.demitidoNaSemana === null || r.demitidoNaSemana > k).length;
   const perdas = resultados.flatMap((r) => r.perdaPorLinha.filter((p) => p.linha === k).map((p) => p.perda));
   const mediaPerda = perdas.length ? perdas.reduce((a, b) => a + b, 0) / perdas.length : 0;
+  serie.push({ semana: k + 1, vivas: (100 * vivos) / n, alvo: alvo(k), perdaMedia: perdas.length ? mediaPerda : null });
   linhas.push(
     `| ${k === LINHAS ? 'Final' : k + 1} | ${((100 * vivos) / n).toFixed(1)}% | ${alvo(k).toFixed(1)}% | ${perdas.length ? mediaPerda.toFixed(1) : '–'} |`,
   );
@@ -92,3 +94,10 @@ const texto = [
 ].join('\n');
 console.log(texto);
 if (!args.includes('--nao-gravar')) writeFileSync('sim/curva.md', texto);
+{
+  const i = args.indexOf('--json');
+  writeFileSync(
+    i >= 0 ? args[i + 1] : 'sim/curva.json',
+    JSON.stringify({ atos: n, chegou: chegou / n, venceu: venceu / n, combatesPorAto: combates.reduce((a, b) => a + b, 0) / n, serie }, null, 1),
+  );
+}

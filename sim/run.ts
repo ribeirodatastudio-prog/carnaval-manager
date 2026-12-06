@@ -42,7 +42,7 @@ const PARTES = (() => {
 })();
 const BARALHO = baralhoInicial(PORTELA, [...PORTELA.staffFixo, 'carnavalesco-afro']);
 /** Bot treinado (sim/treinar.ts) quando existir; senão, o bot feito à mão. */
-const PARAMS: Params = existsSync('sim/pesos-treinados.json') ? JSON.parse(readFileSync('sim/pesos-treinados.json', 'utf8')).params : PADRAO;
+const PARAMS: Params = existsSync('sim/pesos-treinados.json') ? { ...PADRAO, ...JSON.parse(readFileSync('sim/pesos-treinados.json', 'utf8')).params } : PADRAO;
 const NOME_BOT = existsSync('sim/pesos-treinados.json') ? 'bot treinado' : 'bot feito à mão';
 
 function semanaIsolada(desafioId: string, baralho: readonly string[], chave: string): CombateState {

@@ -4,7 +4,7 @@
  * virou um parâmetro. O treino (sim/treinar.ts) procura os valores que mais vencem o ato.
  */
 import { carta, podeMelhorar } from '../src/content/cartas';
-import { DESAFIOS_COMUNS } from '../src/content/desafios';
+import { DESAFIOS_COMUNS, desafio } from '../src/content/desafios';
 import { evento } from '../src/content/eventos';
 import { PORTELA } from '../src/content/escolas';
 import { encerrarTurno, estragoPrevisto, iniciarCombate, jogarCarta, podeJogar } from '../src/engine/combate';
@@ -23,6 +23,7 @@ import {
   novaTemporada,
   podeDispensar,
   podeEscolherOpcaoEvento,
+  quesitosDescobertos,
   sairDosFornecedores,
   type TemporadaState,
 } from '../src/engine/temporada';
@@ -52,6 +53,7 @@ export const ESPACO = {
   notaEvento: { padrao: 1.5, min: -2, max: 4 },
   notaFornecedores: { padrao: 2.5, min: -2, max: 6 },
   caixaFornecedores: { padrao: 120, min: 40, max: 300 }, // mil
+  notaPreparo: { padrao: 0.5, min: 0, max: 3 }, // por quesito ainda descoberto que a semana prepara
   // Recompensa
   limiarPular: { padrao: 0, min: -1, max: 1.5 },
   bonusFamilia: { padrao: 0.15, min: 0, max: 1 },
@@ -199,8 +201,12 @@ export function criarBot(p: Params, notas: Record<string, number>, sementeBot: s
             if (tipo === 'Evento') return p.notaEvento;
             return 1;
           };
-          const melhor = Math.max(...opcoes.map((o) => nota(o.tipo)));
-          const boas = opcoes.filter((o) => nota(o.tipo) === melhor);
+          const descobertos = quesitosDescobertos(t);
+          const preparo = (o: (typeof opcoes)[number]) =>
+            o.desafioId ? desafio(o.desafioId).quesitos.filter((q) => descobertos.includes(q)).length * p.notaPreparo : 0;
+          const notaNo = (o: (typeof opcoes)[number]) => nota(o.tipo) + preparo(o);
+          const melhor = Math.max(...opcoes.map(notaNo));
+          const boas = opcoes.filter((o) => notaNo(o) === melhor);
           return escolherNo(t, boas[sortear(boas.length)].id);
         }
         case 'semana': {

@@ -20,6 +20,8 @@ export interface ParamsCombate {
   energiaMax: number;
   /** Patuás ativos (de escola e de temporada). */
   patuas?: readonly string[];
+  /** Problema a mais no começo (a final cresce com os quesitos que chegaram sem preparo). */
+  problemaExtra?: number;
 }
 
 /** Ações que o jogador pode despachar durante a semana. */
@@ -37,8 +39,8 @@ export function iniciarCombate(p: ParamsCombate): CombateState {
   const s: CombateState = {
     rng: emb.rng,
     desafioId: d.id,
-    problema: d.problema,
-    problemaMax: d.problema,
+    problema: d.problema + (p.problemaExtra ?? 0),
+    problemaMax: d.problema + (p.problemaExtra ?? 0),
     prazo: d.prazo,
     turno: 1,
     intencaoIdx: 0,

@@ -94,6 +94,16 @@ export const PREPARO_DERROTA = -3;
 export const CAIXA_VITORIA = { Comum: [10000, 20000], Crise: [35000, 45000], Chefe: [80000, 100000] } as const;
 export const FOLGA_CURA = 0.3;
 export const FOLGA_ENSAIO = 4;
+/**
+ * Enquanto o desfile (fase 3) não existe, o Preparo pesa na final do Ato 1: cada quesito que chega
+ * com menos de PREPARO_MINIMO_FINAL soma PROBLEMA_POR_QUESITO ao Problema da final. Fugir de combate custa.
+ */
+export const PREPARO_MINIMO_FINAL = 10;
+export const PROBLEMA_POR_QUESITO = 10;
+
+export function quesitosDescobertos(t: Pick<TemporadaState, 'preparo'>): Quesito[] {
+  return QUESITOS.filter((q) => t.preparo[q] < PREPARO_MINIMO_FINAL);
+}
 export const PATROCINIO_CAIXA = 20000;
 export const PRECO_CARTA = { Comum: 25000, Incomum: 45000, Rara: 80000 } as const;
 export const PRECO_PATUA = 110000;
@@ -118,7 +128,7 @@ export function novaTemporada(escola: EscolaDef, semente: string, carnavalescoId
   if (!escola.carnavalescos.includes(carnavalescoId)) throw new Error('Carnavalesco não disponível para a escola.');
   const staffIds = [...escola.staffFixo, carnavalescoId];
   const preparo = Object.fromEntries(QUESITOS.map((q) => [q, 0])) as Record<Quesito, number>;
-  const m = gerarMapa(gerarSemente(semente), DIVISOES[escola.divisao].linhasDeCrise);
+  const m = gerarMapa(gerarSemente(semente), DIVISOES[escola.divisao]);
   const t: TemporadaState = {
     semente,
     rng: m.rng,
@@ -262,7 +272,15 @@ function iniciarSemana(t: TemporadaState, tipo: 'Comum' | 'Crise' | 'Chefe'): vo
     caixa: t.caixa,
     energiaMax: t.escola.energiaMax,
     patuas: t.patuas,
+    problemaExtra: tipo === 'Chefe' ? quesitosDescobertos(t).length * PROBLEMA_POR_QUESITO : 0,
   });
+  if (tipo === 'Chefe') {
+    const faltam = quesitosDescobertos(t).length;
+    t.aviso =
+      faltam === 0
+        ? 'Todos os quesitos chegaram preparados: a final começa sem Problema extra.'
+        : `${faltam} quesito${faltam > 1 ? 's chegaram' : ' chegou'} com menos de ${PREPARO_MINIMO_FINAL} de Preparo: +${faltam * PROBLEMA_POR_QUESITO} de Problema na final.`;
+  }
   t.status = 'semana';
 }
 

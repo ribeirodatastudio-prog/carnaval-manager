@@ -17,7 +17,9 @@ import {
   receitaSemanal,
   sairDosFornecedores,
   type TemporadaState,
+  PROBLEMA_POR_QUESITO,
 } from './temporada';
+import { QUESITOS, type Quesito } from './tipos';
 
 /** Joga a semana com a primeira carta jogável que Resolve, até acabar. */
 function jogarSemana(t: TemporadaState): TemporadaState {
@@ -112,13 +114,39 @@ describe('mapa', () => {
     }
   });
 
-  it('no Grupo Especial a linha 8 é toda de crise obrigatória', () => {
-    for (let i = 0; i < 20; i++) {
+  it('no Grupo Especial nenhum caminho tem mais de 2 crises, e a crise não tem semana fixa', () => {
+    const linhasComCrise = new Set<number>();
+    for (let i = 0; i < 40; i++) {
       const { mapa } = novaTemporada(PORTELA, `asc-${i}`, AFRO);
-      const linha6 = Object.values(mapa.nos).filter((n) => n.linha === 8);
-      expect(linha6.length).toBeGreaterThan(0);
-      for (const n of linha6) expect(n.tipo).toBe('Crise');
+      const extremos = (id: string): [number, number] => {
+        const n = mapa.nos[id];
+        if (n.tipo === 'Chefe') return [0, 0];
+        const fs = n.proximos.map(extremos);
+        const c = n.tipo === 'Crise' ? 1 : 0;
+        return [c + Math.min(...fs.map((f) => f[0])), c + Math.max(...fs.map((f) => f[1]))];
+      };
+      for (const r of proximosNos(mapa, null)) {
+        const [min, max] = extremos(r.id);
+        expect(min).toBeGreaterThanOrEqual(0);
+        expect(max).toBeLessThanOrEqual(2);
+      }
+      for (const n of Object.values(mapa.nos)) if (n.tipo === 'Crise') linhasComCrise.add(n.linha);
     }
+    expect(linhasComCrise.size).toBeGreaterThan(3);
+  });
+
+  it('mapa escondido: quase toda semana oferece mais de uma opção', () => {
+    let nos = 0;
+    let comEscolha = 0;
+    for (let i = 0; i < 30; i++) {
+      const { mapa } = novaTemporada(PORTELA, `ramo-${i}`, AFRO);
+      for (const n of Object.values(mapa.nos)) {
+        if (n.tipo === 'Chefe' || n.linha === LINHA_FOLGA) continue;
+        nos++;
+        if (n.proximos.length > 1) comEscolha++;
+      }
+    }
+    expect(comEscolha / nos).toBeGreaterThan(0.8);
   });
 
   it('crise, fornecedores e folga não se repetem em sequência', () => {
@@ -131,7 +159,7 @@ describe('mapa', () => {
         }
         // Opções da mesma semana não repetem crise, loja ou folga.
         const filhos = n.proximos.map((p) => mapa.nos[p].tipo).filter((x) => ['Crise', 'Fornecedores', 'Folga'].includes(x));
-        if (n.linha + 1 !== 8 && n.linha + 1 !== LINHA_FOLGA) expect(new Set(filhos).size).toBe(filhos.length);
+        if (n.linha + 1 !== LINHA_PATROCINIO && n.linha + 1 !== LINHA_FOLGA) expect(new Set(filhos).size).toBe(filhos.length);
       }
     }
   });
@@ -253,13 +281,24 @@ describe('nós sem combate', () => {
 });
 
 describe('chefe', () => {
+  const cheio = Object.fromEntries(QUESITOS.map((q) => [q, 20])) as Record<Quesito, number>;
+
+  it('quesito sem preparo aumenta o Problema da final', () => {
+    const t0 = novaTemporada(PORTELA, 'chefe-preparo', AFRO);
+    const antes = Object.values(t0.mapa.nos).find((n) => n.proximos.includes(t0.mapa.chefeId))!;
+    const preparado = escolherNo({ ...t0, posicao: antes.id, preparo: cheio }, t0.mapa.chefeId);
+    const cru = escolherNo({ ...t0, posicao: antes.id }, t0.mapa.chefeId);
+    expect(cru.combate!.problema - preparado.combate!.problema).toBe(QUESITOS.length * PROBLEMA_POR_QUESITO);
+    expect(cru.aviso).toContain('Problema na final');
+  });
+
   it('vencer a final leva ao fim do ato depois da recompensa', () => {
     for (let i = 0; i < 40; i++) {
       const t0 = novaTemporada(PORTELA, `chefe-${i}`, AFRO);
       const antes = Object.values(t0.mapa.nos).find((n) => n.proximos.includes(t0.mapa.chefeId))!;
       const forte = [...t0.baralho, 'ensaio-de-quadra+', 'ensaio-de-quadra+', 'ensaio-de-quadra+', 'gerador-do-barracao'];
       const t = jogarSemana(
-        escolherNo({ ...t0, baralho: forte, posicao: antes.id, comunidade: 900, comunidadeMax: 900 }, t0.mapa.chefeId),
+        escolherNo({ ...t0, baralho: forte, posicao: antes.id, comunidade: 900, comunidadeMax: 900, preparo: cheio }, t0.mapa.chefeId),
       );
       if (t.status !== 'recompensa') continue;
       expect(escolherRecompensa(t, null).status).toBe('fimDeAto');
