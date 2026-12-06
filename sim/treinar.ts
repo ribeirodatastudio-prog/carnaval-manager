@@ -9,11 +9,10 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
-import { POOL_RECOMPENSA } from '../src/content/cartas';
 import { inteiro, proximo, semente } from '../src/engine/rng';
-import { criarBot, ESPACO, jogarAto, medirNotas, notaAto, PADRAO, PARAMS, type Params } from './politica';
+import { criarBot, ESPACO, IDS_ESCOLAS, jogarAto, medirNotasTodas, notaAto, PADRAO, PARAMS, type Params } from './politica';
 
-const CARNAVALESCOS = ['carnavalesco-afro', 'carnavalesco-barracao'];
+const CARNAVALESCOS = IDS_ESCOLAS;
 const ARQ_PESOS = 'sim/pesos-treinados.json';
 const ARQ_NOTAS = 'sim/notas-cartas.json';
 
@@ -29,7 +28,7 @@ if (!isMainThread) {
     let soma = 0;
     let vitorias = 0;
     t.sementes.forEach((s, i) => {
-      const r = jogarAto(criarBot(t.params, notas, `bot-${s}`), s, CARNAVALESCOS[i % 2]);
+      const r = jogarAto(criarBot(t.params, notas, `bot-${s}`), s, CARNAVALESCOS[i % CARNAVALESCOS.length]);
       soma += notaAto(r);
       if (r.venceuChefe) vitorias++;
     });
@@ -54,7 +53,7 @@ async function principal() {
 
   const notas: Record<string, number> = existsSync(ARQ_NOTAS)
     ? JSON.parse(readFileSync(ARQ_NOTAS, 'utf8'))
-    : medirNotas(POOL_RECOMPENSA);
+    : medirNotasTodas();
   writeFileSync(ARQ_NOTAS, JSON.stringify(notas, null, 1));
 
   const nWorkers = Math.max(1, availableParallelism());

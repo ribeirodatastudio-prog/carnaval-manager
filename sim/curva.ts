@@ -4,11 +4,10 @@
  * Usa os pesos treinados (sim/pesos-treinados.json) se existirem.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { POOL_RECOMPENSA } from '../src/content/cartas';
 import { COMUNS_FIM, COMUNS_INICIO, CRISES, DESAFIOS } from '../src/content/desafios';
 import type { DesafioDef } from '../src/engine/tipos';
 import { LINHAS } from '../src/engine/mapa';
-import { criarBot, jogarAto, medirNotas, PADRAO, type Params, type ResultadoAto } from './politica';
+import { criarBot, IDS_ESCOLAS, jogarAto, medirNotasTodas, PADRAO, type Params, type ResultadoAto } from './politica';
 
 const args = process.argv.slice(2);
 const ATOS = (() => {
@@ -35,7 +34,7 @@ escalar([DESAFIOS['final-do-samba']], num('chefeEstrago'), null);
 const params: Params = !usarAntigo && existsSync('sim/pesos-treinados.json') ? { ...PADRAO, ...JSON.parse(readFileSync('sim/pesos-treinados.json', 'utf8')).params } : PADRAO;
 const notas: Record<string, number> = existsSync('sim/notas-cartas.json')
   ? JSON.parse(readFileSync('sim/notas-cartas.json', 'utf8'))
-  : medirNotas(POOL_RECOMPENSA);
+  : medirNotasTodas();
 
 /** % de runs vivas ao chegar a cada andar do Ato 1 do StS2 (1 a 17 = chefe) e depois do chefe. */
 const STS2 = [100, 100, 100, 99.9, 99.9, 99.8, 98.0, 94.0, 90.2, 87.0, 86.8, 84.3, 82.3, 81.0, 79.1, 76.9, 76.6];
@@ -49,7 +48,7 @@ const alvo = (k: number) => {
 };
 
 const resultados: Array<ResultadoAto & { carnavalesco: string }> = [];
-for (const carnavalesco of ['carnavalesco-afro', 'carnavalesco-barracao'])
+for (const carnavalesco of IDS_ESCOLAS)
   for (let i = 0; i < ATOS; i++) resultados.push({ carnavalesco, ...jogarAto(criarBot(params, notas, `curva-bot-${i}`), `curva-${i}`, carnavalesco) });
 
 const n = resultados.length;
@@ -66,9 +65,9 @@ for (let k = 0; k <= LINHAS; k++) {
 }
 const venceu = resultados.filter((r) => r.venceuChefe).length;
 const chegou = resultados.filter((r) => r.chegouNoChefe).length;
-const porCarn = ['carnavalesco-afro', 'carnavalesco-barracao'].map((c) => {
+const porCarn = IDS_ESCOLAS.map((c) => {
   const xs = resultados.filter((r) => r.carnavalesco === c);
-  return `${c.replace('carnavalesco-', '')}: chega ${((100 * xs.filter((r) => r.chegouNoChefe).length) / xs.length).toFixed(0)}%, vence ${((100 * xs.filter((r) => r.venceuChefe).length) / xs.length).toFixed(0)}%`;
+  return `${c}: chega ${((100 * xs.filter((r) => r.chegouNoChefe).length) / xs.length).toFixed(0)}%, vence ${((100 * xs.filter((r) => r.venceuChefe).length) / xs.length).toFixed(0)}%`;
 });
 const combates = resultados.map((r) => r.perdaPorLinha.length);
 const tipos = ['Comum', 'Evento', 'Crise', 'Chefe'].map((tp) => {

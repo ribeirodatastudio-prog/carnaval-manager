@@ -1,8 +1,7 @@
 import { POOL_RECOMPENSA } from '../content/cartas';
 import { REGRAS } from './regras';
-import { TAG_DA_SINERGIA, TAGS_NEUTRAS } from '../content/staff';
 import { inteiro, proximo } from './rng';
-import type { CartaDef, Raridade, Sinergia, Tag, TipoDesafio } from './tipos';
+import type { Arquetipo, CartaDef, Raridade, TipoDesafio } from './tipos';
 
 /**
  * Sorteio de cartas de recompensa com pity timer, como no Slay the Spire:
@@ -18,10 +17,14 @@ const CHANCES: Record<TipoDesafio, { rara: number; incomum: number }> = {
   Chefe: { rara: 100, incomum: 0 },
 };
 
-/** Cartas que a escola pode receber: as famílias das sinergias do staff e as neutras. */
-export function poolDaEscola(sinergias: readonly Sinergia[]): CartaDef[] {
-  const tags = new Set<Tag>([...sinergias.map((s) => TAG_DA_SINERGIA[s]), ...TAGS_NEUTRAS]);
-  return POOL_RECOMPENSA.filter((c) => tags.has(c.tags[0]) && !REGRAS.cartasFora.has(c.id));
+/**
+ * Cartas que a escola pode receber: só as do seu arquétipo (como os personagens do StS).
+ * Nos Fornecedores entram também as neutras (as incolores do StS).
+ */
+export function poolDaEscola(arquetipo: Arquetipo, comNeutras = false): CartaDef[] {
+  return POOL_RECOMPENSA.filter(
+    (c) => (c.arquetipo === arquetipo || (comNeutras && c.arquetipo === 'Neutra')) && !REGRAS.cartasFora.has(c.id),
+  );
 }
 
 export interface OfertaSorteada {

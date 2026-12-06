@@ -6,7 +6,8 @@
 import { carta, podeMelhorar } from '../src/content/cartas';
 import { DESAFIOS_COMUNS, desafio } from '../src/content/desafios';
 import { evento } from '../src/content/eventos';
-import { PORTELA } from '../src/content/escolas';
+import { ESCOLAS, escola, PORTELA } from '../src/content/escolas';
+import { poolDaEscola } from '../src/engine/recompensas';
 import { encerrarTurno, estragoPrevisto, iniciarCombate, jogarCarta, podeJogar } from '../src/engine/combate';
 import { proximosNos } from '../src/engine/mapa';
 import { inteiro, semente } from '../src/engine/rng';
@@ -27,7 +28,15 @@ import {
   sairDosFornecedores,
   type TemporadaState,
 } from '../src/engine/temporada';
-import type { CombateState } from '../src/engine/tipos';
+import type { CombateState, EscolaDef } from '../src/engine/tipos';
+
+/** Notas de todas as cartas: cada arquétipo medido com o baralho da sua escola; as neutras com a primeira escola. */
+export function medirNotasTodas(n = 150): Record<string, number> {
+  const notas: Record<string, number> = {};
+  ESCOLAS.forEach((e, i) => Object.assign(notas, medirNotas(poolDaEscola(e.arquetipo, i === 0), n, 400, e)));
+  return notas;
+}
+export const IDS_ESCOLAS = ESCOLAS.map((e) => e.id);
 
 /** Cada parâmetro: valor do bot antigo (feito à mão) e a faixa que o treino pode explorar. */
 export const ESPACO = {
@@ -35,10 +44,10 @@ export const ESPACO = {
   protecao: { padrao: 1.1, min: 0, max: 3 },
   axe: { padrao: 4, min: 0, max: 12 },
   cadencia: { padrao: 2.5, min: 0, max: 8 },
-  material: { padrao: 3.5, min: 0, max: 8 },
+  material: { padrao: 1.5, min: 0, max: 8 },
   empolgacao: { padrao: 1, min: 0, max: 3 },
   porTurnoAxe: { padrao: 8, min: 0, max: 20 },
-  porTurnoMaterial: { padrao: 4, min: 0, max: 12 },
+  porTurnoMaterial: { padrao: 2, min: 0, max: 12 },
   porTurnoEmpolgacao: { padrao: 3, min: 0, max: 10 },
   porTurnoProtecao: { padrao: 3, min: 0, max: 10 },
   mao: { padrao: 1.5, min: 0, max: 5 },
@@ -140,8 +149,8 @@ export function jogarCombate(inicial: CombateState, p: Params, limite = 400): Co
  * Nota de cada carta = Comunidade poupada por semana quando ela entra no baralho inicial (mesmas sementes).
  * Medida uma vez com o bot padrão; o treino reaproveita.
  */
-export function medirNotas(pool: readonly { id: string }[], n = 150, limite = 400): Record<string, number> {
-  const BARALHO = baralhoInicial(PORTELA, [...PORTELA.staffFixo, 'carnavalesco-afro']);
+export function medirNotas(pool: readonly { id: string }[], n = 150, limite = 400, esc: EscolaDef = PORTELA): Record<string, number> {
+  const BARALHO = baralhoInicial(esc);
   const perdaCom = (extra: readonly string[]) => {
     let soma = 0;
     for (let i = 0; i < n; i++) {
@@ -151,11 +160,11 @@ export function medirNotas(pool: readonly { id: string }[], n = 150, limite = 40
           rng: semente(`nota-${i}`),
           desafioId: d.id,
           baralho: [...BARALHO, ...extra],
-          comunidade: PORTELA.comunidadeMax,
-          comunidadeMax: PORTELA.comunidadeMax,
-          caixa: PORTELA.caixaInicial,
-          energiaMax: PORTELA.energiaMax,
-          patuas: [PORTELA.patuaInicial],
+          comunidade: esc.comunidadeMax,
+          comunidadeMax: esc.comunidadeMax,
+          caixa: esc.caixaInicial,
+          energiaMax: esc.energiaMax,
+          patuas: [esc.patuaInicial, ...esc.profissionais],
         }),
         PADRAO,
         limite,
@@ -287,8 +296,8 @@ export interface ResultadoAto {
   perdaPorLinha: Array<{ linha: number; tipo: string; perda: number; demitido: boolean }>;
 }
 
-export function jogarAto(bot: Bot, sementeAto: string, carnavalesco: string): ResultadoAto {
-  let t = novaTemporada(PORTELA, sementeAto, carnavalesco);
+export function jogarAto(bot: Bot, sementeAto: string, escolaId: string): ResultadoAto {
+  let t = novaTemporada(escola(escolaId), sementeAto);
   let passos = 0;
   let chegou = false;
   let progresso = 0;

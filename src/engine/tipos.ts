@@ -34,16 +34,42 @@ export type Raridade = 'Inicial' | 'Comum' | 'Incomum' | 'Rara' | 'Status' | 'Ge
 /** Ação some no descarte; Poder fica ativo até o fim da semana e sai do baralho da semana; Status entope a mão. */
 export type TipoCarta = 'Acao' | 'Habilidade' | 'Poder' | 'Status';
 
-export type RecursoPorTurno = 'axe' | 'empolgacao' | 'protecao' | 'material' | 'compra' | 'energia';
+export type RecursoPorTurno = 'axe' | 'empolgacao' | 'protecao' | 'material' | 'compra' | 'energia' | 'firmeza' | 'caixa';
+
+/**
+ * Arquétipos de escola: os "personagens" do StS2. Cada escola tem um, com baralho inicial e cartas próprios.
+ * Nunca aparece com nome na tela: o jogador descobre jogando.
+ * Raiz = Ironclad · ChaoDeQuadra = Silent · Luxo = Regent · Harmonia = Defect · Comunidade = Necrobinder.
+ */
+export type Arquetipo = 'Raiz' | 'ChaoDeQuadra' | 'Luxo' | 'Harmonia' | 'Comunidade';
+/** Neutra = incolor do StS: só aparece nos Fornecedores, para qualquer escola. */
+export type ArquetipoCarta = Arquetipo | 'Neutra';
 
 export type Condicao =
   /** Quantas cartas com a tag foram jogadas no turno, contando a própria carta. */
   | { k: 'tagJogadaNoTurno'; tag: Tag; minimo: number }
-  | { k: 'materialMinimo'; n: number };
+  | { k: 'materialMinimo'; n: number }
+  | { k: 'caixaMinimo'; reais: number };
 
 export type Efeito =
   /** Reduz o Problema em valor + Axé (+ Cadência se a carta for de Bateria). */
-  | { k: 'resolver'; valor: number }
+  | { k: 'resolver'; valor: number; vezes?: number }
+  /** Resolve fator × a Proteção atual, sem gastá-la (Body Slam). */
+  | { k: 'resolverPorProtecao'; fator: number }
+  /** Firmeza: soma em toda Proteção dada por carta (a Destreza do StS). */
+  | { k: 'firmeza'; n: number }
+  /** Exaure n cartas aleatórias da mão (True Grit). */
+  | { k: 'exaurirAleatoria'; n: number }
+  | { k: 'multiplicarProtecao'; fator: number }
+  | { k: 'multiplicarAxe'; fator: number }
+  | { k: 'multiplicarMaterial'; fator: number }
+  /** A Proteção não zera no começo do turno até o fim da semana (Barricade). */
+  | { k: 'manterProtecao' }
+  /** Ganha (ou paga) reais no caixa da escola durante a semana. */
+  | { k: 'caixa'; reais: number }
+  /** Gatilhos de Poder: valem até o fim da semana. */
+  | { k: 'aoExaurir'; protecao?: number; compra?: number }
+  | { k: 'aoPerderComunidade'; axe: number }
   | { k: 'resolverPorMaterial'; porFicha: number; consome: boolean }
   /** A Empolgação resolve agora, n vezes, sem cair. */
   | { k: 'dispararEmpolgacao'; vezes: number }
@@ -78,8 +104,14 @@ export interface CartaDef {
   custoVerba?: number;
   tags: Tag[];
   efeitos: Efeito[];
+  /** A quem a carta pertence. Sem valor: decidido pela família (ver content/cartas.ts). */
+  arquetipo?: ArquetipoCarta;
   /** Sai do combate depois de jogada. */
   exaure?: boolean;
+  /** Retém: não é descartada no fim do turno (o Retain do StS). */
+  retem?: boolean;
+  /** Depois de jogada, volta para a mão em vez de ir para o descarte. */
+  volta?: boolean;
   /** Efeitos aplicados se a carta ainda estiver na mão no fim do turno (cartas de Status). */
   fimDeTurnoNaMao?: Efeito[];
   /** De onde a carta vem: staff, identidade, enredo, recompensa. */
@@ -153,6 +185,10 @@ export interface CombateState {
   axe: number;
   cadencia: number;
   material: number;
+  firmeza: number;
+  manterProtecao: boolean;
+  aoExaurir: { protecao: number; compra: number };
+  aoPerderComunidade: { axe: number };
   /** Como o veneno do StS: no fim de cada turno do jogador, resolve o valor dela e cai 1. */
   empolgacao: number;
   porTurno: Record<RecursoPorTurno, number>;
@@ -179,7 +215,10 @@ export interface CombateState {
 export interface PatuaDef {
   id: string;
   nome: string;
-  tipo: 'Escola' | 'Temporada';
+  tipo: 'Escola' | 'Temporada' | 'Profissional';
+  /** Só para profissionais (o staff virou relíquia): cargo e qualidade. Profissional ruim tem efeito negativo. */
+  cargo?: Cargo;
+  nivel?: 'Péssimo' | 'Ruim' | 'Bom' | 'Ótimo';
   texto: string;
   /** Aplicados no começo de cada semana, depois da primeira compra. */
   inicioSemana?: Efeito[];
@@ -189,21 +228,7 @@ export interface PatuaDef {
   receitaExtra?: number;
 }
 
-/** Sinergias: cada profissional principal traz uma para o baralho e para as recompensas. */
-export type Sinergia = 'Cadencia' | 'Empolgacao' | 'Material' | 'Axe';
-
 export type Cargo = 'MestreDeBateria' | 'Interprete' | 'Carnavalesco';
-
-export interface StaffPerfil {
-  id: string;
-  cargo: Cargo;
-  /** Como o perfil aparece na tela (ex.: "Carnavalesco de barracão"). */
-  nome: string;
-  descricao: string;
-  sinergia: Sinergia;
-  /** Cartas que o profissional coloca no baralho enquanto estiver na escola. */
-  cartas: string[];
-}
 
 export interface EscolaDef {
   id: string;
@@ -217,10 +242,11 @@ export interface EscolaDef {
   /** Repasse da liga e patrocínio que entra toda semana, ganhando ou perdendo. */
   receitaSemanal: number;
   energiaMax: number;
-  /** Cartas de identidade da escola: ficam sempre, com qualquer staff. */
-  baralhoIdentidade: string[];
-  /** Staff fixo da fase 2 (o carnavalesco é escolhido no início). */
-  staffFixo: string[];
-  carnavalescos: string[];
+  arquetipo: Arquetipo;
+  /** Descrição que dá pistas do estilo de jogo sem dizer o arquétipo. */
+  descricao: string;
+  baralhoInicial: string[];
   patuaInicial: string;
+  /** Profissionais (relíquias) com que a escola começa. */
+  profissionais: string[];
 }

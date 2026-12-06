@@ -1,4 +1,5 @@
-import type { CartaDef } from '../engine/tipos';
+import type { ArquetipoCarta, CartaDef, Tag } from '../engine/tipos';
+import { CARTAS_ARQUETIPOS } from './arquetipos';
 
 /**
  * Catálogo de cartas da fase 1.
@@ -88,16 +89,20 @@ const lista: CartaDef[] = [
     id: 'riscado-do-carnavalesco',
     nome: 'Riscado do Carnavalesco',
     tipo: 'Acao',
-    raridade: 'Inicial',
+    raridade: 'Gerada',
     custo: 2,
     tags: ['Barracao'],
+    arquetipo: 'Luxo',
+    // A Espada Soberana do Regent: nasce na mão com o primeiro Material e cresce com ele (não gasta).
     efeitos: [
-      { k: 'resolver', valor: 4 },
-      { k: 'resolverPorMaterial', porFicha: 5, consome: true },
+      { k: 'resolver', valor: 5 },
+      { k: 'resolverPorMaterial', porFicha: 1, consome: false },
     ],
-    origem: 'Carnavalesco',
-    texto: 'Resolve 4, mais 5 por ficha de Material. Consome o Material.',
-    melhoria: { efeitos: [{ k: 'resolver', valor: 7 }, { k: 'resolverPorMaterial', porFicha: 5, consome: true }], texto: 'Resolve 7, mais 5 por ficha de Material. Consome o Material.' },
+    retem: true,
+    volta: true,
+    origem: 'Gerada pelo Material',
+    texto: 'Resolve 5, mais 1 por Material. Não gasta o Material. Volta para a mão. Nasce na mão no primeiro Material da semana.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 8 }, { k: 'resolverPorMaterial', porFicha: 1, consome: false }], texto: 'Resolve 8, mais 1 por Material. Não gasta o Material. Volta para a mão.' },
   },
   {
     id: 'puxa-a-ala',
@@ -367,27 +372,27 @@ const lista: CartaDef[] = [
     custo: 2,
     tags: ['Barracao'],
     efeitos: [
-      { k: 'resolver', valor: 10 },
-      { k: 'resolverPorMaterial', porFicha: 3, consome: false },
+      { k: 'resolver', valor: 8 },
+      { k: 'resolverPorMaterial', porFicha: 1, consome: false },
     ],
     origem: 'Recompensa',
-    texto: 'Resolve 10, mais 3 por ficha de Material. Não consome o Material.',
-    melhoria: { efeitos: [{ k: 'resolver', valor: 13 }, { k: 'resolverPorMaterial', porFicha: 4, consome: false }], texto: 'Resolve 13, mais 4 por ficha de Material. Não consome o Material.' },
+    texto: 'Resolve 8, mais 1 por Material. Não gasta o Material.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 12 }, { k: 'resolverPorMaterial', porFicha: 1, consome: false }], texto: 'Resolve 12, mais 1 por Material. Não gasta o Material.' },
   },
   {
     id: 'barracao-a-todo-vapor',
     nome: 'Barracão a Todo Vapor',
     tipo: 'Poder',
-    raridade: 'Rara',
+    raridade: 'Incomum',
     custo: 1,
     tags: ['Barracao'],
     efeitos: [
-      { k: 'material', n: 2 },
-      { k: 'porTurno', recurso: 'material', n: 2 },
+      { k: 'material', n: 4 },
+      { k: 'porTurno', recurso: 'material', n: 4 },
     ],
-    origem: 'Recompensa',
-    texto: 'Poder. Ganha 2 Material agora e mais 2 no início de cada turno.',
-    melhoria: { efeitos: [{ k: 'material', n: 4 }, { k: 'porTurno', recurso: 'material', n: 2 }], texto: 'Poder. Ganha 4 Material agora e mais 2 no início de cada turno.' },
+    origem: 'Recompensa (ref. StS2: Furnace)',
+    texto: 'Poder. +4 de Material agora e mais 4 no começo de cada turno.',
+    melhoria: { efeitos: [{ k: 'material', n: 6 }, { k: 'porTurno', recurso: 'material', n: 5 }], texto: 'Poder. +6 de Material agora e mais 5 no começo de cada turno.' },
   },
 
   // ---------- Canto / Empolgação ----------
@@ -756,10 +761,33 @@ const lista: CartaDef[] = [
   },
 ];
 
-export const CARTAS: Readonly<Record<string, CartaDef>> = Object.fromEntries(lista.map((c) => [c.id, c]));
+/** Arquétipo das cartas antigas: pela família, com exceções. As cartas novas trazem o seu. */
+const ARQUETIPO_DA_TAG: Record<Tag, ArquetipoCarta> = {
+  Axe: 'Raiz',
+  Barracao: 'Luxo',
+  Verba: 'Luxo',
+  Bateria: 'ChaoDeQuadra',
+  Canto: 'ChaoDeQuadra',
+  Harmonia: 'Neutra',
+  Comunidade: 'Neutra',
+};
+const ARQUETIPO_EXCECOES: Record<string, ArquetipoCarta> = {
+  'ensaio-extra': 'Raiz',
+  'virada-de-madrugada': 'Raiz',
+  'feijoada-na-quadra': 'Raiz',
+  'gerador-do-barracao': 'Luxo',
+  'cafezinho-no-barracao': 'Luxo',
+  'mutirao-da-comunidade': 'Luxo',
+};
+const todas: CartaDef[] = [...lista, ...CARTAS_ARQUETIPOS].map((c) => ({
+  ...c,
+  arquetipo: c.arquetipo ?? ARQUETIPO_EXCECOES[c.id] ?? (c.tags[0] ? ARQUETIPO_DA_TAG[c.tags[0]] : 'Neutra'),
+}));
 
-/** Cartas que podem aparecer como recompensa. */
-export const POOL_RECOMPENSA: readonly CartaDef[] = lista.filter(
+export const CARTAS: Readonly<Record<string, CartaDef>> = Object.fromEntries(todas.map((c) => [c.id, c]));
+
+/** Cartas que podem aparecer como recompensa ou na loja (o arquétipo filtra depois). */
+export const POOL_RECOMPENSA: readonly CartaDef[] = todas.filter(
   (c) => c.raridade === 'Comum' || c.raridade === 'Incomum' || c.raridade === 'Rara',
 );
 
@@ -773,7 +801,9 @@ export function carta(id: string): CartaDef {
     const base = carta(id.slice(0, -1));
     if (!base.melhoria) throw new Error(`Carta sem melhoria: ${base.id}`);
     const { texto, ...resto } = base.melhoria;
-    const m: CartaDef = { ...base, ...resto, id, nome: `${base.nome}+`, texto, melhoria: undefined };
+    // Campos ausentes na melhoria ficam como na carta base.
+    const definidos = Object.fromEntries(Object.entries(resto).filter(([, v]) => v !== undefined));
+    const m: CartaDef = { ...base, ...definidos, id, nome: `${base.nome}+`, texto, melhoria: undefined };
     cacheMelhoradas.set(id, m);
     return m;
   }

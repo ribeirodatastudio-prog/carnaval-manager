@@ -28,8 +28,9 @@ const js = await build({
   logLevel: 'warning',
 });
 let codigo = js.outputFiles[0].text;
-const bandeira = `data:image/jpeg;base64,${b64('public/flags/portela.jpg')}`;
-codigo = codigo.replaceAll('/flags/portela.jpg', bandeira);
+for (const arq of ['portela.jpg', 'beija-flor.jpg']) {
+  codigo = codigo.replaceAll(`/flags/${arq}`, `data:image/jpeg;base64,${b64(`public/flags/${arq}`)}`);
+}
 
 // 2. CSS (Tailwind)
 const cssSaida = path.join(dist, 'web.css');

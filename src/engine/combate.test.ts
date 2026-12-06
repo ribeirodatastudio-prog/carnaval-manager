@@ -14,7 +14,7 @@ import {
 } from './combate';
 import type { CombateState } from './tipos';
 
-const BARALHO = baralhoInicial(PORTELA, [...PORTELA.staffFixo, PORTELA.carnavalescos[0]]);
+const BARALHO = baralhoInicial(PORTELA);
 
 const base: ParamsCombate = {
   rng: 42,
@@ -93,14 +93,48 @@ describe('cartas', () => {
     expect(s.problema).toBe(40 - 3 - 3 - 12);
   });
 
-  it('Riscado consome o Material e resolve 5 por ficha', () => {
-    let s = comMao(['mutirao-da-comunidade', 'riscado-do-carnavalesco']);
+  it('o primeiro Material põe o Riscado na mão; ele resolve 8 + Material sem gastar', () => {
+    let s = comMao(['mutirao-da-comunidade', 'pedraria']);
     s = jogarCarta(s, 't0');
     expect(s.material).toBe(3);
-    expect(s.comunidade).toBe(75);
+    const riscado = s.mao.find((c) => c.defId === 'riscado-do-carnavalesco')!;
+    expect(riscado).toBeDefined();
+    s = jogarCarta(s, 't1'); // +6 Material, não cria outro Riscado
+    expect(s.mao.filter((c) => c.defId === 'riscado-do-carnavalesco')).toHaveLength(1);
+    s = { ...s, energia: 3 };
+    s = jogarCarta(s, riscado.uid);
+    expect(s.problema).toBe(40 - 5 - 9);
+    expect(s.material).toBe(9);
+  });
+
+  it('Firmeza soma na Proteção de carta; Pisada Firme resolve a Proteção', () => {
+    let s = comMao(['preparo-fisico', 'jogo-de-cintura', 'pisada-firme']);
+    s = jogarCarta(s, 't0');
     s = jogarCarta(s, 't1');
-    expect(s.problema).toBe(40 - 4 - 15);
-    expect(s.material).toBe(0);
+    expect(s.protecao).toBe(5 + 2);
+    s = jogarCarta(s, 't2');
+    expect(s.problema).toBe(40 - 7);
+  });
+
+  it('resolver várias vezes soma o Axé em cada uma (como a Força no Twin Strike)', () => {
+    const s = jogarCarta(comMao(['batuque-dobrado'], { axe: 2 }), 't0');
+    expect(s.problema).toBe(40 - 2 * (4 + 2));
+  });
+
+  it('Barricada mantém a Proteção; Couro Grosso protege ao exaurir; Dor que Vira Força dá Axé', () => {
+    let s = comMao(['barricada-da-comunidade'], { energia: 9 });
+    s = jogarCarta(s, 't0');
+    const estrago = estragoPrevisto(s);
+    s = encerrarTurno({ ...s, protecao: estrago + 20 });
+    expect(s.protecao).toBe(20);
+    let r = comMao(['couro-grosso', 'oferenda', 'dor-que-vira-forca', 'sangue-na-avenida'], { energia: 9 });
+    r = jogarCarta(r, 't0');
+    r = jogarCarta(r, 't1'); // Oferenda exaure: Proteção 3
+    expect(r.protecao).toBe(3);
+    r = jogarCarta(r, 't2');
+    const axe = r.axe;
+    r = jogarCarta(r, 't3'); // perde Comunidade: +1 Axé
+    expect(r.axe).toBe(axe + 1);
   });
 
   it('Refrão que Explode dobra a Empolgação e exaure', () => {
@@ -172,7 +206,7 @@ describe('prévia da carta', () => {
     const s = comMao([], { axe: 2, cadencia: 1, material: 3, jogadasNoTurno: { Bateria: 1 } });
     expect(previaResolucao(s, carta('ensaio-de-quadra'))).toEqual({ agora: 8, base: 6 });
     expect(previaResolucao(s, carta('paradinha'))).toEqual({ agora: 9, base: 6 });
-    expect(previaResolucao(s, carta('riscado-do-carnavalesco'))).toEqual({ agora: 6 + 15, base: 4 });
+    expect(previaResolucao(s, carta('riscado-do-carnavalesco'))).toEqual({ agora: 5 + 2 + 3, base: 5 });
     expect(previaResolucao(s, carta('chamada-da-bateria'))).toEqual({ agora: 8 + 3, base: 4 });
     expect(previaResolucao(s, carta('jogo-de-cintura'))).toBeNull();
   });
@@ -183,7 +217,8 @@ describe('patuás', () => {
     const s = iniciarCombate({ ...base, patuas: ['velha-guarda-show', 'ferradura-do-barracao', 'caderno-de-ensaios'] });
     expect(s.axe).toBe(1);
     expect(s.material).toBe(3);
-    expect(s.mao).toHaveLength(7);
+    // 5 + 2 do Caderno + o Riscado que o primeiro Material traz.
+    expect(s.mao).toHaveLength(8);
   });
 });
 

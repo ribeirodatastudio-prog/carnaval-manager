@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { carta, podeMelhorar } from '@/content/cartas';
 import { desafio } from '@/content/desafios';
-import { PORTELA } from '@/content/escolas';
+import { ESCOLAS, PORTELA } from '@/content/escolas';
 import { evento } from '@/content/eventos';
 import { patua } from '@/content/patuas';
-import { NOME_SINERGIA, staff } from '@/content/staff';
 import {
   acaoNaSemana,
   comprarCarta,
@@ -35,7 +34,6 @@ import {
   QUESITOS,
   receitaSemanal,
   sairDosFornecedores,
-  sinergias,
   type CombateState,
   type EscolhaFolga,
   type TemporadaState,
@@ -50,8 +48,9 @@ export default function Jogo() {
   const [escolhendoStaff, setEscolhendoStaff] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
-  const comecar = useCallback((carnavalescoId: string) => {
-    setT(novaTemporada(PORTELA, `portela-${Date.now()}`, carnavalescoId));
+  const comecar = useCallback((escolaId: string) => {
+    const e = ESCOLAS.find((x) => x.id === escolaId)!;
+    setT(novaTemporada(e, `${e.id}-${Date.now()}`));
     setEscolhendoStaff(false);
     setErro(null);
   }, []);
@@ -76,7 +75,7 @@ export default function Jogo() {
     if (t && (t.status === 'fimDeAto' || t.status === 'demitido')) salvarPartida(t);
   }, [t]);
 
-  if (!t && escolhendoStaff) return <TelaCarnavalesco onEscolher={comecar} />;
+  if (!t && escolhendoStaff) return <TelaEscola onEscolher={comecar} />;
   if (!t) return <TelaInicio onComecar={() => setEscolhendoStaff(true)} />;
 
   return (
@@ -120,8 +119,8 @@ function TelaInicio({ onComecar }: { onComecar: () => void }) {
         Manager
       </h1>
       <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-prata/85">
-        Cada semana até a final do samba é um problema na sua escola. Resolva com as cartas do seu staff e da sua
-        comunidade antes que o prazo acabe. Se a Comunidade chegar a zero, a diretoria tira você do cargo.
+        Cada semana até a final do samba é um problema na sua escola. Resolva com as cartas da sua comunidade antes
+        que o prazo acabe. Se a Comunidade chegar a zero, a diretoria tira você do cargo.
       </p>
       <div className="mt-10 flex flex-wrap items-center gap-4">
         <button
@@ -129,7 +128,7 @@ function TelaInicio({ onComecar }: { onComecar: () => void }) {
           onClick={onComecar}
           className="rounded-full bg-paete px-8 py-4 font-display text-lg font-bold text-[#141a2e] transition-transform hover:scale-[1.03]"
         >
-          Começar temporada com a Portela
+          Começar temporada
         </button>
         <span className="text-sm text-prata/60">Fase 2: o Ato 1 completo, até a final do samba.</span>
       </div>
@@ -139,53 +138,56 @@ function TelaInicio({ onComecar }: { onComecar: () => void }) {
 }
 
 // ---------------------------------------------------------------------------
-// Escolha do carnavalesco
+// Escolha da escola (cada uma joga de um jeito; o arquétipo não aparece com nome)
 // ---------------------------------------------------------------------------
 
-function TelaCarnavalesco({ onEscolher }: { onEscolher: (id: string) => void }) {
+function TelaEscola({ onEscolher }: { onEscolher: (id: string) => void }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-[1000px] flex-col justify-center px-6 py-10">
       <h1 className="font-display text-[clamp(32px,5vw,52px)] font-extrabold leading-[1.02] text-white">
-        Quem assina o carnaval da Portela?
+        Qual escola você vai presidir?
       </h1>
       <p className="mt-3 max-w-[64ch] text-prata/80">
-        Cada profissional traz uma sinergia: as cartas dele entram no baralho e as recompensas passam a oferecer cartas
-        dessa família. A bateria e o intérprete já estão fechados.
+        Cada escola joga de um jeito: baralho, cartas que aparecem e profissionais próprios. Descubra jogando.
       </p>
-      <ul className="mt-6 flex flex-wrap gap-2 text-sm">
-        {PORTELA.staffFixo.map((id) => (
-          <li key={id} className="rounded-full border border-white/20 px-3 py-1.5">
-            {staff(id).nome}: <strong className="text-white">{NOME_SINERGIA[staff(id).sinergia]}</strong>
-          </li>
-        ))}
-      </ul>
       <div className="mt-8 grid gap-5 md:grid-cols-2">
-        {PORTELA.carnavalescos.map((id) => {
-          const p = staff(id);
-          return (
-            <section key={id} className="flex flex-col rounded-3xl border border-white/15 bg-avenida-2/70 p-6">
-              <p className="text-sm text-paete">Sinergia: {NOME_SINERGIA[p.sinergia]}</p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-white">{p.nome}</h2>
-              <p className="mt-2 text-prata/85">{p.descricao}</p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                {p.cartas.map((c, i) => (
-                  <Carta key={`${c}-${i}`} def={carta(c)} />
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => onEscolher(id)}
-                className="mt-6 self-start rounded-full bg-paete px-6 py-3 font-display font-bold text-[#141a2e] hover:brightness-110"
-              >
-                Contratar e começar
-              </button>
-            </section>
-          );
-        })}
+        {ESCOLAS.map((e) => (
+          <section key={e.id} className="flex flex-col rounded-3xl border border-white/15 bg-avenida-2/70 p-6">
+            <img src={e.bandeira} alt={`Bandeira da ${e.nome}`} className="h-14 w-auto self-start rounded-md" />
+            <h2 className="mt-3 font-display text-2xl font-bold text-white">{e.nome}</h2>
+            <p className="mt-2 text-prata/85">{e.descricao}</p>
+            <p className="mt-3 text-sm text-prata/70">
+              Comunidade {e.comunidadeMax} · Caixa {dinheiro(e.caixaInicial)} · Receita {dinheiro(e.receitaSemanal)} por semana
+            </p>
+            <ul className="mt-3 space-y-1 text-sm">
+              {[e.patuaInicial, ...e.profissionais].map((id) => {
+                const p = patua(id);
+                return (
+                  <li key={id} className="text-prata/85">
+                    <strong className="text-white">
+                      {p.nome}
+                      {p.nivel ? ` (${p.nivel})` : ''}
+                    </strong>
+                    : {p.texto}
+                  </li>
+                );
+              })}
+            </ul>
+            <button
+              type="button"
+              onClick={() => onEscolher(e.id)}
+              className="mt-6 self-start rounded-full bg-paete px-6 py-3 font-display font-bold text-[#141a2e] hover:brightness-110"
+            >
+              Presidir a {e.nome}
+            </button>
+          </section>
+        ))}
       </div>
     </main>
   );
 }
+
+// ---------------------------------------------------------------------------
 
 // ---------------------------------------------------------------------------
 // Barra do topo
@@ -245,10 +247,7 @@ function BarraTopo({ t }: { t: TemporadaState }) {
         <CopiarHistorico atual={t} compacto />
       </div>
 
-      <ul aria-label="Patuás e sinergias" className="mt-2 flex flex-wrap gap-2">
-        <li className="rounded-full border border-white/20 px-3 py-1 text-xs text-prata/90">
-          Sinergias: <strong>{sinergias(t).map((s) => NOME_SINERGIA[s]).join(', ')}</strong>
-        </li>
+      <ul aria-label="Patuás e profissionais" className="mt-2 flex flex-wrap gap-2">
         <li className="rounded-full border border-white/20 px-3 py-1 text-xs text-prata/90">
           Baralho: <strong>{t.baralho.length} cartas</strong>
         </li>
@@ -260,7 +259,10 @@ function BarraTopo({ t }: { t: TemporadaState }) {
               title={p.texto}
               className={`rounded-full border px-3 py-1 text-xs ${p.tipo === 'Escola' ? 'border-paete/60 text-paete' : 'border-white/20 text-prata/90'}`}
             >
-              <strong>{p.nome}</strong>
+              <strong>
+                {p.nome}
+                {p.nivel ? ` (${p.nivel})` : ''}
+              </strong>
               <span className="text-prata/70"> {p.texto}</span>
             </li>
           );
@@ -586,6 +588,7 @@ function TelaSemana({
       ['Cadência', c.cadencia],
       ['Material', c.material],
       ['Empolgação', c.empolgacao],
+      ['Firmeza', c.firmeza],
     ] as const
   ).filter(([, v]) => v > 0);
 
@@ -681,6 +684,8 @@ function TelaSemana({
           <Recurso nome="Cadência" valor={c.cadencia} cor="var(--color-fam-bateria)" dica={GLOSSARIO['Cadência']} />
           <Recurso nome="Material" valor={c.material} cor="var(--color-fam-barracao)" dica={GLOSSARIO['Material']} />
           <Recurso nome="Empolgação" valor={c.empolgacao} cor="var(--color-fam-canto)" dica={GLOSSARIO['Empolgação']} />
+          {c.firmeza > 0 && <Recurso nome="Firmeza" valor={c.firmeza} cor="var(--color-folha)" dica={GLOSSARIO['Firmeza']} />}
+          {c.manterProtecao && <Recurso nome="Proteção não zera" valor={1} cor="var(--color-folha)" />}
           {c.pressao > 0 && <Recurso nome="Pressão do desafio" valor={c.pressao} cor="var(--color-rubro)" />}
         </section>
 

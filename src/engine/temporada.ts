@@ -3,12 +3,11 @@ import { CHEFE_ATO_1, COMUNS_INICIO, CRISES, desafio, DESAFIOS_COMUNS } from '..
 import { evento, LISTA_EVENTOS } from '../content/eventos';
 import { PATUAS_TEMPORADA, patua } from '../content/patuas';
 import { DIVISOES } from '../content/divisoes';
-import { staff } from '../content/staff';
 import { aplicarAcao, iniciarCombate, type AcaoCombate } from './combate';
 import { gerarMapa, proximosNos, type Mapa } from './mapa';
 import { PITY_INICIAL, poolDaEscola, sortearOferta } from './recompensas';
 import { escolher, inteiro, proximo, semente as gerarSemente } from './rng';
-import { QUESITOS, type CombateState, type DesafioDef, type EscolaDef, type Quesito, type Sinergia } from './tipos';
+import { QUESITOS, type CombateState, type DesafioDef, type EscolaDef, type Quesito } from './tipos';
 
 /**
  * Uma temporada (fase 2: o Ato 1). O jogador sobe o mapa semana a semana até o chefe.
@@ -60,7 +59,6 @@ export interface TemporadaState {
   semente: string;
   rng: number;
   escola: EscolaDef;
-  staff: string[];
   ato: number;
   semana: number;
   comunidade: number;
@@ -116,31 +114,25 @@ export const CHANCE_COMBATE_EVENTO = { inicial: 10, passo: 10 } as const;
 // Início
 // ---------------------------------------------------------------------------
 
-export function baralhoInicial(escola: EscolaDef, staffIds: readonly string[]): string[] {
-  return [...escola.baralhoIdentidade, ...staffIds.flatMap((id) => staff(id).cartas)];
+export function baralhoInicial(escola: EscolaDef): string[] {
+  return [...escola.baralhoInicial];
 }
 
-export function sinergias(t: Pick<TemporadaState, 'staff'>): Sinergia[] {
-  return t.staff.map((id) => staff(id).sinergia);
-}
-
-export function novaTemporada(escola: EscolaDef, semente: string, carnavalescoId = escola.carnavalescos[0]): TemporadaState {
-  if (!escola.carnavalescos.includes(carnavalescoId)) throw new Error('Carnavalesco não disponível para a escola.');
-  const staffIds = [...escola.staffFixo, carnavalescoId];
+export function novaTemporada(escola: EscolaDef, semente: string): TemporadaState {
   const preparo = Object.fromEntries(QUESITOS.map((q) => [q, 0])) as Record<Quesito, number>;
   const m = gerarMapa(gerarSemente(semente), DIVISOES[escola.divisao]);
   const t: TemporadaState = {
     semente,
     rng: m.rng,
     escola,
-    staff: staffIds,
     ato: 1,
     semana: 1,
     comunidade: escola.comunidadeMax,
     comunidadeMax: escola.comunidadeMax,
     caixa: escola.caixaInicial,
-    baralho: baralhoInicial(escola, staffIds),
-    patuas: [escola.patuaInicial],
+    baralho: baralhoInicial(escola),
+    // O staff é relíquia: os profissionais entram como patuás permanentes.
+    patuas: [escola.patuaInicial, ...escola.profissionais],
     preparo,
     empolgacaoGuardada: 0,
     pity: PITY_INICIAL,
@@ -365,7 +357,7 @@ function encerrarSemana(estado: TemporadaState, c: CombateState): TemporadaState
   t.rng = dinheiro.rng;
   t.caixa += dinheiro.valor * 1000;
 
-  const oferta = sortearOferta(t.rng, t.pity, d.tipo, 3, poolDaEscola(sinergias(t)));
+  const oferta = sortearOferta(t.rng, t.pity, d.tipo, 3, poolDaEscola(t.escola.arquetipo));
   t.rng = oferta.rng;
   t.pity = oferta.pity;
 
@@ -484,7 +476,7 @@ export function escolherFolga(estado: TemporadaState, escolha: EscolhaFolga): Te
 // ---------------------------------------------------------------------------
 
 function gerarLoja(t: TemporadaState): Loja {
-  const oferta = sortearOferta(t.rng, PITY_INICIAL, 'Crise', 5, poolDaEscola(sinergias(t)));
+  const oferta = sortearOferta(t.rng, PITY_INICIAL, 'Crise', 5, poolDaEscola(t.escola.arquetipo, true));
   t.rng = oferta.rng;
   const cartas = oferta.cartas.map((id) => {
     const r = carta(id).raridade as keyof typeof PRECO_CARTA;
@@ -534,9 +526,7 @@ export function comprarPatua(estado: TemporadaState): TemporadaState {
 /** Cartas do staff só saem do baralho quando o profissional sai da escola. */
 export function podeDispensar(t: TemporadaState, indiceBaralho: number): boolean {
   const id = t.baralho[indiceBaralho];
-  if (!id || !t.loja || t.loja.dispensou || t.loja.precoDispensa > t.caixa) return false;
-  const doStaff = t.staff.flatMap((s) => staff(s).cartas);
-  return !doStaff.includes(id.replace(/\+$/, ''));
+  return !!id && !!t.loja && !t.loja.dispensou && t.loja.precoDispensa <= t.caixa;
 }
 
 export function dispensarCarta(estado: TemporadaState, indiceBaralho: number): TemporadaState {

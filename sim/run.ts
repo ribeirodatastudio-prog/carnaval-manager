@@ -10,15 +10,14 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { carta, POOL_RECOMPENSA } from '../src/content/cartas';
 import { CRISES, DESAFIOS, DESAFIOS_COMUNS } from '../src/content/desafios';
-import { PORTELA } from '../src/content/escolas';
+import { escola, PORTELA } from '../src/content/escolas';
 import { iniciarCombate } from '../src/engine/combate';
 import { semente } from '../src/engine/rng';
 import { proximosNos } from '../src/engine/mapa';
 import { REGRAS } from '../src/engine/regras';
 import { baralhoInicial, novaTemporada } from '../src/engine/temporada';
-import { staff } from '../src/content/staff';
 import type { CombateState } from '../src/engine/tipos';
-import { criarBot, jogarCombate as jogarCombateP, medirNotas, PADRAO, type Params } from './politica';
+import { criarBot, IDS_ESCOLAS, jogarCombate as jogarCombateP, medirNotasTodas, PADRAO, type Params } from './politica';
 
 const args = process.argv.slice(2);
 const arg = (nome: string, padrao: number) => {
@@ -40,7 +39,7 @@ const PARTES = (() => {
   const i = args.indexOf('--partes');
   return i >= 0 ? args[i + 1] : 'ABCD';
 })();
-const BARALHO = baralhoInicial(PORTELA, [...PORTELA.staffFixo, 'carnavalesco-afro']);
+const BARALHO = baralhoInicial(PORTELA);
 /** Bot treinado (sim/treinar.ts) quando existir; senão, o bot feito à mão. */
 const PARAMS: Params = existsSync('sim/pesos-treinados.json') ? { ...PADRAO, ...JSON.parse(readFileSync('sim/pesos-treinados.json', 'utf8')).params } : PADRAO;
 const NOME_BOT = existsSync('sim/pesos-treinados.json') ? 'bot treinado' : 'bot feito à mão';
@@ -113,8 +112,8 @@ const NOTAS: Record<string, number> = !PARTES.includes('B')
   ? {}
   : existsSync('sim/notas-cartas.json')
     ? JSON.parse(readFileSync('sim/notas-cartas.json', 'utf8'))
-    : medirNotas(POOL_RECOMPENSA);
-for (const carnavalesco of PARTES.includes('B') ? PORTELA.carnavalescos : []) {
+    : medirNotasTodas();
+for (const carnavalesco of PARTES.includes('B') ? IDS_ESCOLAS : []) {
   const r: ResumoAto = { chegouNoChefe: 0, venceuChefe: 0, demitido: 0, comunidadeAntesDoChefe: [], perdaPorSemana: [], preparoTotal: [], caixaFinal: [], baralhoFinal: [] };
   for (let i = 0; i < TEMPORADAS; i++) {
     const bot = criarBot(PARAMS, NOTAS, `bot-${carnavalesco}-${i}`);
@@ -127,7 +126,7 @@ for (const carnavalesco of PARTES.includes('B') ? PORTELA.carnavalescos : []) {
       reg.energia += antes.energia - (depois?.energia ?? antes.energia);
       reg.resolvido += antes.problema - (depois?.problema ?? 0);
     };
-    let t = novaTemporada(PORTELA, `ato-${i}`, carnavalesco);
+    let t = novaTemporada(escola(carnavalesco), `ato-${i}`);
     let passos = 0;
     while (t.status !== 'fimDeAto' && t.status !== 'demitido') {
       if (passos++ > 20000) throw new Error('Ato travado');
@@ -153,7 +152,7 @@ for (const carnavalesco of PARTES.includes('B') ? PORTELA.carnavalescos : []) {
 }
 const linhasB = Object.entries(resumos).map(
   ([id, r]) =>
-    `| ${staff(id).nome} | ${pct(r.chegouNoChefe, TEMPORADAS)} | ${pct(r.venceuChefe, r.chegouNoChefe)} | ${pct(r.demitido, TEMPORADAS)} | ${pct(100 * media(r.comunidadeAntesDoChefe), 100)} | ${media(r.perdaPorSemana).toFixed(1)} | ${media(r.preparoTotal).toFixed(0)} | R$ ${(media(r.caixaFinal) / 1000).toFixed(0)} mil | ${media(r.baralhoFinal).toFixed(1)} |`,
+    `| ${escola(id).nome} | ${pct(r.chegouNoChefe, TEMPORADAS)} | ${pct(r.venceuChefe, r.chegouNoChefe)} | ${pct(r.demitido, TEMPORADAS)} | ${pct(100 * media(r.comunidadeAntesDoChefe), 100)} | ${media(r.perdaPorSemana).toFixed(1)} | ${media(r.preparoTotal).toFixed(0)} | R$ ${(media(r.caixaFinal) / 1000).toFixed(0)} mil | ${media(r.baralhoFinal).toFixed(1)} |`,
 );
 
 const linhasUso = Object.entries(usoCartas)
@@ -216,7 +215,7 @@ const linhasC = impactos.map(
 // Efeito de um conjunto = Comunidade perdida com ele menos a da base, nas mesmas sementes.
 // Interação de um par = efeito(A+B) − efeito(A) − efeito(B). Negativo = as duas juntas
 // fazem mais do que a soma de cada uma sozinha (sinergia). Positivo = atrapalham uma à outra.
-const BASE_SINERGIA = [...PORTELA.baralhoIdentidade];
+const BASE_SINERGIA = [...PORTELA.baralhoInicial];
 const desafiosSinergia = [...DESAFIOS_COMUNS, ...CRISES];
 function perdaMedia(extra: readonly string[]): number {
   const perdas: number[] = [];

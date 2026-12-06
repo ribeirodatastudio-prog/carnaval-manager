@@ -14,6 +14,70 @@ const lista: PatuaDef[] = [
     inicioSemana: [{ k: 'axe', n: 1 }],
   },
 
+  {
+    id: 'luxo-de-nilopolis',
+    nome: 'Luxo de Nilópolis',
+    tipo: 'Escola',
+    texto: 'O barracão nunca para: começa cada semana com 2 de Material.',
+    inicioSemana: [{ k: 'material', n: 2 }],
+  },
+
+  // ---------- Profissionais (o staff é relíquia; nomes reais entram com o mercado) ----------
+  {
+    id: 'mestre-de-bateria-portela',
+    nome: 'Mestre de bateria',
+    tipo: 'Profissional',
+    cargo: 'MestreDeBateria',
+    nivel: 'Bom',
+    texto: 'Bateria segura: começa cada semana com Proteção 4.',
+    inicioSemana: [{ k: 'protecao', valor: 4 }],
+  },
+  {
+    id: 'interprete-portela',
+    nome: 'Intérprete',
+    tipo: 'Profissional',
+    cargo: 'Interprete',
+    nivel: 'Ótimo',
+    texto: 'Puxa a quadra desde o primeiro minuto: compra 1 carta a mais no primeiro turno.',
+    inicioSemana: [{ k: 'comprar', n: 1 }],
+  },
+  {
+    id: 'carnavalesco-portela',
+    nome: 'Carnavalesco',
+    tipo: 'Profissional',
+    cargo: 'Carnavalesco',
+    nivel: 'Ruim',
+    texto: 'Estoura o orçamento: R$ 5 mil a menos de receita por semana.',
+    receitaExtra: -5000,
+  },
+  {
+    id: 'mestre-de-bateria-beija-flor',
+    nome: 'Mestre de bateria',
+    tipo: 'Profissional',
+    cargo: 'MestreDeBateria',
+    nivel: 'Ótimo',
+    texto: 'Bateria afinada: +1 de energia no primeiro turno de cada semana.',
+    inicioSemana: [{ k: 'energia', n: 1 }],
+  },
+  {
+    id: 'interprete-beija-flor',
+    nome: 'Intérprete',
+    tipo: 'Profissional',
+    cargo: 'Interprete',
+    nivel: 'Ruim',
+    texto: 'Voz cansada: começa cada semana com 1 Cansaço na mão.',
+    inicioSemana: [{ k: 'criarCarta', id: 'cansaco', n: 1 }],
+  },
+  {
+    id: 'carnavalesco-beija-flor',
+    nome: 'Carnavalesco',
+    tipo: 'Profissional',
+    cargo: 'Carnavalesco',
+    nivel: 'Bom',
+    texto: 'Mão para alegoria: começa cada semana com 1 de Material a mais.',
+    inicioSemana: [{ k: 'material', n: 1 }],
+  },
+
   // ---------- Temporada ----------
   {
     id: 'fita-do-bonfim',

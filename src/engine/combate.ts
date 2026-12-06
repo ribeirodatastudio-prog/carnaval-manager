@@ -2,7 +2,7 @@ import { carta } from '../content/cartas';
 import { desafio } from '../content/desafios';
 import { patua } from '../content/patuas';
 import { REGRAS } from './regras';
-import { embaralhar } from './rng';
+import { embaralhar, inteiro } from './rng';
 import type { AcaoDesafio, CartaDef, CartaInst, CombateState, Condicao, Efeito } from './tipos';
 
 export const MAO_INICIAL = 5;
@@ -56,8 +56,12 @@ export function iniciarCombate(p: ParamsCombate): CombateState {
     axe: 0,
     cadencia: 0,
     material: 0,
+    firmeza: 0,
+    manterProtecao: false,
+    aoExaurir: { protecao: 0, compra: 0 },
+    aoPerderComunidade: { axe: 0 },
     empolgacao: 0,
-    porTurno: { axe: 0, empolgacao: 0, protecao: 0, material: 0, compra: 0, energia: 0 },
+    porTurno: { axe: 0, empolgacao: 0, protecao: 0, material: 0, compra: 0, energia: 0, firmeza: 0, caixa: 0 },
     travas: {},
     travasProximo: {},
     menosCompraProximo: 0,
@@ -141,7 +145,9 @@ export function jogarCarta(estado: CombateState, uid: string): CombateState {
 
   aplicarEfeitos(s, def, def.efeitos);
 
-  if (def.tipo === 'Poder' || def.exaure) s.exaustas.push(inst);
+  if (def.tipo === 'Poder') s.exaustas.push(inst);
+  else if (def.exaure) exaurir(s, inst);
+  else if (def.volta && s.mao.length < MAO_MAXIMA) s.mao.push(inst);
   else s.descarte.push(inst);
 
   verificarFim(s);
@@ -160,8 +166,8 @@ export function encerrarTurno(estado: CombateState): CombateState {
       aplicarEfeitos(s, def, def.fimDeTurnoNaMao);
     }
   }
-  s.descarte.push(...s.mao);
-  s.mao = [];
+  s.descarte.push(...s.mao.filter((c) => !carta(c.defId).retem));
+  s.mao = s.mao.filter((c) => carta(c.defId).retem);
   if (verificarFim(s)) return s;
 
   // Empolgação: resolve sozinha e cai 1 (como o veneno do StS).
@@ -279,6 +285,8 @@ function condicaoAtende(s: CombateState, c: Condicao): boolean {
       return (s.jogadasNoTurno[c.tag] ?? 0) >= c.minimo;
     case 'materialMinimo':
       return s.material >= c.n;
+    case 'caixaMinimo':
+      return s.caixa >= c.reais;
   }
 }
 
@@ -289,7 +297,44 @@ function aplicarEfeitos(s: CombateState, def: CartaDef, efeitos: readonly Efeito
 function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
   switch (e.k) {
     case 'resolver':
-      reduzirProblema(s, e.valor + resolucaoBase(s, def));
+      for (let i = 0; i < (e.vezes ?? 1); i++) reduzirProblema(s, e.valor + resolucaoBase(s, def));
+      break;
+    case 'resolverPorProtecao':
+      reduzirProblema(s, Math.floor(s.protecao * e.fator) + resolucaoBase(s, def));
+      break;
+    case 'firmeza':
+      s.firmeza += e.n;
+      break;
+    case 'exaurirAleatoria':
+      for (let i = 0; i < e.n && s.mao.length > 0; i++) {
+        const r = inteiro(s.rng, 0, s.mao.length - 1);
+        s.rng = r.rng;
+        const [inst] = s.mao.splice(r.valor, 1);
+        s.log.push(`Exauriu ${carta(inst.defId).nome}.`);
+        exaurir(s, inst);
+      }
+      break;
+    case 'multiplicarProtecao':
+      s.protecao = Math.floor(s.protecao * e.fator);
+      break;
+    case 'multiplicarAxe':
+      s.axe = Math.floor(s.axe * e.fator);
+      break;
+    case 'multiplicarMaterial':
+      s.material = Math.floor(s.material * e.fator);
+      break;
+    case 'manterProtecao':
+      s.manterProtecao = true;
+      break;
+    case 'caixa':
+      s.caixa += e.reais;
+      break;
+    case 'aoExaurir':
+      s.aoExaurir.protecao += e.protecao ?? 0;
+      s.aoExaurir.compra += e.compra ?? 0;
+      break;
+    case 'aoPerderComunidade':
+      s.aoPerderComunidade.axe += e.axe;
       break;
     case 'resolverPorMaterial': {
       const fichas = s.material;
@@ -310,7 +355,8 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
       reduzirProblema(s, (s.jogadasNoTurno.Bateria ?? 0) * e.porCarta + resolucaoBase(s, def));
       break;
     case 'protecao':
-      s.protecao += e.valor;
+      // Firmeza vale para Proteção de carta, não para a de Poder por turno (como a Destreza do StS).
+      s.protecao += Math.max(0, e.valor + (def === PSEUDO_CARTA ? 0 : s.firmeza));
       break;
     case 'comprar':
       comprar(s, e.n);
@@ -326,12 +372,14 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
       break;
     case 'material':
       s.material += e.n;
+      garantirRiscado(s);
       break;
     case 'empolgacao':
       s.empolgacao += e.n;
       break;
     case 'comunidade':
       s.comunidade = Math.max(0, Math.min(s.comunidadeMax, s.comunidade + e.n));
+      if (e.n < 0 && s.aoPerderComunidade.axe > 0) s.axe += s.aoPerderComunidade.axe;
       break;
     case 'porTurno':
       s.porTurno[e.recurso] += e.n;
@@ -349,6 +397,27 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
   }
 }
 
+/** Manda a carta para as exaustas e dispara os Poderes de "ao exaurir". */
+function exaurir(s: CombateState, inst: CartaInst): void {
+  s.exaustas.push(inst);
+  if (s.aoExaurir.protecao > 0) s.protecao += s.aoExaurir.protecao;
+  if (s.aoExaurir.compra > 0) comprar(s, s.aoExaurir.compra);
+}
+
+/**
+ * Como a Espada Soberana do Regent: o primeiro Material da semana coloca o Riscado do Carnavalesco na mão.
+ * Enquanto ele estiver no baralho da semana, não nasce outro.
+ */
+export const ID_RISCADO = 'riscado-do-carnavalesco';
+function garantirRiscado(s: CombateState): void {
+  const tem = [...s.mao, ...s.compra, ...s.descarte].some((c) => c.defId.replace(/\+$/, '') === ID_RISCADO);
+  if (tem) return;
+  const inst = { uid: `c${s.proximoUid++}`, defId: ID_RISCADO };
+  if (s.mao.length < MAO_MAXIMA) s.mao.push(inst);
+  else s.descarte.push(inst);
+  s.log.push('O carnavalesco pegou o Riscado.');
+}
+
 // ---------------------------------------------------------------------------
 // Prévia para a tela: quanto a carta resolve se for jogada agora
 // ---------------------------------------------------------------------------
@@ -359,14 +428,17 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
  * `base` é o mesmo cálculo num turno zerado, para a tela saber se o valor subiu.
  */
 export function previaResolucao(s: CombateState, def: CartaDef): { agora: number; base: number } | null {
-  const calcular = (axe: number, cadencia: number, material: number, bateria: number, empolgacao: number) => {
+  const calcular = (axe: number, cadencia: number, material: number, bateria: number, empolgacao: number, protecao: number) => {
     const bonus = axe + (def.tags.includes('Bateria') ? cadencia : 0);
     let total = 0;
     let tem = false;
     let fichas = material;
     for (const e of def.efeitos) {
       if (e.k === 'resolver') {
-        total += e.valor + bonus;
+        total += (e.valor + bonus) * (e.vezes ?? 1);
+        tem = true;
+      } else if (e.k === 'resolverPorProtecao') {
+        total += Math.floor(protecao * e.fator) + bonus;
         tem = true;
       } else if (e.k === 'resolverPorMaterial') {
         total += fichas * e.porFicha;
@@ -385,9 +457,9 @@ export function previaResolucao(s: CombateState, def: CartaDef): { agora: number
     }
     return tem ? total : null;
   };
-  const agora = calcular(s.axe, s.cadencia, s.material, s.jogadasNoTurno.Bateria ?? 0, s.empolgacao);
+  const agora = calcular(s.axe, s.cadencia, s.material, s.jogadasNoTurno.Bateria ?? 0, s.empolgacao, s.protecao);
   if (agora === null) return null;
-  return { agora, base: calcular(0, 0, 0, 0, 0)! };
+  return { agora, base: calcular(0, 0, 0, 0, 0, 0)! };
 }
 
 // ---------------------------------------------------------------------------
@@ -396,10 +468,13 @@ export function previaResolucao(s: CombateState, def: CartaDef): { agora: number
 
 function inicioDeTurno(s: CombateState): void {
   s.energia = s.energiaMax + s.porTurno.energia;
-  s.protecao = s.porTurno.protecao;
+  s.protecao = (s.manterProtecao ? s.protecao : 0) + s.porTurno.protecao;
+  s.firmeza += s.porTurno.firmeza;
+  s.caixa += s.porTurno.caixa;
   s.axe += s.porTurno.axe;
   s.empolgacao += s.porTurno.empolgacao;
   s.material += s.porTurno.material;
+  if (s.porTurno.material > 0) garantirRiscado(s);
   s.jogadasNoTurno = {};
   s.travas = s.travasProximo;
   s.travasProximo = {};

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { carta, POOL_RECOMPENSA } from '../content/cartas';
 import { desafio } from '../content/desafios';
-import { PORTELA } from '../content/escolas';
+import { BEIJA_FLOR, PORTELA } from '../content/escolas';
 import { LINHA_FOLGA, LINHA_MINIMA_CRISE_FOLGA, LINHA_PATROCINIO, proximosNos } from './mapa';
 import { PITY_INICIAL, poolDaEscola, sortearOferta } from './recompensas';
 import {
@@ -42,42 +42,42 @@ function jogarSemana(t: TemporadaState): TemporadaState {
   return s;
 }
 
-const AFRO = 'carnavalesco-afro';
-const BARRACAO = 'carnavalesco-barracao';
 
 describe('temporada', () => {
-  it('começa no mapa com identidade + cartas do staff e o patuá da escola', () => {
-    const t = novaTemporada(PORTELA, 'inicio', AFRO);
+  it('começa no mapa com o baralho da escola, o patuá da escola e os profissionais como relíquias', () => {
+    const t = novaTemporada(PORTELA, 'inicio');
     expect(t.status).toBe('mapa');
-    expect(t.baralho).toEqual([...PORTELA.baralhoIdentidade, 'paradinha', 'chamada-do-interprete', 'enredo-de-raiz', 'oferenda']);
-    expect(t.patuas).toEqual(['velha-guarda-show']);
+    expect(t.baralho).toEqual(PORTELA.baralhoInicial);
+    expect(t.patuas).toEqual(['velha-guarda-show', ...PORTELA.profissionais]);
     expect(proximosNos(t.mapa, null).length).toBeGreaterThanOrEqual(2);
   });
 
   it('é repetível a partir da semente e das mesmas ações', () => {
     const jogar = () => {
-      const t = novaTemporada(PORTELA, 'mesma', AFRO);
+      const t = novaTemporada(PORTELA, 'mesma');
       return jogarSemana(escolherNo(t, proximosNos(t.mapa, null)[0].id));
     };
     expect(jogar()).toEqual(jogar());
   });
 
-  it('a recompensa só oferece cartas das sinergias do staff e neutras', () => {
-    const pool = poolDaEscola(['Cadencia', 'Empolgacao', 'Axe']);
-    expect(pool.some((c) => c.tags[0] === 'Barracao')).toBe(false);
-    expect(pool.some((c) => c.tags[0] === 'Axe')).toBe(true);
+  it('a recompensa só oferece cartas do arquétipo da escola; a loja soma as neutras', () => {
+    const pool = poolDaEscola('Raiz');
+    expect(pool.every((c) => c.arquetipo === 'Raiz')).toBe(true);
+    for (const r of ['Comum', 'Incomum', 'Rara']) expect(pool.some((c) => c.raridade === r)).toBe(true);
     let rng = 5;
     for (let i = 0; i < 50; i++) {
       const o = sortearOferta(rng, PITY_INICIAL, 'Comum', 3, pool);
       rng = o.rng;
-      for (const id of o.cartas) expect(carta(id).tags[0]).not.toBe('Barracao');
+      for (const id of o.cartas) expect(carta(id).arquetipo).toBe('Raiz');
     }
+    expect(poolDaEscola('Raiz', true).some((c) => c.arquetipo === 'Neutra')).toBe(true);
+    expect(poolDaEscola('Luxo').length).toBeGreaterThan(15);
     expect(POOL_RECOMPENSA.length).toBeGreaterThan(pool.length);
   });
 
   it('vencer uma semana dá Preparo, prêmio e 3 cartas; escolher volta ao mapa e entra a receita', () => {
     for (let i = 0; i < 20; i++) {
-      const t0 = novaTemporada(PORTELA, `v${i}`, AFRO);
+      const t0 = novaTemporada(PORTELA, `v${i}`);
       const t = jogarSemana(escolherNo(t0, proximosNos(t0.mapa, null)[0].id));
       if (t.status !== 'recompensa') continue;
       expect(t.recompensa!.cartas).toHaveLength(3);
@@ -92,7 +92,7 @@ describe('temporada', () => {
   });
 
   it('não deixa pular para um nó que não está ligado ao atual', () => {
-    const t = novaTemporada(PORTELA, 'ligacao', AFRO);
+    const t = novaTemporada(PORTELA, 'ligacao');
     expect(() => escolherNo(t, t.mapa.chefeId)).toThrow();
   });
 });
@@ -100,7 +100,7 @@ describe('temporada', () => {
 describe('mapa', () => {
   it('todo caminho sobe até o chefe, com patrocínio e folga nas linhas fixas', () => {
     for (let i = 0; i < 30; i++) {
-      const { mapa } = novaTemporada(PORTELA, `mapa-${i}`, AFRO);
+      const { mapa } = novaTemporada(PORTELA, `mapa-${i}`);
       for (const n of Object.values(mapa.nos)) {
         if (n.tipo === 'Chefe') continue;
         expect(n.proximos.length).toBeGreaterThan(0);
@@ -117,7 +117,7 @@ describe('mapa', () => {
   it('no Grupo Especial nenhum caminho tem mais de 2 crises, e a crise não tem semana fixa', () => {
     const linhasComCrise = new Set<number>();
     for (let i = 0; i < 40; i++) {
-      const { mapa } = novaTemporada(PORTELA, `asc-${i}`, AFRO);
+      const { mapa } = novaTemporada(PORTELA, `asc-${i}`);
       const extremos = (id: string): [number, number] => {
         const n = mapa.nos[id];
         if (n.tipo === 'Chefe') return [0, 0];
@@ -139,7 +139,7 @@ describe('mapa', () => {
     let nos = 0;
     let comEscolha = 0;
     for (let i = 0; i < 30; i++) {
-      const { mapa } = novaTemporada(PORTELA, `ramo-${i}`, AFRO);
+      const { mapa } = novaTemporada(PORTELA, `ramo-${i}`);
       for (const n of Object.values(mapa.nos)) {
         if (n.tipo === 'Chefe' || n.linha === LINHA_FOLGA) continue;
         nos++;
@@ -151,7 +151,7 @@ describe('mapa', () => {
 
   it('crise, fornecedores e folga não se repetem em sequência', () => {
     for (let i = 0; i < 30; i++) {
-      const { mapa } = novaTemporada(PORTELA, `seq-${i}`, AFRO);
+      const { mapa } = novaTemporada(PORTELA, `seq-${i}`);
       for (const n of Object.values(mapa.nos)) {
         for (const p of n.proximos) {
           const f = mapa.nos[p];
@@ -168,7 +168,7 @@ describe('mapa', () => {
     let viraram = 0;
     let eventos = 0;
     for (let i = 0; i < 200; i++) {
-      let t = novaTemporada(PORTELA, `ev-${i}`, AFRO);
+      let t = novaTemporada(PORTELA, `ev-${i}`);
       t = { ...t, chanceCombateEvento: 40 };
       const no = Object.values(t.mapa.nos).find((n) => n.tipo === 'Evento');
       if (!no) continue;
@@ -194,7 +194,7 @@ describe('mapa', () => {
 describe('semanas com nome', () => {
   it('cada desafio só aparece dentro da sua janela de semanas', () => {
     for (let i = 0; i < 10; i++) {
-      const t0 = novaTemporada(PORTELA, `nomes-${i}`, AFRO);
+      const t0 = novaTemporada(PORTELA, `nomes-${i}`);
       const primeiras = proximosNos(t0.mapa, null);
       expect(new Set(primeiras.map((n) => n.desafioId)).size).toBe(primeiras.length);
       for (const n of primeiras) expect(desafio(n.desafioId!).semanas.de).toBe(1);
@@ -220,14 +220,14 @@ describe('semanas com nome', () => {
   });
 
   it('a opção mostra o desafio que será jogado', () => {
-    const t0 = novaTemporada(PORTELA, 'mostra', AFRO);
+    const t0 = novaTemporada(PORTELA, 'mostra');
     const no = proximosNos(t0.mapa, null)[0];
     expect(escolherNo(t0, no.id).combate!.desafioId).toBe(no.desafioId);
   });
 });
 
 describe('nós sem combate', () => {
-  const base = novaTemporada(PORTELA, 'nos', AFRO);
+  const base = novaTemporada(PORTELA, 'nos');
 
   it('evento: a opção aplica o que promete e passa a semana', () => {
     const t = escolherOpcaoEvento({ ...base, status: 'evento', evento: 'cervejaria-quer-o-enredo', comunidade: 50 }, 0);
@@ -248,7 +248,7 @@ describe('nós sem combate', () => {
     expect(Object.values(e.preparo).every((v) => v === 4)).toBe(true);
   });
 
-  it('fornecedores: comprar desconta o caixa; cartas do staff não podem ser dispensadas', () => {
+  it('fornecedores: comprar desconta o caixa e dá para dispensar uma carta', () => {
     const loja = {
       cartas: [{ id: 'oferenda', preco: 25000, vendido: false }],
       patua: null,
@@ -259,28 +259,26 @@ describe('nós sem combate', () => {
     t = comprarCarta(t, 0);
     expect(t.caixa).toBe(base.caixa - 25000);
     expect(t.baralho).toContain('oferenda');
-    const idxStaff = t.baralho.indexOf('paradinha');
-    expect(podeDispensar(t, idxStaff)).toBe(false);
     const idxEnsaio = t.baralho.indexOf('ensaio-de-quadra');
     t = dispensarCarta(t, idxEnsaio);
-    expect(t.baralho.filter((c) => c === 'ensaio-de-quadra')).toHaveLength(2);
+    expect(t.baralho.filter((c) => c === 'ensaio-de-quadra')).toHaveLength(3);
     expect(t.dispensas).toBe(1);
     expect(sairDosFornecedores(t).status).toBe('mapa');
   });
 
   it('folga: melhorar troca a carta pela versão + e não deixa melhorar duas vezes', () => {
-    const i = base.baralho.indexOf('paradinha');
+    const i = base.baralho.indexOf('enredo-de-raiz');
     const t = escolherFolga({ ...base, status: 'folga' }, { melhorar: i });
-    expect(t.baralho[i]).toBe('paradinha+');
+    expect(t.baralho[i]).toBe('enredo-de-raiz+');
     expect(() => escolherFolga({ ...t, status: 'folga' }, { melhorar: i })).toThrow();
-    expect(podeDispensar({ ...t, status: 'fornecedores', loja: { cartas: [], patua: null, precoDispensa: 1, dispensou: false } }, i)).toBe(false);
   });
 
-  it('o carnavalesco de barracão traz Riscado e Mutirão', () => {
-    const t = novaTemporada(PORTELA, 'barracao', BARRACAO);
-    expect(t.baralho).toContain('riscado-do-carnavalesco');
+  it('a Beija-Flor começa com Mutirão (o Riscado nasce do Material) e oferece só cartas de Luxo', () => {
+    const t = novaTemporada(BEIJA_FLOR, 'beija');
     expect(t.baralho).toContain('mutirao-da-comunidade');
-    expect(t.baralho).not.toContain('enredo-de-raiz');
+    expect(t.baralho).not.toContain('riscado-do-carnavalesco');
+    expect(t.patuas).toContain('luxo-de-nilopolis');
+    expect(poolDaEscola(t.escola.arquetipo).every((c) => c.arquetipo === 'Luxo')).toBe(true);
   });
 });
 
@@ -288,7 +286,7 @@ describe('chefe', () => {
   const cheio = Object.fromEntries(QUESITOS.map((q) => [q, 20])) as Record<Quesito, number>;
 
   it('quesito sem preparo aumenta o Problema da final', () => {
-    const t0 = novaTemporada(PORTELA, 'chefe-preparo', AFRO);
+    const t0 = novaTemporada(PORTELA, 'chefe-preparo');
     const antes = Object.values(t0.mapa.nos).find((n) => n.proximos.includes(t0.mapa.chefeId))!;
     const preparado = escolherNo({ ...t0, posicao: antes.id, preparo: cheio }, t0.mapa.chefeId);
     const cru = escolherNo({ ...t0, posicao: antes.id }, t0.mapa.chefeId);
@@ -298,7 +296,7 @@ describe('chefe', () => {
 
   it('vencer a final leva ao fim do ato depois da recompensa', () => {
     for (let i = 0; i < 40; i++) {
-      const t0 = novaTemporada(PORTELA, `chefe-${i}`, AFRO);
+      const t0 = novaTemporada(PORTELA, `chefe-${i}`);
       const antes = Object.values(t0.mapa.nos).find((n) => n.proximos.includes(t0.mapa.chefeId))!;
       const forte = [...t0.baralho, 'ensaio-de-quadra+', 'ensaio-de-quadra+', 'ensaio-de-quadra+', 'gerador-do-barracao'];
       const t = jogarSemana(

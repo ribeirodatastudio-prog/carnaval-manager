@@ -1,7 +1,6 @@
 import { carta } from '@/content/cartas';
 import { desafio } from '@/content/desafios';
 import { patua } from '@/content/patuas';
-import { staff } from '@/content/staff';
 import type { TemporadaState } from '@/engine';
 
 /**
@@ -9,14 +8,13 @@ import type { TemporadaState } from '@/engine';
  * Fica no localStorage: só quem jogou vê, e pode sumir se o navegador limpar os dados.
  */
 const CHAVE = 'carnaval-manager:partidas';
-export const VERSAO_REGRAS = 'fase-2-2026-12-06d';
+export const VERSAO_REGRAS = 'fase-2-2026-12-06e-arquetipos';
 
 export interface ResumoPartida {
   versao: string;
   data: string;
   semente: string;
   escola: string;
-  carnavalesco: string;
   resultado: 'final vencida' | 'final perdida' | 'demitido' | 'em andamento';
   semanaFinal: number;
   comunidadeFinal: number;
@@ -53,7 +51,6 @@ export function resumir(t: TemporadaState): ResumoPartida {
     data,
     semente: t.semente,
     escola: t.escola.nome,
-    carnavalesco: staff(t.staff.find((id) => staff(id).cargo === 'Carnavalesco')!).nome,
     resultado,
     semanaFinal: t.semana,
     comunidadeFinal: t.comunidade,
