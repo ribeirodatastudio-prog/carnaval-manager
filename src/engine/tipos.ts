@@ -225,6 +225,8 @@ export interface PatuaDef {
   id: string;
   nome: string;
   tipo: 'Escola' | 'Temporada' | 'Profissional';
+  /** Patuá de mecânica de um arquétipo: só aparece para escolas dele. Sem valor: serve a todas. */
+  arquetipo?: Arquetipo;
   /** Só para profissionais (o staff virou relíquia): cargo e qualidade. Profissional ruim tem efeito negativo. */
   cargo?: Cargo;
   nivel?: 'Péssimo' | 'Ruim' | 'Bom' | 'Ótimo';

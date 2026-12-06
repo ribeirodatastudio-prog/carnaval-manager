@@ -29,6 +29,7 @@ import {
   podeEscolherOpcaoEvento,
   podeJogar,
   PREPARO_VITORIA,
+  previaProtecao,
   previaResolucao,
   proximosNos,
   QUESITOS,
@@ -627,10 +628,10 @@ function TelaSemana({
         {/* Desafio */}
         <section
           aria-label="Desafio da semana"
-          className={`rounded-3xl border p-5 sm:p-6 ${d.tipo === 'Crise' ? 'border-rubro/50 bg-rubro/[0.07]' : 'border-white/12 bg-avenida-2/70'}`}
+          className={`rounded-3xl border p-4 sm:p-5 ${d.tipo === 'Crise' ? 'border-rubro/50 bg-rubro/[0.07]' : 'border-white/12 bg-avenida-2/70'}`}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display text-3xl font-extrabold leading-none text-white sm:text-4xl">{d.nome}</h2>
+            <h2 className="font-display text-3xl font-extrabold leading-none text-white">{d.nome}</h2>
             <span
               className={`rounded-full border-2 px-4 py-1.5 font-display text-lg font-bold ${
                 ultimoTurno ? 'border-rubro bg-rubro text-white' : c.prazo - c.turno === 1 ? 'border-paete text-paete' : 'border-white/30 text-white'
@@ -734,30 +735,21 @@ function TelaSemana({
         </section>
 
         {/* Mão */}
-        <section aria-label="Sua mão" className="mt-auto pt-6">
-          <div className="flex items-end justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <span
-                className="grid h-16 w-16 place-items-center rounded-full border-4 border-paete bg-avenida-2 font-display text-2xl font-extrabold text-white"
-                aria-label={`Energia ${c.energia} de ${c.energiaMax}`}
-              >
-                {c.energia}/{c.energiaMax}
-              </span>
-              <span className="font-display text-sm leading-tight text-prata/70">
-                Compra {c.compra.length}
-                <br />
-                Descarte {c.descarte.length}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={onEncerrar}
-              className="rounded-full bg-paete px-6 py-3 font-display text-lg font-bold text-[#141a2e] hover:brightness-110"
+        <section aria-label="Sua mão" className="mt-auto flex items-end gap-4 pt-2">
+          <div className="flex shrink-0 flex-col items-center gap-2 pb-3">
+            <span
+              className="grid h-16 w-16 place-items-center rounded-full border-4 border-paete bg-avenida-2 font-display text-2xl font-extrabold text-white"
+              aria-label={`Energia ${c.energia} de ${c.energiaMax}`}
             >
-              Encerrar turno <kbd className="ml-1 text-sm opacity-60">E</kbd>
-            </button>
+              {c.energia}/{c.energiaMax}
+            </span>
+            <span className="text-center font-display text-xs leading-tight text-prata/70">
+              Compra {c.compra.length}
+              <br />
+              Descarte {c.descarte.length}
+            </span>
           </div>
-          <div className="mt-4 flex gap-3 overflow-x-auto pb-2 pt-4">
+          <div className="flex min-w-0 flex-1 gap-3 overflow-x-auto pb-2 pt-4">
             {c.mao.map((inst, i) => {
               const jog = podeJogar(c, inst.uid);
               return (
@@ -769,6 +761,7 @@ function TelaSemana({
                   motivo={jog.motivo}
                   custoAtual={custoEfetivo(c, carta(inst.defId))}
                   resolveAgora={previaResolucao(c, carta(inst.defId))}
+                  protegeAgora={previaProtecao(c, carta(inst.defId))}
                   onFoco={(f) => setFoco(f ? inst.uid : null)}
                   onClick={() => onJogar(inst.uid)}
                 />
@@ -776,6 +769,13 @@ function TelaSemana({
             })}
             {c.mao.length === 0 && <p className="py-10 text-prata/60">Sem cartas na mão. Encerre o turno.</p>}
           </div>
+          <button
+            type="button"
+            onClick={onEncerrar}
+            className="mb-3 shrink-0 rounded-full bg-paete px-6 py-3 font-display text-lg font-bold text-[#141a2e] hover:brightness-110"
+          >
+            Encerrar turno <kbd className="ml-1 text-sm opacity-60">E</kbd>
+          </button>
         </section>
       </div>
 

@@ -261,7 +261,7 @@ describe('nós sem combate', () => {
     expect(t.baralho).toContain('oferenda');
     const idxEnsaio = t.baralho.indexOf('ensaio-de-quadra');
     t = dispensarCarta(t, idxEnsaio);
-    expect(t.baralho.filter((c) => c === 'ensaio-de-quadra')).toHaveLength(3);
+    expect(t.baralho.filter((c) => c === 'ensaio-de-quadra')).toHaveLength(4);
     expect(t.dispensas).toBe(1);
     expect(sairDosFornecedores(t).status).toBe('mapa');
   });

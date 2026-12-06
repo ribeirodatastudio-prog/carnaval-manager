@@ -24,12 +24,12 @@ export const PORTELA: EscolaDef = {
     'ensaio-de-quadra',
     'ensaio-de-quadra',
     'ensaio-de-quadra',
+    'ensaio-de-quadra',
     'jogo-de-cintura',
     'jogo-de-cintura',
     'jogo-de-cintura',
     'jogo-de-cintura',
     'enredo-de-raiz',
-    'puxa-a-ala',
   ],
   profissionais: ['mestre-de-bateria-portela', 'interprete-portela', 'carnavalesco-portela'],
 };

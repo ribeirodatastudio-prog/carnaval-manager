@@ -290,7 +290,7 @@ export function receitaSemanal(t: Pick<TemporadaState, 'escola' | 'patuas'>): nu
 }
 
 function sortearPatua(t: TemporadaState): string | null {
-  const disponiveis = PATUAS_TEMPORADA.filter((p) => !t.patuas.includes(p.id));
+  const disponiveis = PATUAS_TEMPORADA.filter((p) => !t.patuas.includes(p.id) && (!p.arquetipo || p.arquetipo === t.escola.arquetipo));
   if (disponiveis.length === 0) return null;
   const e = escolher(t.rng, disponiveis);
   t.rng = e.rng;
@@ -484,7 +484,7 @@ function gerarLoja(t: TemporadaState): Loja {
     t.rng = v.rng;
     return { id, preco: Math.round((PRECO_CARTA[r] * v.valor) / 100 / 1000) * 1000, vendido: false };
   });
-  const disponiveis = PATUAS_TEMPORADA.filter((p) => !t.patuas.includes(p.id));
+  const disponiveis = PATUAS_TEMPORADA.filter((p) => !t.patuas.includes(p.id) && (!p.arquetipo || p.arquetipo === t.escola.arquetipo));
   let patuaLoja: ItemLoja | null = null;
   if (disponiveis.length > 0) {
     const e = escolher(t.rng, disponiveis);

@@ -477,7 +477,23 @@ export function previaResolucao(s: CombateState, def: CartaDef): { agora: number
   };
   const agora = calcular(s.axe, s.cadencia, s.material, s.jogadasNoTurno.Bateria ?? 0, s.empolgacao, s.protecao);
   if (agora === null) return null;
-  return { agora, base: calcular(0, 0, 0, 0, 0, 0)! };
+  const x = vezesX(s, def);
+  return { agora: agora * x, base: calcular(0, 0, 0, 0, 0, 0)! * x };
+}
+
+/** Quantas vezes os efeitos se repetem (custo X usa toda a energia atual). */
+function vezesX(s: CombateState, def: CartaDef): number {
+  return def.custoX ? s.energia + (def.xBonus ?? 0) : 1;
+}
+
+/** Quanto a carta protege agora, com a Firmeza; `base` sem Firmeza. Null se a carta não dá Proteção. */
+export function previaProtecao(s: CombateState, def: CartaDef): { agora: number; base: number } | null {
+  const valores = def.efeitos.filter((e): e is Extract<Efeito, { k: 'protecao' }> => e.k === 'protecao').map((e) => e.valor);
+  if (valores.length === 0) return null;
+  const x = vezesX(s, def);
+  const base = valores.reduce((t, v) => t + v, 0) * x;
+  const agora = valores.reduce((t, v) => t + Math.max(0, v + s.firmeza), 0) * x;
+  return { agora, base };
 }
 
 // ---------------------------------------------------------------------------

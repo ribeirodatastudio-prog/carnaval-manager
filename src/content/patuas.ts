@@ -97,6 +97,7 @@ const lista: PatuaDef[] = [
   },
   {
     id: 'ferradura-do-barracao',
+    arquetipo: 'Luxo',
     nome: 'Ferradura do Barracão',
     tipo: 'Temporada',
     texto: 'Começa cada semana com 3 de Material.',
@@ -104,6 +105,7 @@ const lista: PatuaDef[] = [
   },
   {
     id: 'apito-do-mestre',
+    arquetipo: 'ChaoDeQuadra',
     nome: 'Apito do Mestre',
     tipo: 'Temporada',
     texto: 'Começa cada semana com 1 de Cadência.',
@@ -111,10 +113,19 @@ const lista: PatuaDef[] = [
   },
   {
     id: 'microfone-de-ouro',
+    arquetipo: 'ChaoDeQuadra',
     nome: 'Microfone de Ouro',
     tipo: 'Temporada',
     texto: 'Começa cada semana com 3 de Empolgação.',
     inicioSemana: [{ k: 'empolgacao', n: 3 }],
+  },
+  {
+    id: 'pemba-riscada',
+    arquetipo: 'Raiz',
+    nome: 'Pemba Riscada',
+    tipo: 'Temporada',
+    texto: 'Começa cada semana com 1 de Axé a mais.',
+    inicioSemana: [{ k: 'axe', n: 1 }],
   },
   {
     id: 'guarda-chuva-furado',

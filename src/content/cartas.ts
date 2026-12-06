@@ -127,12 +127,12 @@ const lista: CartaDef[] = [
     custo: 1,
     tags: ['Axe'],
     efeitos: [
-      { k: 'resolver', valor: 5 },
+      { k: 'resolver', valor: 8 },
       { k: 'axe', n: 1 },
     ],
-    origem: 'Carnavalesco',
-    texto: 'Resolve 5. Ganha 1 Axé.',
-    melhoria: { efeitos: [{ k: 'resolver', valor: 7 }, { k: 'axe', n: 1 }], texto: 'Resolve 7. Ganha 1 Axé.' },
+    origem: 'Identidade', // ref. StS2: Bash
+    texto: 'Resolve 8. Ganha 1 Axé.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 11 }, { k: 'axe', n: 1 }], texto: 'Resolve 11. Ganha 1 Axé.' },
   },
 
   // ---------- Bateria / Cadência ----------

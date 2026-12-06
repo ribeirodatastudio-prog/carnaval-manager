@@ -8,7 +8,7 @@ import type { TemporadaState } from '@/engine';
  * Fica no localStorage: só quem jogou vê, e pode sumir se o navegador limpar os dados.
  */
 const CHAVE = 'carnaval-manager:partidas';
-export const VERSAO_REGRAS = 'fase-2-2026-12-06g';
+export const VERSAO_REGRAS = 'fase-2-2026-12-06h';
 
 export interface ResumoPartida {
   versao: string;
