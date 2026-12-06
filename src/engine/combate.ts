@@ -115,7 +115,7 @@ export function podeJogar(s: CombateState, uid: string): Jogabilidade {
   const inst = s.mao.find((c) => c.uid === uid);
   if (!inst) return { ok: false, motivo: 'A carta não está na mão.' };
   const def = carta(inst.defId);
-  if (def.tipo === 'Status') return { ok: false, motivo: 'Cartas de status não podem ser jogadas.' };
+  if (def.tipo === 'Status' && !def.jogavel) return { ok: false, motivo: 'Cartas de status não podem ser jogadas.' };
   if (custoEfetivo(s, def) > s.energia) return { ok: false, motivo: 'Energia insuficiente.' };
   if ((def.custoVerba ?? 0) > s.caixa) return { ok: false, motivo: 'Caixa insuficiente.' };
   const custoComunidade = def.efeitos.reduce((t, e) => (e.k === 'comunidade' && e.n < 0 ? t - e.n : t), 0);
@@ -138,12 +138,14 @@ export function jogarCarta(estado: CombateState, uid: string): CombateState {
   const [inst] = s.mao.splice(idx, 1);
   const def = carta(inst.defId);
 
-  s.energia -= custoEfetivo(s, def);
+  // Custo X (como o Whirlwind do StS): gasta toda a energia e repete os efeitos X vezes (+ bônus da melhoria).
+  const x = def.custoX ? s.energia + (def.xBonus ?? 0) : 1;
+  s.energia -= def.custoX ? s.energia : custoEfetivo(s, def);
   s.caixa -= def.custoVerba ?? 0;
   for (const tag of def.tags) s.jogadasNoTurno[tag] = (s.jogadasNoTurno[tag] ?? 0) + 1;
-  s.log.push(`Jogou ${def.nome}.`);
+  s.log.push(def.custoX ? `Jogou ${def.nome} com X = ${x}.` : `Jogou ${def.nome}.`);
 
-  aplicarEfeitos(s, def, def.efeitos);
+  for (let i = 0; i < x; i++) aplicarEfeitos(s, def, def.efeitos);
 
   if (def.tipo === 'Poder') s.exaustas.push(inst);
   else if (def.exaure) exaurir(s, inst);

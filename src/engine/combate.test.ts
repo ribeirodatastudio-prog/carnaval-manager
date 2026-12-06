@@ -167,8 +167,19 @@ describe('cartas', () => {
 
   it('não deixa jogar sem energia nem cartas de status', () => {
     expect(podeJogar(comMao(['carro-alegorico'], { energia: 1 }), 't0').ok).toBe(false);
-    expect(podeJogar(comMao(['cansaco']), 't0').ok).toBe(false);
-    expect(() => jogarCarta(comMao(['cansaco']), 't0')).toThrow();
+    // Cansaço pode ser pago (1 de energia) para sair da mão, como o Slimed do StS.
+    expect(podeJogar(comMao(['cansaco'], { energia: 0 }), 't0').ok).toBe(false);
+    const s = jogarCarta(comMao(['cansaco'], { energia: 1 }), 't0');
+    expect(s.exaustas.some((c) => c.defId === 'cansaco')).toBe(true);
+    expect(s.energia).toBe(0);
+  });
+
+  it('custo X gasta toda a energia e repete o efeito X vezes', () => {
+    const s = jogarCarta(comMao(['redemoinho-de-saia'], { energia: 3, axe: 1 }), 't0');
+    expect(s.energia).toBe(0);
+    expect(s.problema).toBe(40 - 3 * (5 + 1));
+    const m = jogarCarta(comMao(['redemoinho-de-saia+'], { energia: 2 }), 't0');
+    expect(m.problema).toBe(40 - 3 * 5);
   });
 
   it('não deixa um custo em Comunidade zerar a escola', () => {

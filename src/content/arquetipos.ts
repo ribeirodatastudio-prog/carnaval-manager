@@ -20,6 +20,7 @@ interface Nova {
   custoMais?: number;
   exaure?: boolean;
   custoVerba?: number;
+  custoX?: boolean;
 }
 
 function montar(arquetipo: ArquetipoCarta, n: Nova): CartaDef {
@@ -35,14 +36,18 @@ function montar(arquetipo: ArquetipoCarta, n: Nova): CartaDef {
     efeitos: n.efeitos,
     arquetipo,
     exaure: n.exaure,
+    custoX: n.custoX,
     origem: `Recompensa (ref. StS2: ${n.ref})`,
-    texto: textoCarta(n.efeitos, { exaure: n.exaure, custoVerba: n.custoVerba, poder }),
+    texto: (n.custoX ? 'X vezes: ' : '') + textoCarta(n.efeitos, { exaure: n.exaure, custoVerba: n.custoVerba, poder }),
     melhoria:
-      n.mais || n.custoMais !== undefined
+      n.mais || n.custoMais !== undefined || n.custoX
         ? {
             custo: n.custoMais,
             efeitos: n.mais,
-            texto: textoCarta(n.mais ?? n.efeitos, { exaure: n.exaure, custoVerba: n.custoVerba, poder }),
+            xBonus: n.custoX && !n.mais ? 1 : undefined,
+            texto:
+              (n.custoX ? (n.mais ? 'X vezes: ' : 'X+1 vezes: ') : '') +
+              textoCarta(n.mais ?? n.efeitos, { exaure: n.exaure, custoVerba: n.custoVerba, poder }),
           }
         : undefined,
   };
@@ -83,6 +88,8 @@ const RAIZ: Nova[] = [
     efeitos: [{ k: 'multiplicarProtecao', fator: 2 }], custoMais: 1 },
   { id: 'sangue-bom', nome: 'Sangue Bom', ref: 'Hemokinesis', tipo: 'Acao', raridade: 'Incomum', custo: 1, tags: ['Axe'],
     efeitos: [{ k: 'comunidade', n: -2 }, { k: 'resolver', valor: 13 }], mais: [{ k: 'comunidade', n: -2 }, { k: 'resolver', valor: 18 }] },
+  { id: 'redemoinho-de-saia', nome: 'Redemoinho de Saia', ref: 'Whirlwind', tipo: 'Acao', raridade: 'Incomum', custo: 0, custoX: true, tags: ['Axe'],
+    efeitos: [{ k: 'resolver', valor: 5 }] },
   { id: 'atabaque-de-terreiro', nome: 'Atabaque de Terreiro', ref: 'Inflame', tipo: 'Poder', raridade: 'Incomum', custo: 1, tags: ['Axe'],
     efeitos: [{ k: 'axe', n: 2 }], mais: [{ k: 'axe', n: 3 }] },
 
@@ -119,6 +126,9 @@ const LUXO: Nova[] = [
     efeitos: [{ k: 'resolver', valor: 7, vezes: 2 }], mais: [{ k: 'resolver', valor: 9, vezes: 2 }] },
   { id: 'verba-da-prefeitura', nome: 'Verba da Prefeitura', ref: 'Alignment', tipo: 'Habilidade', raridade: 'Incomum', custo: 0, custoVerba: 60000, tags: ['Verba'],
     efeitos: [{ k: 'energia', n: 2 }, { k: 'comprar', n: 2 }], mais: [{ k: 'energia', n: 3 }, { k: 'comprar', n: 2 }] },
+
+  { id: 'leilao-de-fantasias', nome: 'Leilão de Fantasias', ref: 'custo X do StS (Malaise, Skewer)', tipo: 'Habilidade', raridade: 'Incomum', custo: 0, custoX: true, tags: ['Barracao'],
+    efeitos: [{ k: 'material', n: 5 }] },
 
   // Raras
   { id: 'investidor-anjo', nome: 'Investidor Anjo', ref: 'Royalties', tipo: 'Poder', raridade: 'Rara', custo: 1, tags: ['Verba'],

@@ -90,7 +90,7 @@ const lista: CartaDef[] = [
     nome: 'Riscado do Carnavalesco',
     tipo: 'Acao',
     raridade: 'Gerada',
-    custo: 1,
+    custo: 2,
     tags: ['Barracao'],
     arquetipo: 'Luxo',
     // A Espada Soberana do Regent: nasce na mão com o primeiro Material e cresce com ele (não gasta).
@@ -100,8 +100,8 @@ const lista: CartaDef[] = [
     ],
     retem: true,
     origem: 'Gerada pelo Material',
-    texto: 'Resolve 10, mais 1 por Material. Não gasta o Material. Retém. Nasce na mão no primeiro Material da semana. É a única carta que cresce com o Material.',
-    melhoria: { efeitos: [{ k: 'resolver', valor: 14 }, { k: 'resolverPorMaterial', porFicha: 1, consome: false }], texto: 'Resolve 14, mais 1 por Material. Não gasta o Material. Retém.' },
+    texto: 'Resolve 10 + Material. Retém.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 14 }, { k: 'resolverPorMaterial', porFicha: 1, consome: false }], texto: 'Resolve 14 + Material. Retém.' },
   },
   {
     id: 'puxa-a-ala',
@@ -752,12 +752,14 @@ const lista: CartaDef[] = [
     nome: 'Cansaço',
     tipo: 'Status',
     raridade: 'Status',
-    custo: 0,
+    custo: 1,
     tags: [],
     efeitos: [],
+    jogavel: true,
+    exaure: true,
     fimDeTurnoNaMao: [{ k: 'comunidade', n: -1 }],
     origem: 'Desafio',
-    texto: 'Não pode ser jogada. Se estiver na mão no fim do turno, perde 1 de Comunidade.',
+    texto: 'Fim do turno na mão: −1 de Comunidade. Pague 1 de energia para tirá-la (exaure).',
   },
 ];
 

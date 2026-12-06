@@ -114,6 +114,12 @@ export interface CartaDef {
   retem?: boolean;
   /** Depois de jogada, volta para a mão em vez de ir para o descarte. */
   volta?: boolean;
+  /** Custo X: gasta toda a energia e repete os efeitos X vezes. */
+  custoX?: boolean;
+  /** Repetições extras do custo X (a melhoria costuma dar +1). */
+  xBonus?: number;
+  /** Status que pode ser jogado (pagando o custo) para sair da mão. */
+  jogavel?: boolean;
   /** Efeitos aplicados se a carta ainda estiver na mão no fim do turno (cartas de Status). */
   fimDeTurnoNaMao?: Efeito[];
   /** De onde a carta vem: staff, identidade, enredo, recompensa. */
@@ -122,6 +128,7 @@ export interface CartaDef {
   /** Versão melhorada (id com "+" no fim). Só os campos que mudam. */
   melhoria?: {
     custo?: number;
+    xBonus?: number;
     custoVerba?: number;
     efeitos?: Efeito[];
     exaure?: boolean;

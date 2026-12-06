@@ -80,7 +80,7 @@ export default function Jogo() {
   if (!t) return <TelaInicio onComecar={() => setEscolhendoStaff(true)} />;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[1180px] flex-col px-4 pb-6 sm:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-[1680px] flex-col px-4 pb-6 sm:px-6">
       <BarraTopo t={t} />
       {t.status === 'mapa' && <TelaMapa t={t} onEscolher={(id) => atualizar((s) => escolherNo(s, id))} />}
       {t.status === 'semana' && t.combate && (
@@ -201,6 +201,7 @@ function BarraTopo({ t }: { t: TemporadaState }) {
   const caixa = t.combate && t.status === 'semana' ? t.combate.caixa : t.caixa;
   const frac = comunidade / t.comunidadeMax;
   const [preparoAberto, setPreparoAberto] = useState(false);
+  const [patuasAbertos, setPatuasAbertos] = useState(false);
 
   return (
     <header className="sticky top-0 z-10 -mx-4 mb-4 border-b border-white/10 bg-avenida/85 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
@@ -266,10 +267,20 @@ function BarraTopo({ t }: { t: TemporadaState }) {
                 {p.nome}
                 {p.cargo ? ` (${NOME_CARGO[p.cargo]}, ${p.nivel})` : ''}
               </strong>
-              <span className="text-prata/70"> {p.texto}</span>
+              {patuasAbertos && <span className="text-prata/70"> {p.texto}</span>}
             </li>
           );
         })}
+        <li>
+          <button
+            type="button"
+            onClick={() => setPatuasAbertos((v) => !v)}
+            aria-expanded={patuasAbertos}
+            className="rounded-full border border-paete/50 px-3 py-1 text-xs font-bold text-paete hover:bg-paete/10"
+          >
+            {patuasAbertos ? 'Esconder efeitos' : 'Ver efeitos'}
+          </button>
+        </li>
       </ul>
 
       {preparoAberto && (
@@ -620,9 +631,12 @@ function TelaSemana({
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-display text-3xl font-extrabold leading-none text-white sm:text-4xl">{d.nome}</h2>
-            <span className={`text-sm ${ultimoTurno ? 'font-bold text-rubro' : 'text-prata/75'}`}>
-              Turno {c.turno} de {c.prazo}
-              {ultimoTurno ? ', último turno' : ''}
+            <span
+              className={`rounded-full border-2 px-4 py-1.5 font-display text-lg font-bold ${
+                ultimoTurno ? 'border-rubro bg-rubro text-white' : c.prazo - c.turno === 1 ? 'border-paete text-paete' : 'border-white/30 text-white'
+              }`}
+            >
+              {ultimoTurno ? 'Último turno do prazo' : `Prazo: ${c.prazo - c.turno + 1} turnos (turno ${c.turno} de ${c.prazo})`}
             </span>
           </div>
           <p className="mt-2 max-w-[70ch] text-prata/75">{d.descricao}</p>
@@ -766,7 +780,7 @@ function TelaSemana({
       </div>
 
       {/* Registro */}
-      <aside aria-label="Registro da semana" className="lg:w-[260px]">
+      <aside aria-label="Registro da semana" className="shrink-0 lg:w-[260px]">
         <h3 className="font-display text-sm font-bold text-prata/70">O que aconteceu</h3>
         <ol className="mt-2 flex max-h-[240px] flex-col gap-1 overflow-y-auto text-sm text-prata/80 lg:max-h-[calc(100dvh-160px)]">
           {c.log

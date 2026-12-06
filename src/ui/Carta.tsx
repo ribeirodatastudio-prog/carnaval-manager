@@ -26,7 +26,7 @@ const SELO: Partial<Record<CartaDef['raridade'], { fundo: string; cor: string }>
 
 /** A carta é a peça visual principal do jogo: faixa na cor da família, custo em paetê. */
 export default function Carta({ def, onClick, desabilitada, motivo, atalho, tamanho = 'mao', custoAtual, resolveAgora, onFoco }: Props) {
-  const custo = custoAtual ?? def.custo;
+  const custo: number | string = def.custoX ? 'X' : (custoAtual ?? def.custo);
   const fam = familia(def);
   const grande = tamanho === 'grande';
   const status = def.tipo === 'Status';
@@ -45,12 +45,12 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
       aria-label={`${def.nome}. Custo ${custo}. ${def.texto}${motivo ? ` (${motivo})` : ''}`}
       className={[
         'group relative flex shrink-0 flex-col overflow-hidden rounded-[14px] text-left',
-        'bg-[#f7f5ef] text-[#141a2e] shadow-[0_10px_30px_-12px_rgb(0_0_0/0.7)]',
+        status ? 'bg-[#5a1f2b] text-white ring-2 ring-[#ff6b6b]' : 'bg-[#f7f5ef] text-[#141a2e]',
+        'shadow-[0_10px_30px_-12px_rgb(0_0_0/0.7)]',
         'transition-transform duration-150',
         grande ? 'h-[276px] w-[188px]' : 'h-[232px] w-[150px]',
         onClick && !desabilitada ? 'cursor-pointer hover:-translate-y-3 focus-visible:-translate-y-3' : '',
-        desabilitada ? 'opacity-45 saturate-50' : '',
-        status ? 'bg-[#2b3040] text-prata' : '',
+        desabilitada && !status ? 'opacity-45 saturate-50' : '',
       ].join(' ')}
     >
       {/* Faixa da família */}
@@ -74,10 +74,10 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
       </div>
 
       {/* Custo */}
-      {!status && (
+      {(!status || def.jogavel) && (
         <div className="absolute left-2.5 top-[30px] flex items-center gap-1">
           <span
-            className={`grid h-8 w-8 place-items-center rounded-full border-2 border-[#141a2e] font-display text-[17px] font-bold ${custo > def.custo ? 'bg-rubro text-white' : 'bg-paete text-[#141a2e]'}`}
+            className={`grid h-8 w-8 place-items-center rounded-full border-2 border-[#141a2e] font-display text-[17px] font-bold ${typeof custo === 'number' && custo > def.custo ? 'bg-rubro text-white' : 'bg-paete text-[#141a2e]'}`}
           >
             {custo}
           </span>
@@ -89,10 +89,10 @@ export default function Carta({ def, onClick, desabilitada, motivo, atalho, tama
         </div>
       )}
 
-      <div className={`flex flex-1 flex-col px-3 ${status ? 'pt-3' : 'pt-6'}`}>
+      <div className={`flex flex-1 flex-col px-3 ${status && !def.jogavel ? 'pt-3' : 'pt-6'}`}>
         <h3 className={`font-display font-bold leading-[1.05] ${grande ? 'text-[20px]' : 'text-[16.5px]'}`}>{def.nome}</h3>
-        <p className={`mt-0.5 text-[11.5px] ${status ? 'text-prata/60' : 'text-[#141a2e]/55'}`}>
-          {def.origem === 'Recompensa'
+        <p className={`mt-0.5 text-[11.5px] ${status ? 'text-white/70' : 'text-[#141a2e]/55'}`}>
+          {def.origem.startsWith('Recompensa')
             ? NOME_TIPO[def.tipo]
             : def.tipo === 'Poder' || def.tipo === 'Status'
               ? `${NOME_TIPO[def.tipo]} de ${def.origem}`

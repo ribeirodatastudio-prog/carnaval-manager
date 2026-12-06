@@ -74,7 +74,7 @@ export const GLOSSARIO: Record<string, string> = {
   'Proteção': 'Segura o estrago do desafio neste turno. Some no início do seu próximo turno.',
   'Axé': 'Cada ponto soma +1 em toda carta que Resolve, até o fim da semana. Funciona com qualquer carta que Resolve.',
   'Cadência': 'Cada ponto soma +1 nas cartas de Bateria que Resolvem, até o fim da semana.',
-  Material: 'Fichas do barracão. Ficam até o fim da semana. O primeiro Material da semana coloca o Riscado do Carnavalesco na mão; o Riscado e o Abre-Alas resolvem mais quanto mais Material houver, sem gastar.',
+  Material: 'Fichas do barracão. Ficam até o fim da semana. O primeiro Material da semana coloca o Riscado do Carnavalesco na mão. Só o Riscado resolve mais quanto mais Material houver (sem gastar).',
   Firmeza: 'Cada ponto soma +1 em toda Proteção dada por carta, até o fim da semana.',
   'Empolgação': 'No fim de cada turno, a quadra empolgada resolve sozinha o valor da Empolgação, e depois ela cai 1.',
   Poder: 'Fica ativo até o fim da semana. Sai do baralho da semana depois de jogado.',
