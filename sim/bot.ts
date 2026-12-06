@@ -1,3 +1,4 @@
+import { carta } from '../src/content/cartas';
 import { estragoPrevisto, jogarCarta, podeJogar } from '../src/engine/combate';
 import type { CombateState } from '../src/engine/tipos';
 
@@ -6,6 +7,13 @@ import type { CombateState } from '../src/engine/tipos';
  * e joga a que mais melhora a avaliação. Encerra o turno quando nada melhora.
  * Não é um jogador ótimo; serve para comparar cartas e desafios entre si.
  */
+/** Material só vale se o baralho tiver alguma carta que transforma Material em Resolução. */
+function temPagamentoDeMaterial(s: CombateState): boolean {
+  return [...s.mao, ...s.compra, ...s.descarte].some((c) =>
+    carta(c.defId).efeitos.some((e) => e.k === 'resolverPorMaterial'),
+  );
+}
+
 export function avaliar(s: CombateState): number {
   if (s.status === 'vitoria') return 1_000_000 + s.comunidade * 10;
   if (s.status === 'demitido') return -1_000_000;
@@ -15,7 +23,7 @@ export function avaliar(s: CombateState): number {
     Math.min(s.protecao, estragoPrevisto(s)) * 1.1 +
     s.axe * 4 +
     s.cadencia * 2.5 +
-    s.material * 3.5 +
+    (temPagamentoDeMaterial(s) ? s.material * 3.5 : 0) +
     empolgacaoFutura(s.empolgacao, turnosRestantes) +
     (s.porTurno.axe * 8 + s.porTurno.material * 4 + s.porTurno.empolgacao * 3 + s.porTurno.protecao * 3) *
       Math.min(turnosRestantes, 4) +
@@ -32,14 +40,30 @@ function empolgacaoFutura(e: number, turnos: number): number {
   return total;
 }
 
-/** Devolve o uid da melhor carta, ou null para encerrar o turno. */
-export function escolherJogada(s: CombateState): string | null {
-  const atual = avaliar(s);
-  let melhor: { uid: string; ganho: number } | null = null;
-  for (const c of s.mao) {
-    if (!podeJogar(s, c.uid).ok) continue;
-    const ganho = avaliar(jogarCarta(s, c.uid)) - atual;
-    if (ganho > 0 && (!melhor || ganho > melhor.ganho)) melhor = { uid: c.uid, ganho };
-  }
-  return melhor?.uid ?? null;
+/**
+ * Planeja o turno inteiro: testa sequências de jogadas (busca em profundidade com limite de estados)
+ * e devolve a primeira carta da melhor sequência, ou null para encerrar o turno.
+ * Assim o bot joga a preparação antes do finalizador (Material antes do Riscado,
+ * cartas de Bateria antes da Chamada da Bateria).
+ */
+export function escolherJogada(s: CombateState, limite = 400): string | null {
+  let estados = 0;
+  let melhor = { valor: avaliar(s), primeira: null as string | null };
+
+  const buscar = (atual: CombateState, primeira: string | null) => {
+    const v = avaliar(atual);
+    if (v > melhor.valor) melhor = { valor: v, primeira };
+    if (atual.status !== 'emCurso' || estados >= limite) return;
+    const vistos = new Set<string>();
+    for (const c of atual.mao) {
+      if (vistos.has(c.defId)) continue; // cópias iguais dão o mesmo resultado
+      vistos.add(c.defId);
+      if (!podeJogar(atual, c.uid).ok) continue;
+      estados++;
+      buscar(jogarCarta(atual, c.uid), primeira ?? c.uid);
+      if (estados >= limite) return;
+    }
+  };
+  buscar(s, null);
+  return melhor.primeira;
 }

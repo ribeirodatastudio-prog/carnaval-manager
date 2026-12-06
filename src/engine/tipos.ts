@@ -28,7 +28,8 @@ export const QUESITOS: readonly Quesito[] = [
 /** Famílias de carta. Usadas por condições e por Cadência. */
 export type Tag = 'Bateria' | 'Barracao' | 'Comunidade' | 'Canto' | 'Axe' | 'Verba' | 'Harmonia';
 
-export type Raridade = 'Inicial' | 'Comum' | 'Incomum' | 'Rara' | 'Status';
+/** Gerada: cartas criadas por outras cartas durante a semana (ex.: Atabaque). Não aparecem em recompensas. */
+export type Raridade = 'Inicial' | 'Comum' | 'Incomum' | 'Rara' | 'Status' | 'Gerada';
 
 /** Ação some no descarte; Poder fica ativo até o fim da semana e sai do baralho da semana; Status entope a mão. */
 export type TipoCarta = 'Acao' | 'Habilidade' | 'Poder' | 'Status';
@@ -47,6 +48,8 @@ export type Efeito =
   /** Multiplica a Empolgação atual. */
   | { k: 'multiplicarEmpolgacao'; fator: number }
   | { k: 'resolverPorBateriaNoTurno'; porCarta: number }
+  /** Resolve uma fração da Empolgação atual, sem gastá-la. */
+  | { k: 'resolverPorEmpolgacao'; fator: number }
   | { k: 'protecao'; valor: number }
   | { k: 'comprar'; n: number }
   | { k: 'energia'; n: number }
@@ -58,7 +61,9 @@ export type Efeito =
   | { k: 'comunidade'; n: number }
   /** Efeito de Poder: repete no início de cada turno. */
   | { k: 'porTurno'; recurso: RecursoPorTurno; n: number }
-  | { k: 'se'; cond: Condicao; entao: Efeito[] };
+  | { k: 'se'; cond: Condicao; entao: Efeito[] }
+  /** Coloca n cópias de uma carta na mão (ou no descarte, se a mão estiver cheia). */
+  | { k: 'criarCarta'; id: string; n: number };
 
 export interface CartaDef {
   id: string;
@@ -78,6 +83,14 @@ export interface CartaDef {
   /** De onde a carta vem: staff, identidade, enredo, recompensa. */
   origem: string;
   texto: string;
+  /** Versão melhorada (id com "+" no fim). Só os campos que mudam. */
+  melhoria?: {
+    custo?: number;
+    custoVerba?: number;
+    efeitos?: Efeito[];
+    exaure?: boolean;
+    texto: string;
+  };
 }
 
 export type AcaoDesafio =
@@ -188,6 +201,7 @@ export interface StaffPerfil {
 export interface EscolaDef {
   id: string;
   nome: string;
+  divisao: 'Grupo Especial' | 'Série Ouro' | 'Série Prata' | 'Série Bronze';
   bandeira: string;
   corPrincipal: string;
   corSecundaria: string;

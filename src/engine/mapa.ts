@@ -41,7 +41,7 @@ const SEM_REPETIR: readonly TipoNo[] = ['Crise', 'Fornecedores', 'Folga'];
 
 const idNo = (linha: number, coluna: number) => `${linha}-${coluna}`;
 
-export function gerarMapa(rngInicial: number): { mapa: Mapa; rng: number } {
+export function gerarMapa(rngInicial: number, linhasDeCrise: readonly number[] = []): { mapa: Mapa; rng: number } {
   let rng = rngInicial;
   const arestas = new Set<string>(); // "l-c>l2-c2"
   const existe = new Set<string>();
@@ -88,12 +88,16 @@ export function gerarMapa(rngInicial: number): { mapa: Mapa; rng: number } {
     .sort((a, b) => a.linha - b.linha || a.coluna - b.coluna);
   for (const n of ordenados) {
     if (n.linha === 0) n.tipo = 'Comum';
+    else if (linhasDeCrise.includes(n.linha)) n.tipo = 'Crise';
     else if (n.linha === LINHA_PATROCINIO) n.tipo = 'Patrocinio';
     else if (n.linha === LINHA_FOLGA) n.tipo = 'Folga';
     else {
       const tiposPais = pais(n.id).map((p) => p.tipo);
       const validos = PESOS.filter(
-        (p) => n.linha >= p.desde && !(SEM_REPETIR.includes(p.tipo) && tiposPais.includes(p.tipo)),
+        (p) =>
+          n.linha >= p.desde &&
+          !(SEM_REPETIR.includes(p.tipo) && tiposPais.includes(p.tipo)) &&
+          !(p.tipo === 'Crise' && linhasDeCrise.includes(n.linha + 1)),
       );
       const total = validos.reduce((t, p) => t + p.peso, 0);
       const r = inteiro(rng, 0, total - 1);

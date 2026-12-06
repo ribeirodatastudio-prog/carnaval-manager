@@ -97,7 +97,7 @@ describe('cartas', () => {
     let s = comMao(['mutirao-da-comunidade', 'riscado-do-carnavalesco']);
     s = jogarCarta(s, 't0');
     expect(s.material).toBe(3);
-    expect(s.comunidade).toBe(73);
+    expect(s.comunidade).toBe(75);
     s = jogarCarta(s, 't1');
     expect(s.problema).toBe(40 - 4 - 15);
     expect(s.material).toBe(0);
@@ -133,7 +133,29 @@ describe('cartas', () => {
   });
 
   it('não deixa um custo em Comunidade zerar a escola', () => {
-    expect(podeJogar(comMao(['mutirao-da-comunidade'], { comunidade: 2 }), 't0').ok).toBe(false);
+    expect(podeJogar(comMao(['virada-de-madrugada'], { comunidade: 2 }), 't0').ok).toBe(false);
+  });
+});
+
+describe('cartas novas e melhorias', () => {
+  it('Toque de Atabaque coloca 3 Atabaques de custo 0 na mão', () => {
+    let s = comMao(['toque-de-atabaque', 'chamada-da-bateria']);
+    s = jogarCarta(s, 't0');
+    const atabaques = s.mao.filter((c) => c.defId === 'atabaque');
+    expect(atabaques).toHaveLength(3);
+    for (const a of atabaques) s = jogarCarta(s, a.uid);
+    expect(s.energia).toBe(2);
+    expect(s.problema).toBe(40 - 9);
+    expect(s.exaustas.filter((c) => c.defId === 'atabaque')).toHaveLength(3);
+    s = jogarCarta(s, 't1');
+    expect(s.problema).toBe(31 - 5 * 4);
+  });
+
+  it('a versão + de uma carta usa os números melhorados', () => {
+    const s = jogarCarta(comMao(['ensaio-de-quadra+']), 't0');
+    expect(s.problema).toBe(31);
+    expect(carta('velha-guarda+').custo).toBe(0);
+    expect(carta('ensaio-de-quadra+').nome).toBe('Ensaio de Quadra+');
   });
 });
 

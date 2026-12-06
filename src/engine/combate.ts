@@ -294,6 +294,9 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
       reduzirProblema(s, fichas * e.porFicha);
       break;
     }
+    case 'resolverPorEmpolgacao':
+      reduzirProblema(s, Math.floor(s.empolgacao * e.fator) + resolucaoBase(s, def));
+      break;
     case 'multiplicarEmpolgacao':
       s.empolgacao = Math.floor(s.empolgacao * e.fator);
       break;
@@ -330,6 +333,13 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
     case 'se':
       if (condicaoAtende(s, e.cond)) aplicarEfeitos(s, def, e.entao);
       break;
+    case 'criarCarta':
+      for (let i = 0; i < e.n; i++) {
+        const inst = { uid: `c${s.proximoUid++}`, defId: e.id };
+        if (s.mao.length < MAO_MAXIMA) s.mao.push(inst);
+        else s.descarte.push(inst);
+      }
+      break;
   }
 }
 
@@ -343,7 +353,7 @@ function aplicarEfeito(s: CombateState, def: CartaDef, e: Efeito): void {
  * `base` é o mesmo cálculo num turno zerado, para a tela saber se o valor subiu.
  */
 export function previaResolucao(s: CombateState, def: CartaDef): { agora: number; base: number } | null {
-  const calcular = (axe: number, cadencia: number, material: number, bateria: number) => {
+  const calcular = (axe: number, cadencia: number, material: number, bateria: number, empolgacao: number) => {
     const bonus = axe + (def.tags.includes('Bateria') ? cadencia : 0);
     let total = 0;
     let tem = false;
@@ -356,6 +366,9 @@ export function previaResolucao(s: CombateState, def: CartaDef): { agora: number
         total += fichas * e.porFicha;
         if (e.consome) fichas = 0;
         tem = true;
+      } else if (e.k === 'resolverPorEmpolgacao') {
+        total += Math.floor(empolgacao * e.fator) + bonus;
+        tem = true;
       } else if (e.k === 'resolverPorBateriaNoTurno') {
         total += (bateria + (def.tags.includes('Bateria') ? 1 : 0)) * e.porCarta + bonus;
         tem = true;
@@ -363,9 +376,9 @@ export function previaResolucao(s: CombateState, def: CartaDef): { agora: number
     }
     return tem ? total : null;
   };
-  const agora = calcular(s.axe, s.cadencia, s.material, s.jogadasNoTurno.Bateria ?? 0);
+  const agora = calcular(s.axe, s.cadencia, s.material, s.jogadasNoTurno.Bateria ?? 0, s.empolgacao);
   if (agora === null) return null;
-  return { agora, base: calcular(0, 0, 0, 0)! };
+  return { agora, base: calcular(0, 0, 0, 0, 0)! };
 }
 
 // ---------------------------------------------------------------------------

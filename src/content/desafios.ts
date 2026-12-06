@@ -96,10 +96,10 @@ const lista: DesafioDef[] = [
     prazo: 6,
     quesitos: ['AlegoriasAderecos', 'Fantasia'],
     padrao: [
-      [{ k: 'estrago', valor: 9 }],
-      [{ k: 'cansaco', n: 2 }, { k: 'estrago', valor: 5 }],
-      [{ k: 'estrago', valor: 13 }],
-      [{ k: 'trava', tag: 'Barracao', n: 1 }, { k: 'estrago', valor: 6 }],
+      [{ k: 'estrago', valor: 11 }],
+      [{ k: 'cansaco', n: 2 }, { k: 'estrago', valor: 7 }],
+      [{ k: 'estrago', valor: 15 }],
+      [{ k: 'trava', tag: 'Barracao', n: 1 }, { k: 'estrago', valor: 8 }],
     ],
   },
   {
@@ -110,7 +110,7 @@ const lista: DesafioDef[] = [
     problema: 82,
     prazo: 6,
     quesitos: ['Bateria'],
-    padrao: [[{ k: 'pressao', n: 2 }], [{ k: 'estrago', valor: 5, vezes: 2 }], [{ k: 'estrago', valor: 10 }]],
+    padrao: [[{ k: 'pressao', n: 2 }], [{ k: 'estrago', valor: 7, vezes: 2 }], [{ k: 'estrago', valor: 12 }]],
   },
 
   // ---------- Chefe do Ato 1 ----------
@@ -120,7 +120,7 @@ const lista: DesafioDef[] = [
     descricao:
       'Noite da final na quadra lotada. As parcerias rivais trouxeram torcida, e a escola precisa sair com um samba que a comunidade abrace.',
     tipo: 'Chefe',
-    problema: 140,
+    problema: 170,
     prazo: 7,
     quesitos: ['SambaEnredo', 'Harmonia'],
     padrao: [

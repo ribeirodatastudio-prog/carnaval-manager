@@ -110,6 +110,15 @@ describe('mapa', () => {
     }
   });
 
+  it('no Grupo Especial a linha 6 é toda de crise obrigatória', () => {
+    for (let i = 0; i < 20; i++) {
+      const { mapa } = novaTemporada(PORTELA, `asc-${i}`, AFRO);
+      const linha6 = Object.values(mapa.nos).filter((n) => n.linha === 6);
+      expect(linha6.length).toBeGreaterThan(0);
+      for (const n of linha6) expect(n.tipo).toBe('Crise');
+    }
+  });
+
   it('crise, fornecedores e folga não se repetem em sequência', () => {
     for (let i = 0; i < 30; i++) {
       const { mapa } = novaTemporada(PORTELA, `seq-${i}`, AFRO);
@@ -140,7 +149,7 @@ describe('nós sem combate', () => {
 
   it('folga: descansar recupera 30% da Comunidade; ensaiar dá Preparo em tudo', () => {
     const d = escolherFolga({ ...base, status: 'folga', comunidade: 30 }, 'descansar');
-    expect(d.comunidade).toBe(30 + Math.round(75 * 0.3));
+    expect(d.comunidade).toBe(30 + Math.round(PORTELA.comunidadeMax * 0.3));
     const e = escolherFolga({ ...base, status: 'folga' }, 'ensaiar');
     expect(Object.values(e.preparo).every((v) => v === 4)).toBe(true);
   });
@@ -165,6 +174,14 @@ describe('nós sem combate', () => {
     expect(sairDosFornecedores(t).status).toBe('mapa');
   });
 
+  it('folga: melhorar troca a carta pela versão + e não deixa melhorar duas vezes', () => {
+    const i = base.baralho.indexOf('paradinha');
+    const t = escolherFolga({ ...base, status: 'folga' }, { melhorar: i });
+    expect(t.baralho[i]).toBe('paradinha+');
+    expect(() => escolherFolga({ ...t, status: 'folga' }, { melhorar: i })).toThrow();
+    expect(podeDispensar({ ...t, status: 'fornecedores', loja: { cartas: [], patua: null, precoDispensa: 1, dispensou: false } }, i)).toBe(false);
+  });
+
   it('o carnavalesco de barracão traz Riscado e Mutirão', () => {
     const t = novaTemporada(PORTELA, 'barracao', BARRACAO);
     expect(t.baralho).toContain('riscado-do-carnavalesco');
@@ -178,8 +195,9 @@ describe('chefe', () => {
     for (let i = 0; i < 40; i++) {
       const t0 = novaTemporada(PORTELA, `chefe-${i}`, AFRO);
       const antes = Object.values(t0.mapa.nos).find((n) => n.proximos.includes(t0.mapa.chefeId))!;
+      const forte = [...t0.baralho, 'ensaio-de-quadra+', 'ensaio-de-quadra+', 'ensaio-de-quadra+', 'gerador-do-barracao'];
       const t = jogarSemana(
-        escolherNo({ ...t0, posicao: antes.id, comunidade: 300, comunidadeMax: 300 }, t0.mapa.chefeId),
+        escolherNo({ ...t0, baralho: forte, posicao: antes.id, comunidade: 900, comunidadeMax: 900 }, t0.mapa.chefeId),
       );
       if (t.status !== 'recompensa') continue;
       expect(escolherRecompensa(t, null).status).toBe('fimDeAto');

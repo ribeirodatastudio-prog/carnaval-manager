@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { carta } from '@/content/cartas';
+import { carta, podeMelhorar } from '@/content/cartas';
 import { desafio } from '@/content/desafios';
 import { PORTELA } from '@/content/escolas';
 import { evento } from '@/content/eventos';
@@ -33,10 +33,11 @@ import {
   sairDosFornecedores,
   sinergias,
   type CombateState,
+  type EscolhaFolga,
   type TemporadaState,
 } from '@/engine';
 import Carta from './Carta';
-import MapaDoAto, { ESTILO_NO } from './Mapa';
+import { ESTILO_NO, Trilha } from './Mapa';
 import { descreverAcao, dinheiro, GLOSSARIO, NOME_QUESITO, palavrasChave } from './texto';
 
 export default function Jogo() {
@@ -277,54 +278,45 @@ function BarraTopo({ t }: { t: TemporadaState }) {
 
 function TelaMapa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id: string) => void }) {
   const opcoes = proximosNos(t.mapa, t.posicao);
+  const linhaAtual = t.posicao ? t.mapa.nos[t.posicao].linha : -1;
+  const faltam = LINHAS - linhaAtual;
+  const vemFinal = opcoes.some((n) => n.tipo === 'Chefe');
   return (
-    <main className="flex flex-1 flex-col gap-6 py-2 lg:flex-row lg:items-start">
-      <section aria-label="Mapa do ato" className="flex justify-center lg:flex-1">
-        <MapaDoAto mapa={t.mapa} posicao={t.posicao} visitados={t.visitados} onEscolher={onEscolher} />
-      </section>
-      <section aria-label="Próxima semana" className="lg:w-[380px]">
-        {t.aviso && <p className="mb-4 rounded-2xl border border-folha/50 bg-folha/10 p-3 text-sm text-white">{t.aviso}</p>}
-        <h2 className="font-display text-3xl font-bold leading-tight text-white">Para onde a escola vai nesta semana?</h2>
-        <p className="mt-2 text-sm text-prata/75">
-          Suba o mapa até a final do samba. Toda semana entram {dinheiro(receitaSemanal(t))} de receita.
-        </p>
-        <div className="mt-5 flex flex-col gap-3">
-          {opcoes.map((n) => {
-            const e = ESTILO_NO[n.tipo];
-            return (
-              <button
-                key={n.id}
-                type="button"
-                onClick={() => onEscolher(n.id)}
-                className="flex items-start gap-3 rounded-2xl border border-white/15 bg-white/[0.04] p-4 text-left hover:border-paete"
+    <main className="flex flex-1 flex-col py-4">
+      {t.aviso && <p className="mb-5 max-w-[70ch] rounded-2xl border border-folha/50 bg-folha/10 p-3 text-sm text-white">{t.aviso}</p>}
+      <Trilha tipos={t.visitados.map((id) => t.mapa.nos[id].tipo)} />
+      <h2 className="mt-5 font-display text-[clamp(30px,4.5vw,46px)] font-extrabold leading-[1.04] text-white">
+        {vemFinal ? 'Chegou a noite da final do samba' : 'O que aparece no caminho desta semana?'}
+      </h2>
+      <p className="mt-2 max-w-[66ch] text-prata/80">
+        {vemFinal
+          ? 'Não tem mais volta: a quadra está lotada e as parcerias rivais trouxeram torcida.'
+          : `O carnaval é imprevisível: você só vê o que está logo à frente. Faltam ${faltam} semanas até a final. Toda semana entram ${dinheiro(receitaSemanal(t))} de receita.`}
+      </p>
+      <div className="mt-7 grid gap-4 md:grid-cols-3">
+        {opcoes.map((n) => {
+          const e = ESTILO_NO[n.tipo];
+          return (
+            <button
+              key={n.id}
+              type="button"
+              onClick={() => onEscolher(n.id)}
+              className="flex flex-col rounded-3xl border bg-white/[0.04] p-5 text-left transition-colors hover:bg-white/[0.07]"
+              style={{ borderColor: e.cor }}
+            >
+              <span
+                className="grid h-11 w-fit min-w-11 place-items-center rounded-full px-2 font-display text-base font-bold text-avenida"
+                style={{ background: e.cor }}
+                aria-hidden
               >
-                <span
-                  className="grid h-9 min-w-9 shrink-0 place-items-center rounded-full px-1 font-display text-sm font-bold text-avenida"
-                  style={{ background: e.cor }}
-                  aria-hidden
-                >
-                  {e.sigla}
-                </span>
-                <span>
-                  <span className="block font-display text-lg font-bold text-white">{e.nome}</span>
-                  <span className="block text-sm text-prata/80">{e.descricao}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        <details className="mt-6 text-sm text-prata/75">
-          <summary className="cursor-pointer text-prata">Legenda do mapa</summary>
-          <ul className="mt-2 space-y-1.5">
-            {Object.entries(ESTILO_NO).map(([tipo, e]) => (
-              <li key={tipo} className="flex items-center gap-2">
-                <span className="inline-block h-3 w-3 rounded-full" style={{ background: e.cor }} />
-                <strong className="text-white">{e.sigla}</strong> {e.nome}
-              </li>
-            ))}
-          </ul>
-        </details>
-      </section>
+                {e.sigla}
+              </span>
+              <span className="mt-3 font-display text-2xl font-bold text-white">{e.nome}</span>
+              <span className="mt-1 text-prata/80">{e.descricao}</span>
+            </button>
+          );
+        })}
+      </div>
     </main>
   );
 }
@@ -366,15 +358,40 @@ function TelaEvento({ t, onEscolher }: { t: TemporadaState; onEscolher: (i: numb
 // Folga
 // ---------------------------------------------------------------------------
 
-function TelaFolga({ t, onEscolher }: { t: TemporadaState; onEscolher: (e: 'descansar' | 'ensaiar') => void }) {
+function TelaFolga({ t, onEscolher }: { t: TemporadaState; onEscolher: (e: EscolhaFolga) => void }) {
   const cura = Math.min(Math.round(t.comunidadeMax * FOLGA_CURA), t.comunidadeMax - t.comunidade);
+  const [melhorando, setMelhorando] = useState(false);
+  if (melhorando) {
+    return (
+      <main className="flex flex-1 flex-col py-6">
+        <h2 className="font-display text-[clamp(28px,4vw,42px)] font-extrabold leading-[1.04] text-white">
+          Qual carta a escola vai aperfeiçoar?
+        </h2>
+        <p className="mt-2 text-prata/80">Passe o mouse para comparar. A carta melhorada fica com um + no nome até o fim da temporada.</p>
+        <div className="mt-6 flex flex-wrap gap-4">
+          {t.baralho.map((id, i) =>
+            podeMelhorar(id) ? (
+              <CartaComMelhoria key={`${id}-${i}`} id={id} onClick={() => onEscolher({ melhorar: i })} />
+            ) : null,
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={() => setMelhorando(false)}
+          className="mt-6 self-start rounded-full border border-white/25 px-5 py-2.5 hover:border-paete"
+        >
+          Voltar
+        </button>
+      </main>
+    );
+  }
   return (
     <main className="flex flex-1 flex-col justify-center py-8">
       <p className="text-sm text-[#3fb6b0]">Folga</p>
       <h2 className="mt-1 font-display text-[clamp(30px,5vw,48px)] font-extrabold leading-[1.02] text-white">
         Domingo sem compromisso na quadra
       </h2>
-      <div className="mt-8 grid max-w-[820px] gap-4 md:grid-cols-2">
+      <div className="mt-8 grid max-w-[1000px] gap-4 md:grid-cols-3">
         <button
           type="button"
           onClick={() => onEscolher('descansar')}
@@ -385,15 +402,29 @@ function TelaFolga({ t, onEscolher }: { t: TemporadaState; onEscolher: (e: 'desc
         </button>
         <button
           type="button"
+          onClick={() => setMelhorando(true)}
+          className="flex flex-col rounded-2xl border border-paete/60 bg-paete/[0.07] p-5 text-left hover:border-paete"
+        >
+          <span className="font-display text-xl font-bold text-white">Melhorar uma carta</span>
+          <span className="mt-2 text-prata/85">Um ensaio de aperfeiçoamento: escolha uma carta do baralho para virar a versão +.</span>
+        </button>
+        <button
+          type="button"
           onClick={() => onEscolher('ensaiar')}
           className="flex flex-col rounded-2xl border border-white/15 bg-white/[0.04] p-5 text-left hover:border-paete"
         >
           <span className="font-display text-xl font-bold text-white">Ensaio geral</span>
-          <span className="mt-2 text-prata/85">+{FOLGA_ENSAIO} de Preparo em todos os quesitos. A Comunidade não descansa.</span>
+          <span className="mt-2 text-prata/85">+{FOLGA_ENSAIO} de Preparo em todos os quesitos para o desfile.</span>
         </button>
       </div>
     </main>
   );
+}
+
+/** Mostra a carta e, no foco, a versão melhorada. */
+function CartaComMelhoria({ id, onClick }: { id: string; onClick: () => void }) {
+  const [foco, setFoco] = useState(false);
+  return <Carta def={carta(foco ? `${id}+` : id)} onClick={onClick} onFoco={setFoco} />;
 }
 
 // ---------------------------------------------------------------------------

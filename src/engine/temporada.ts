@@ -1,7 +1,8 @@
-import { carta } from '../content/cartas';
+import { carta, podeMelhorar } from '../content/cartas';
 import { CHEFE_ATO_1, CRISES, DESAFIOS_COMUNS, desafio } from '../content/desafios';
 import { evento, LISTA_EVENTOS } from '../content/eventos';
 import { PATUAS_TEMPORADA, patua } from '../content/patuas';
+import { DIVISOES } from '../content/divisoes';
 import { staff } from '../content/staff';
 import { aplicarAcao, iniciarCombate, type AcaoCombate } from './combate';
 import { gerarMapa, proximosNos, type Mapa } from './mapa';
@@ -113,7 +114,7 @@ export function novaTemporada(escola: EscolaDef, semente: string, carnavalescoId
   if (!escola.carnavalescos.includes(carnavalescoId)) throw new Error('Carnavalesco não disponível para a escola.');
   const staffIds = [...escola.staffFixo, carnavalescoId];
   const preparo = Object.fromEntries(QUESITOS.map((q) => [q, 0])) as Record<Quesito, number>;
-  const m = gerarMapa(gerarSemente(semente));
+  const m = gerarMapa(gerarSemente(semente), DIVISOES[escola.divisao].linhasDeCrise);
   return {
     semente,
     rng: m.rng,
@@ -390,12 +391,18 @@ export function escolherOpcaoEvento(estado: TemporadaState, indice: number): Tem
 // Folga
 // ---------------------------------------------------------------------------
 
-export type EscolhaFolga = 'descansar' | 'ensaiar';
+/** Descansar, fazer ensaio geral ou melhorar uma carta do baralho (pelo índice). */
+export type EscolhaFolga = 'descansar' | 'ensaiar' | { melhorar: number };
 
 export function escolherFolga(estado: TemporadaState, escolha: EscolhaFolga): TemporadaState {
   if (estado.status !== 'folga') throw new Error('Não é dia de folga.');
   const t = structuredClone(estado);
-  if (escolha === 'descansar') {
+  if (typeof escolha === 'object') {
+    const id = t.baralho[escolha.melhorar];
+    if (!id || !podeMelhorar(id)) throw new Error('Essa carta não pode ser melhorada.');
+    t.baralho[escolha.melhorar] = `${id}+`;
+    t.aviso = `Ensaio de aperfeiçoamento: ${carta(id).nome} virou ${carta(`${id}+`).nome}.`;
+  } else if (escolha === 'descansar') {
     const cura = Math.round(t.comunidadeMax * FOLGA_CURA);
     t.comunidade = Math.min(t.comunidadeMax, t.comunidade + cura);
     t.aviso = `A escola descansou: +${cura} de Comunidade.`;
@@ -464,7 +471,7 @@ export function podeDispensar(t: TemporadaState, indiceBaralho: number): boolean
   const id = t.baralho[indiceBaralho];
   if (!id || !t.loja || t.loja.dispensou || t.loja.precoDispensa > t.caixa) return false;
   const doStaff = t.staff.flatMap((s) => staff(s).cartas);
-  return !doStaff.includes(id);
+  return !doStaff.includes(id.replace(/\+$/, ''));
 }
 
 export function dispensarCarta(estado: TemporadaState, indiceBaralho: number): TemporadaState {

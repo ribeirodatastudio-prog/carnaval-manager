@@ -23,6 +23,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'resolver', valor: 6 }],
     origem: 'Identidade',
     texto: 'Resolve 6.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 9 }], texto: 'Resolve 9.' },
   },
   {
     id: 'jogo-de-cintura',
@@ -34,6 +35,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'protecao', valor: 5 }],
     origem: 'Identidade',
     texto: 'Proteção 5.',
+    melhoria: { efeitos: [{ k: 'protecao', valor: 8 }], texto: 'Proteção 8.' },
   },
   {
     id: 'mutirao-da-comunidade',
@@ -44,10 +46,11 @@ const lista: CartaDef[] = [
     tags: ['Comunidade', 'Barracao'],
     efeitos: [
       { k: 'material', n: 3 },
-      { k: 'comunidade', n: -2 },
+      { k: 'comprar', n: 1 },
     ],
     origem: 'Carnavalesco',
-    texto: 'Ganha 3 Material. Custa 2 de Comunidade.',
+    texto: 'Ganha 3 Material. Compra 1 carta.',
+    melhoria: { efeitos: [{ k: 'material', n: 4 }, { k: 'comprar', n: 1 }], texto: 'Ganha 4 Material. Compra 1 carta.' },
   },
 
   // ---------- Staff (baralho inicial) ----------
@@ -64,6 +67,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Mestre de Bateria',
     texto: 'Resolve 6. Se outra carta de Bateria já foi jogada neste turno, ganha 1 Cadência.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 8 }, { k: 'se', cond: { k: 'tagJogadaNoTurno', tag: 'Bateria', minimo: 2 }, entao: [{ k: 'cadencia', n: 1 }] }], texto: 'Resolve 8. Se outra carta de Bateria já foi jogada neste turno, ganha 1 Cadência.' },
   },
   {
     id: 'chamada-do-interprete',
@@ -78,6 +82,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Intérprete',
     texto: 'Ganha 3 Empolgação. Compra 1 carta.',
+    melhoria: { efeitos: [{ k: 'empolgacao', n: 5 }, { k: 'comprar', n: 1 }], texto: 'Ganha 5 Empolgação. Compra 1 carta.' },
   },
   {
     id: 'riscado-do-carnavalesco',
@@ -92,6 +97,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Carnavalesco',
     texto: 'Resolve 4, mais 5 por ficha de Material. Consome o Material.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 7 }, { k: 'resolverPorMaterial', porFicha: 5, consome: true }], texto: 'Resolve 7, mais 5 por ficha de Material. Consome o Material.' },
   },
   {
     id: 'puxa-a-ala',
@@ -106,6 +112,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Diretor de Harmonia',
     texto: 'Resolve 4. Proteção 4.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 6 }, { k: 'protecao', valor: 6 }], texto: 'Resolve 6. Proteção 6.' },
   },
 
   {
@@ -121,6 +128,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Carnavalesco',
     texto: 'Resolve 5. Ganha 1 Axé.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 7 }, { k: 'axe', n: 1 }], texto: 'Resolve 7. Ganha 1 Axé.' },
   },
 
   // ---------- Bateria / Cadência ----------
@@ -137,6 +145,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Resolve 4. Ganha 1 Cadência.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 4 }, { k: 'cadencia', n: 2 }], texto: 'Resolve 4. Ganha 2 Cadência.' },
   },
   {
     id: 'virada-de-caixa',
@@ -148,6 +157,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'resolver', valor: 3 }],
     origem: 'Recompensa',
     texto: 'Resolve 3.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 5 }], texto: 'Resolve 5.' },
   },
   {
     id: 'tamborim-afiado',
@@ -162,6 +172,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Resolve 3. Compra 1 carta.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 5 }, { k: 'comprar', n: 1 }], texto: 'Resolve 5. Compra 1 carta.' },
   },
   {
     id: 'chamada-da-bateria',
@@ -173,6 +184,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'resolverPorBateriaNoTurno', porCarta: 4 }],
     origem: 'Recompensa',
     texto: 'Resolve 4 para cada carta de Bateria jogada neste turno, contando esta.',
+    melhoria: { efeitos: [{ k: 'resolverPorBateriaNoTurno', porCarta: 5 }], texto: 'Resolve 5 para cada carta de Bateria jogada neste turno, contando esta.' },
   },
   {
     id: 'ritmo-no-sangue',
@@ -187,6 +199,75 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Poder. Resolve 4. Ganha 2 Cadência.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 4 }, { k: 'cadencia', n: 3 }], texto: 'Poder. Resolve 4. Ganha 3 Cadência.' },
+  },
+
+  // ---------- Bateria: Atabaques (como as adagas da Silent) ----------
+  {
+    id: 'atabaque',
+    nome: 'Atabaque',
+    tipo: 'Acao',
+    raridade: 'Gerada',
+    custo: 0,
+    tags: ['Bateria'],
+    efeitos: [{ k: 'resolver', valor: 3 }],
+    exaure: true,
+    origem: 'Gerada',
+    texto: 'Resolve 3. Exaure.',
+  },
+  {
+    id: 'toque-de-atabaque',
+    nome: 'Toque de Atabaque',
+    tipo: 'Habilidade',
+    raridade: 'Incomum',
+    custo: 1,
+    tags: ['Bateria'],
+    efeitos: [{ k: 'criarCarta', id: 'atabaque', n: 3 }],
+    origem: 'Recompensa',
+    texto: 'Coloca 3 Atabaques na sua mão.',
+    melhoria: { efeitos: [{ k: 'criarCarta', id: 'atabaque', n: 4 }], texto: 'Coloca 4 Atabaques na sua mão.' },
+  },
+  {
+    id: 'agogo',
+    nome: 'Agogô',
+    tipo: 'Acao',
+    raridade: 'Comum',
+    custo: 1,
+    tags: ['Bateria'],
+    efeitos: [
+      { k: 'resolver', valor: 3 },
+      { k: 'criarCarta', id: 'atabaque', n: 1 },
+    ],
+    origem: 'Recompensa',
+    texto: 'Resolve 3. Coloca 1 Atabaque na sua mão.',
+    melhoria: {
+      efeitos: [
+        { k: 'resolver', valor: 4 },
+        { k: 'criarCarta', id: 'atabaque', n: 2 },
+      ],
+      texto: 'Resolve 4. Coloca 2 Atabaques na sua mão.',
+    },
+  },
+  {
+    id: 'repique',
+    nome: 'Repique',
+    tipo: 'Acao',
+    raridade: 'Comum',
+    custo: 0,
+    tags: ['Bateria'],
+    efeitos: [
+      { k: 'resolver', valor: 2 },
+      { k: 'comprar', n: 1 },
+    ],
+    origem: 'Recompensa',
+    texto: 'Resolve 2. Compra 1 carta.',
+    melhoria: {
+      efeitos: [
+        { k: 'resolver', valor: 3 },
+        { k: 'comprar', n: 1 },
+      ],
+      texto: 'Resolve 3. Compra 1 carta.',
+    },
   },
 
   // ---------- Axé ----------
@@ -200,6 +281,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'axe', n: 2 }],
     origem: 'Recompensa',
     texto: 'Ganha 2 Axé.',
+    melhoria: { efeitos: [{ k: 'axe', n: 3 }], texto: 'Ganha 3 Axé.' },
   },
   {
     id: 'oferenda',
@@ -212,6 +294,7 @@ const lista: CartaDef[] = [
     exaure: true,
     origem: 'Recompensa',
     texto: 'Ganha 1 Axé. Exaure.',
+    melhoria: { efeitos: [{ k: 'axe', n: 2 }], texto: 'Ganha 2 Axé. Exaure.' },
   },
   {
     id: 'forca-dos-orixas',
@@ -226,6 +309,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Resolve 10. O Axé conta duas vezes.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 14 }, { k: 'resolver', valor: 0 }], texto: 'Resolve 14. O Axé conta duas vezes.' },
   },
   {
     id: 'velha-guarda',
@@ -240,6 +324,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Poder. Ganha 1 Axé agora e mais 1 no início de cada turno.',
+    melhoria: { custo: 0, texto: 'Poder. Ganha 1 Axé agora e mais 1 no início de cada turno.' },
   },
 
   // ---------- Barracão / Material ----------
@@ -256,6 +341,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Ganha 3 Material. Proteção 4.',
+    melhoria: { efeitos: [{ k: 'material', n: 4 }, { k: 'protecao', valor: 5 }], texto: 'Ganha 4 Material. Proteção 5.' },
   },
   {
     id: 'escultor-de-isopor',
@@ -270,6 +356,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Ganha 2 Material. Compra 1 carta.',
+    melhoria: { efeitos: [{ k: 'material', n: 3 }, { k: 'comprar', n: 1 }], texto: 'Ganha 3 Material. Compra 1 carta.' },
   },
   {
     id: 'abre-alas',
@@ -284,6 +371,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Resolve 10, mais 3 por ficha de Material. Não consome o Material.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 13 }, { k: 'resolverPorMaterial', porFicha: 4, consome: false }], texto: 'Resolve 13, mais 4 por ficha de Material. Não consome o Material.' },
   },
   {
     id: 'barracao-a-todo-vapor',
@@ -298,6 +386,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Poder. Ganha 2 Material agora e mais 2 no início de cada turno.',
+    melhoria: { efeitos: [{ k: 'material', n: 4 }, { k: 'porTurno', recurso: 'material', n: 2 }], texto: 'Poder. Ganha 4 Material agora e mais 2 no início de cada turno.' },
   },
 
   // ---------- Canto / Empolgação ----------
@@ -314,6 +403,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Resolve 5. Ganha 2 Empolgação.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 7 }, { k: 'empolgacao', n: 3 }], texto: 'Resolve 7. Ganha 3 Empolgação.' },
   },
   {
     id: 'refrao-que-explode',
@@ -326,6 +416,52 @@ const lista: CartaDef[] = [
     exaure: true,
     origem: 'Recompensa',
     texto: 'Dobra sua Empolgação. Exaure.',
+    melhoria: { custo: 0, texto: 'Dobra sua Empolgação. Exaure.' },
+  },
+  {
+    id: 'samba-no-pe',
+    nome: 'Samba no Pé',
+    tipo: 'Habilidade',
+    raridade: 'Comum',
+    custo: 0,
+    tags: ['Canto'],
+    efeitos: [{ k: 'empolgacao', n: 2 }],
+    origem: 'Recompensa',
+    texto: 'Ganha 2 Empolgação.',
+    melhoria: { efeitos: [{ k: 'empolgacao', n: 3 }], texto: 'Ganha 3 Empolgação.' },
+  },
+  {
+    id: 'puxada-de-arquibancada',
+    nome: 'Puxada de Arquibancada',
+    tipo: 'Habilidade',
+    raridade: 'Comum',
+    custo: 1,
+    tags: ['Canto'],
+    efeitos: [
+      { k: 'empolgacao', n: 3 },
+      { k: 'protecao', valor: 4 },
+    ],
+    origem: 'Recompensa',
+    texto: 'Ganha 3 Empolgação. Proteção 4.',
+    melhoria: {
+      efeitos: [
+        { k: 'empolgacao', n: 4 },
+        { k: 'protecao', valor: 6 },
+      ],
+      texto: 'Ganha 4 Empolgação. Proteção 6.',
+    },
+  },
+  {
+    id: 'arrastao',
+    nome: 'Arrastão',
+    tipo: 'Acao',
+    raridade: 'Rara',
+    custo: 1,
+    tags: ['Canto'],
+    efeitos: [{ k: 'resolverPorEmpolgacao', fator: 1 }],
+    origem: 'Recompensa',
+    texto: 'Resolve igual à sua Empolgação agora, sem gastar a Empolgação.',
+    melhoria: { efeitos: [{ k: 'resolverPorEmpolgacao', fator: 1.5 }], texto: 'Resolve 1,5 vez a sua Empolgação agora, sem gastar a Empolgação.' },
   },
   {
     id: 'esquenta',
@@ -340,6 +476,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Poder. Ganha 2 Empolgação agora e mais 2 no início de cada turno.',
+    melhoria: { efeitos: [{ k: 'empolgacao', n: 4 }, { k: 'porTurno', recurso: 'empolgacao', n: 2 }], texto: 'Poder. Ganha 4 Empolgação agora e mais 2 no início de cada turno.' },
   },
 
   // ---------- Harmonia / Proteção / geral ----------
@@ -353,6 +490,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'protecao', valor: 12 }],
     origem: 'Recompensa',
     texto: 'Proteção 12.',
+    melhoria: { efeitos: [{ k: 'protecao', valor: 16 }], texto: 'Proteção 16.' },
   },
   {
     id: 'reuniao-de-diretoria',
@@ -364,6 +502,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'comprar', n: 2 }],
     origem: 'Recompensa',
     texto: 'Compra 2 cartas.',
+    melhoria: { efeitos: [{ k: 'comprar', n: 3 }], texto: 'Compra 3 cartas.' },
   },
   {
     id: 'cafezinho-no-barracao',
@@ -376,6 +515,7 @@ const lista: CartaDef[] = [
     exaure: true,
     origem: 'Recompensa',
     texto: 'Ganha 1 energia. Exaure.',
+    melhoria: { efeitos: [{ k: 'energia', n: 2 }], texto: 'Ganha 2 de energia. Exaure.' },
   },
   {
     id: 'cordao-de-isolamento',
@@ -403,6 +543,7 @@ const lista: CartaDef[] = [
     exaure: true,
     origem: 'Recompensa',
     texto: 'Ganha 2 de energia e compra 2 cartas. Custa 4 de Comunidade. Exaure.',
+    melhoria: { efeitos: [{ k: 'energia', n: 2 }, { k: 'comprar', n: 3 }, { k: 'comunidade', n: -4 }], texto: 'Ganha 2 de energia e compra 3 cartas. Custa 4 de Comunidade. Exaure.' },
   },
   {
     id: 'escala-de-plantao',
@@ -417,6 +558,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Poder. Compra 1 carta agora e mais 1 no início de cada turno.',
+    melhoria: { custo: 0, texto: 'Poder. Compra 1 carta agora e mais 1 no início de cada turno.' },
   },
   {
     id: 'gerador-do-barracao',
@@ -428,6 +570,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'porTurno', recurso: 'energia', n: 1 }],
     origem: 'Recompensa',
     texto: 'Poder. Ganha 1 de energia a mais no início de cada turno.',
+    melhoria: { custo: 1, texto: 'Poder. Ganha 1 de energia a mais no início de cada turno.' },
   },
   {
     id: 'virada-de-madrugada',
@@ -442,6 +585,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Compra 2 cartas. Custa 2 de Comunidade.',
+    melhoria: { efeitos: [{ k: 'comprar', n: 3 }, { k: 'comunidade', n: -2 }], texto: 'Compra 3 cartas. Custa 2 de Comunidade.' },
   },
   {
     id: 'adiantamento',
@@ -454,6 +598,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'energia', n: 2 }],
     origem: 'Recompensa',
     texto: 'Custa R$ 30 mil. Ganha 2 de energia.',
+    melhoria: { custoVerba: 20000, texto: 'Custa R$ 20 mil. Ganha 2 de energia.' },
   },
   {
     id: 'feijoada-na-quadra',
@@ -466,6 +611,7 @@ const lista: CartaDef[] = [
     exaure: true,
     origem: 'Recompensa',
     texto: 'Recupera 6 de Comunidade. Exaure.',
+    melhoria: { efeitos: [{ k: 'comunidade', n: 9 }], texto: 'Recupera 9 de Comunidade. Exaure.' },
   },
 
   // ---------- Verba ----------
@@ -483,6 +629,7 @@ const lista: CartaDef[] = [
     ],
     origem: 'Recompensa',
     texto: 'Custa R$ 50 mil. Proteção 10. Compra 2 cartas.',
+    melhoria: { efeitos: [{ k: 'protecao', valor: 14 }, { k: 'comprar', n: 2 }], texto: 'Custa R$ 50 mil. Proteção 14. Compra 2 cartas.' },
   },
   {
     id: 'hora-extra-paga',
@@ -495,6 +642,7 @@ const lista: CartaDef[] = [
     efeitos: [{ k: 'resolver', valor: 9 }],
     origem: 'Recompensa',
     texto: 'Custa R$ 45 mil. Resolve 9.',
+    melhoria: { efeitos: [{ k: 'resolver', valor: 13 }], texto: 'Custa R$ 45 mil. Resolve 13.' },
   },
 
   // ---------- Status ----------
@@ -519,8 +667,25 @@ export const POOL_RECOMPENSA: readonly CartaDef[] = lista.filter(
   (c) => c.raridade === 'Comum' || c.raridade === 'Incomum' || c.raridade === 'Rara',
 );
 
+const cacheMelhoradas = new Map<string, CartaDef>();
+
+/** Busca a carta pelo id. Um "+" no fim do id devolve a versão melhorada. */
 export function carta(id: string): CartaDef {
+  if (id.endsWith('+')) {
+    const pronta = cacheMelhoradas.get(id);
+    if (pronta) return pronta;
+    const base = carta(id.slice(0, -1));
+    if (!base.melhoria) throw new Error(`Carta sem melhoria: ${base.id}`);
+    const { texto, ...resto } = base.melhoria;
+    const m: CartaDef = { ...base, ...resto, id, nome: `${base.nome}+`, texto, melhoria: undefined };
+    cacheMelhoradas.set(id, m);
+    return m;
+  }
   const c = CARTAS[id];
   if (!c) throw new Error(`Carta desconhecida: ${id}`);
   return c;
+}
+
+export function podeMelhorar(id: string): boolean {
+  return !id.endsWith('+') && !!CARTAS[id]?.melhoria;
 }

@@ -8,8 +8,8 @@
  * Gera sim/relatorio.md. Os números são evidência para o design, não conclusão.
  */
 import { writeFileSync } from 'node:fs';
-import { POOL_RECOMPENSA } from '../src/content/cartas';
-import { DESAFIOS, DESAFIOS_COMUNS } from '../src/content/desafios';
+import { carta, podeMelhorar, POOL_RECOMPENSA } from '../src/content/cartas';
+import { CRISES, DESAFIOS, DESAFIOS_COMUNS } from '../src/content/desafios';
 import { PORTELA } from '../src/content/escolas';
 import { encerrarTurno, iniciarCombate, jogarCarta } from '../src/engine/combate';
 import { inteiro, proximo, semente } from '../src/engine/rng';
@@ -40,6 +40,11 @@ const arg = (nome: string, padrao: number) => {
 const SEMANAS_POR_DESAFIO = arg('semanas', 300);
 const TEMPORADAS = arg('temporadas', 500);
 const IMPACTO = arg('impacto', 400);
+const SINERGIA = arg('sinergia', 200);
+const PARTES = (() => {
+  const i = args.indexOf('--partes');
+  return i >= 0 ? args[i + 1] : 'ABCD';
+})();
 const BARALHO = baralhoInicial(PORTELA, [...PORTELA.staffFixo, 'carnavalesco-afro']);
 
 function jogarCombate(inicial: CombateState): CombateState {
@@ -78,7 +83,7 @@ let totalSemanas = 0;
 // A. Semanas isoladas
 // ---------------------------------------------------------------------------
 const linhasA: string[] = [];
-for (const d of Object.values(DESAFIOS)) {
+for (const d of PARTES.includes('A') ? Object.values(DESAFIOS) : []) {
   let vit = 0;
   let porPrazo = 0;
   const turnos: number[] = [];
@@ -142,8 +147,13 @@ function passoDoBot(t: TemporadaState): TemporadaState {
       validas.sort((a, b2) => valor(b2) - valor(a));
       return escolherOpcaoEvento(t, validas[0]);
     }
-    case 'folga':
-      return escolherFolga(t, frac < 0.75 ? 'descansar' : 'ensaiar');
+    case 'folga': {
+      if (frac < 0.7) return escolherFolga(t, 'descansar');
+      const basicas = ['ensaio-de-quadra', 'jogo-de-cintura'];
+      const candidatas = t.baralho.map((id, i) => ({ id, i })).filter(({ id }) => podeMelhorar(id) && !basicas.includes(id));
+      if (candidatas.length > 0) return escolherFolga(t, { melhorar: candidatas[sortear(candidatas.length)].i });
+      return escolherFolga(t, 'ensaiar');
+    }
     case 'fornecedores': {
       const compraveis = t.loja!.cartas.map((c, i) => ({ c, i })).filter(({ c }) => !c.vendido && c.preco <= t.caixa - 40000);
       if (compraveis.length > 0) return sairDosFornecedores(comprarCarta(t, compraveis[sortear(compraveis.length)].i));
@@ -165,7 +175,7 @@ interface ResumoAto {
   baralhoFinal: number[];
 }
 const resumos: Record<string, ResumoAto> = {};
-for (const carnavalesco of PORTELA.carnavalescos) {
+for (const carnavalesco of PARTES.includes('B') ? PORTELA.carnavalescos : []) {
   const r: ResumoAto = { chegouNoChefe: 0, venceuChefe: 0, demitido: 0, comunidadeAntesDoChefe: [], perdaPorSemana: [], preparoTotal: [], caixaFinal: [], baralhoFinal: [] };
   for (let i = 0; i < TEMPORADAS; i++) {
     let t = novaTemporada(PORTELA, `ato-${i}`, carnavalesco);
@@ -214,8 +224,8 @@ function medir(baralho: readonly string[]) {
   }
   return { perda: media(perda), turnos: media(turnos), vitoria: vit / IMPACTO };
 }
-const base = medir(BARALHO);
-const impactos = POOL_RECOMPENSA.map((c) => {
+const base = PARTES.includes('C') ? medir(BARALHO) : { perda: 0, turnos: 0, vitoria: 0 };
+const impactos = (PARTES.includes('C') ? POOL_RECOMPENSA : []).map((c) => {
   const m = medir([...BARALHO, c.id]);
   return { c, dPerda: m.perda - base.perda, dTurnos: m.turnos - base.turnos, dVit: m.vitoria - base.vitoria };
 }).sort((a, b) => a.dPerda - b.dPerda);
@@ -227,6 +237,61 @@ const linhasC = impactos.map(
   (x) =>
     `| ${x.c.nome} | ${x.c.raridade} | ${sinal(x.dPerda)} | ${sinal(x.dTurnos, 2)} | ${sinal(100 * x.dVit, 0)} pp | ${classificar(x.dPerda)} |`,
 );
+
+// ---------------------------------------------------------------------------
+// D. As sinergias conversam? (interação entre cartas)
+// ---------------------------------------------------------------------------
+// Base pequena (só a identidade da escola) para cada carta pesar mais.
+// Efeito de um conjunto = Comunidade perdida com ele menos a da base, nas mesmas sementes.
+// Interação de um par = efeito(A+B) − efeito(A) − efeito(B). Negativo = as duas juntas
+// fazem mais do que a soma de cada uma sozinha (sinergia). Positivo = atrapalham uma à outra.
+const BASE_SINERGIA = [...PORTELA.baralhoIdentidade];
+const desafiosSinergia = [...DESAFIOS_COMUNS, ...CRISES];
+function perdaMedia(extra: readonly string[]): number {
+  const perdas: number[] = [];
+  for (let i = 0; i < SINERGIA; i++) {
+    const d = desafiosSinergia[i % desafiosSinergia.length];
+    const fim = semanaIsolada(d.id, [...BASE_SINERGIA, ...extra], `sinergia-${i}`);
+    totalSemanas++;
+    perdas.push(fim.comunidadeInicial - fim.comunidade);
+  }
+  return media(perdas);
+}
+const FAMILIAS = ['Bateria', 'Canto', 'Axe', 'Barracao'] as const;
+const NOME_FAM: Record<(typeof FAMILIAS)[number], string> = { Bateria: 'Bateria (Cadência)', Canto: 'Canto (Empolgação)', Axe: 'Axé', Barracao: 'Barracão (Material)' };
+const cartasDaFamilia = (f: string) => POOL_RECOMPENSA.filter((c) => c.tags[0] === f && !c.custoVerba).map((c) => c.id);
+const FAZ_D = PARTES.includes('D');
+const perdaBase = FAZ_D ? perdaMedia([]) : 0;
+const efeitoSozinha = new Map<string, number>();
+for (const f of FAZ_D ? FAMILIAS : []) for (const id of cartasDaFamilia(f)) efeitoSozinha.set(id, perdaMedia([id]) - perdaBase);
+
+// Pares
+const pares: Array<{ a: string; b: string; fa: string; fb: string; inter: number }> = [];
+const todas = (FAZ_D ? FAMILIAS : []).flatMap((f) => cartasDaFamilia(f).map((id) => ({ id, f })));
+for (let i = 0; i < todas.length; i++)
+  for (let j = i + 1; j < todas.length; j++) {
+    const A = todas[i];
+    const B = todas[j];
+    const junto = perdaMedia([A.id, B.id]) - perdaBase;
+    pares.push({ a: A.id, b: B.id, fa: A.f, fb: B.f, inter: junto - efeitoSozinha.get(A.id)! - efeitoSozinha.get(B.id)! });
+  }
+const matriz = FAMILIAS.map((fa) =>
+  FAMILIAS.map((fb) => {
+    const xs = pares.filter((p) => (p.fa === fa && p.fb === fb) || (p.fa === fb && p.fb === fa)).map((p) => p.inter);
+    return media(xs);
+  }),
+);
+const linhasMatriz = FAMILIAS.map((fa, i) => `| ${NOME_FAM[fa]} | ${matriz[i].map((v) => sinal(-v, 2)).join(' | ')} |`);
+const ordenados = [...pares].sort((x, y) => x.inter - y.inter);
+const linhaPar = (p: (typeof pares)[number]) => `| ${carta(p.a).nome} + ${carta(p.b).nome} | ${sinal(-p.inter, 2)} |`;
+
+// Família inteira junta contra a soma das cartas sozinhas
+const linhasFamilia = (FAZ_D ? FAMILIAS : []).map((f) => {
+  const ids = cartasDaFamilia(f);
+  const conjunto = perdaMedia(ids) - perdaBase;
+  const soma = ids.reduce((t2, id) => t2 + efeitoSozinha.get(id)!, 0);
+  return `| ${NOME_FAM[f]} | ${ids.length} | ${sinal(conjunto)} | ${sinal(soma)} | ${sinal(-(conjunto - soma))} |`;
+});
 
 const relatorio = `# Relatório do simulador
 
@@ -257,7 +322,42 @@ Negativo em Comunidade é bom (perde menos).
 | Carta | Raridade | Δ Comunidade perdida | Δ Turnos | Δ Vitórias | Leitura |
 | --- | --- | --- | --- | --- | --- |
 ${linhasC.join('\n')}
+
+## D. As sinergias conversam?
+
+Base: só as ${BASE_SINERGIA.length} cartas de identidade da Portela, ${SINERGIA} semanas (comuns e crises) por medida, mesmas sementes.
+Sinergia = quanto de Comunidade a combinação poupa **além** da soma do que cada carta poupa sozinha.
+Positivo = as cartas se ajudam. Perto de zero = só somam. Negativo = atrapalham uma à outra.
+O bot joga uma carta de cada vez sem planejar o turno inteiro, então ele subestima combos que pedem preparo (como juntar Material antes do Riscado).
+
+### Sinergia média entre famílias (Comunidade poupada por semana)
+
+| | ${FAMILIAS.map((f) => NOME_FAM[f]).join(' | ')} |
+| --- | ${FAMILIAS.map(() => '---').join(' | ')} |
+${linhasMatriz.join('\n')}
+
+A diagonal mede se a família conversa com ela mesma. Fora da diagonal, se as famílias se misturam bem.
+
+### A família inteira junta contra a soma das cartas sozinhas
+
+| Família | Cartas | Efeito do conjunto | Soma das cartas sozinhas | Sinergia |
+| --- | --- | --- | --- | --- |
+${linhasFamilia.join('\n')}
+
+Os efeitos são em Comunidade perdida (negativo = perde menos). Sinergia positiva = o conjunto faz mais do que a soma.
+
+### Os 8 pares que mais se ajudam
+
+| Par | Sinergia |
+| --- | --- |
+${ordenados.slice(0, 8).map(linhaPar).join('\n')}
+
+### Os 5 pares que mais se atrapalham
+
+| Par | Sinergia |
+| --- | --- |
+${ordenados.slice(-5).reverse().map(linhaPar).join('\n')}
 `;
 
-writeFileSync(new URL('./relatorio.md', import.meta.url), relatorio);
+if (PARTES === 'ABCD') writeFileSync(new URL('./relatorio.md', import.meta.url), relatorio);
 console.log(relatorio);

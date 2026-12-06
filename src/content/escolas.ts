@@ -4,10 +4,11 @@ import type { EscolaDef } from '../engine/tipos';
 export const PORTELA: EscolaDef = {
   id: 'portela',
   nome: 'Portela',
+  divisao: 'Grupo Especial',
   bandeira: '/flags/portela.jpg',
   corPrincipal: '#002580',
   corSecundaria: '#d7d7e3',
-  comunidadeMax: 75,
+  comunidadeMax: 60,
   caixaInicial: 150000,
   receitaSemanal: 15000,
   energiaMax: 3,
