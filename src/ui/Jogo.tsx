@@ -42,7 +42,7 @@ import {
 } from '@/engine';
 import Carta from './Carta';
 import { ESTILO_NO, Trilha } from './Mapa';
-import { apagarPartidas, lerPartidas, resumir, salvarPartida } from './historico';
+import { apagarPartidas, lerNotas, lerPartidas, resumir, salvarNotas, salvarPartida, ultimoJogador } from './historico';
 import { descreverAcao, dinheiro, GLOSSARIO, NOME_QUESITO, palavrasChave } from './texto';
 
 export default function Jogo() {
@@ -896,7 +896,15 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
  * Copia a partida atual (se houver) e as partidas guardadas neste navegador, em JSON, para colar no chat.
  * Funciona mesmo quando o navegador bloqueia o armazenamento: a partida atual vem direto da memória.
  */
-function CopiarHistorico({ atual, compacto = false }: { atual?: TemporadaState; compacto?: boolean }) {
+function CopiarHistorico({
+  atual,
+  compacto = false,
+  className = 'mt-8 max-w-[640px]',
+}: {
+  atual?: TemporadaState;
+  compacto?: boolean;
+  className?: string;
+}) {
   // Lê o histórico do navegador sem quebrar a renderização no servidor (lá ele é sempre 0).
   const salvas = useSyncExternalStore(
     () => () => {},
@@ -907,12 +915,21 @@ function CopiarHistorico({ atual, compacto = false }: { atual?: TemporadaState; 
   const n = apagadas ? 0 : salvas;
   const [texto, setTexto] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // Quem jogou e anotações: só na tela de fim de partida (não compacta), guardadas pela semente.
+  const [jogador, setJogador] = useState(() => (atual ? (lerNotas(atual.semente).jogador ?? ultimoJogador()) : ''));
+  const [anotacoes, setAnotacoes] = useState(() => (atual ? (lerNotas(atual.semente).anotacoes ?? '') : ''));
   if (n === 0 && !atual) return null;
 
+  const mudarNotas = (j: string, a: string) => {
+    setJogador(j);
+    setAnotacoes(a);
+    if (atual) salvarNotas(atual.semente, { jogador: j, anotacoes: a });
+  };
   const montar = () => {
     const guardadas = apagadas ? [] : lerPartidas();
     if (!atual) return guardadas;
-    const daVez = resumir(atual);
+    const base = resumir(atual);
+    const daVez = compacto ? base : { ...base, jogador: jogador.trim() || undefined, anotacoes: anotacoes.trim() || undefined };
     return [...guardadas.filter((p) => p.semente !== daVez.semente), daVez];
   };
   const copiar = async () => {
@@ -956,11 +973,33 @@ function CopiarHistorico({ atual, compacto = false }: { atual?: TemporadaState; 
   }
 
   return (
-    <div className="mt-8 max-w-[640px] rounded-2xl border border-white/15 p-4 text-sm">
+    <div className={`${className} rounded-2xl border border-white/15 p-4 text-sm`}>
       <p className="text-prata/85">
         {atual ? 'Copie esta partida' : 'Copie as partidas guardadas'}
         {n > 0 ? ` (com ${n} guardada${n > 1 ? 's' : ''} neste navegador)` : ''} para colar no chat e comparar com o simulador.
       </p>
+      {atual && (
+        <div className="mt-3 grid gap-2">
+          <label className="grid gap-1">
+            <span className="text-prata/85">Quem jogou</span>
+            <input
+              value={jogador}
+              onChange={(e) => mudarNotas(e.target.value, anotacoes)}
+              placeholder="Rafael, esposa..."
+              className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-white"
+            />
+          </label>
+          <label className="grid gap-1">
+            <span className="text-prata/85">Anotações (onde hesitou, o que não entendeu, o que achou difícil ou fácil)</span>
+            <textarea
+              value={anotacoes}
+              onChange={(e) => mudarNotas(jogador, e.target.value)}
+              rows={3}
+              className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-white"
+            />
+          </label>
+        </div>
+      )}
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={copiar} className="rounded-full border border-paete px-4 py-2 font-bold text-paete">
           {atual ? 'Copiar partida' : 'Copiar histórico das partidas'}
@@ -993,7 +1032,8 @@ function TelaFimDeAto({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () =
   const venceu = ultimo?.resultado === 'vitoria';
   const vitorias = t.historico.filter((h) => h.resultado === 'vitoria').length;
   return (
-    <main className="flex flex-1 flex-col justify-center py-10">
+    <main className="flex flex-1 flex-col justify-center gap-8 py-10 xl:grid xl:grid-cols-[minmax(0,1fr)_460px] xl:items-center">
+      <div className="flex flex-col">
       <p className={venceu ? 'text-folha' : 'text-rubro'}>{venceu ? 'Final vencida' : 'A final não saiu como a escola queria'}</p>
       <h2 className="mt-1 font-display text-[clamp(40px,7vw,72px)] font-extrabold leading-[0.95] text-white">
         {venceu ? 'O samba da Portela está escolhido' : 'O samba saiu, mas a quadra não comprou'}
@@ -1021,7 +1061,8 @@ function TelaFimDeAto({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () =
       >
         Começar outra temporada
       </button>
-      <CopiarHistorico atual={t} />
+      </div>
+      <CopiarHistorico atual={t} className="max-w-[640px]" />
     </main>
   );
 }
@@ -1034,7 +1075,8 @@ function TelaDemitido({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () =
   const vitorias = t.historico.filter((h) => h.resultado === 'vitoria').length;
   const ultimo = t.historico.at(-1);
   return (
-    <main className="flex flex-1 flex-col justify-center py-10">
+    <main className="flex flex-1 flex-col justify-center gap-8 py-10 xl:grid xl:grid-cols-[minmax(0,1fr)_460px] xl:items-center">
+      <div className="flex flex-col">
       <p className="text-rubro">A Comunidade chegou a zero</p>
       <h2 className="mt-1 font-display text-[clamp(40px,7vw,72px)] font-extrabold leading-[0.95] text-white">
         A diretoria tirou você do cargo
@@ -1051,7 +1093,8 @@ function TelaDemitido({ t, onRecomecar }: { t: TemporadaState; onRecomecar: () =
       >
         Começar outra temporada
       </button>
-      <CopiarHistorico atual={t} />
+      </div>
+      <CopiarHistorico atual={t} className="max-w-[640px]" />
     </main>
   );
 }

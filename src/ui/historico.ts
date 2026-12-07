@@ -32,6 +32,9 @@ export interface ResumoPartida {
   baralhoFinal: string[];
   patuas: string[];
   preparo: Record<string, number>;
+  /** Quem jogou e o que a pessoa (ou quem assistiu) anotou. Opcional: partidas antigas não têm. */
+  jogador?: string;
+  anotacoes?: string;
 }
 
 export function resumir(t: TemporadaState): ResumoPartida {
@@ -68,7 +71,49 @@ export function resumir(t: TemporadaState): ResumoPartida {
     baralhoFinal: t.baralho.map((id) => carta(id).nome),
     patuas: t.patuas.map((id) => patua(id).nome),
     preparo: { ...t.preparo },
+    ...lerNotas(t.semente),
   };
+}
+
+const CHAVE_NOTAS = 'carnaval-manager:notas:';
+const CHAVE_JOGADOR = 'carnaval-manager:ultimo-jogador';
+
+/** Quem jogou e as anotações de uma partida (pela semente). Sem armazenamento, volta vazio. */
+export function lerNotas(sementePartida: string): { jogador?: string; anotacoes?: string } {
+  try {
+    const bruto = localStorage.getItem(CHAVE_NOTAS + sementePartida);
+    const n = bruto ? (JSON.parse(bruto) as { jogador?: string; anotacoes?: string }) : {};
+    const jogador = n.jogador?.trim() || undefined;
+    const anotacoes = n.anotacoes?.trim() || undefined;
+    return { ...(jogador ? { jogador } : {}), ...(anotacoes ? { anotacoes } : {}) };
+  } catch {
+    return {};
+  }
+}
+
+export function salvarNotas(sementePartida: string, notas: { jogador: string; anotacoes: string }): void {
+  try {
+    localStorage.setItem(CHAVE_NOTAS + sementePartida, JSON.stringify(notas));
+    if (notas.jogador.trim()) localStorage.setItem(CHAVE_JOGADOR, notas.jogador.trim());
+    // Atualiza a cópia já guardada no histórico, se houver.
+    const todas = lerPartidas();
+    const i = todas.findIndex((p) => p.semente === sementePartida);
+    if (i >= 0) {
+      todas[i] = { ...todas[i], jogador: notas.jogador.trim() || undefined, anotacoes: notas.anotacoes.trim() || undefined };
+      localStorage.setItem(CHAVE, JSON.stringify(todas));
+    }
+  } catch {
+    /* sem armazenamento: as notas vão só na cópia desta tela */
+  }
+}
+
+/** Último nome digitado em "Quem jogou", para não precisar digitar de novo. */
+export function ultimoJogador(): string {
+  try {
+    return localStorage.getItem(CHAVE_JOGADOR) ?? '';
+  } catch {
+    return '';
+  }
 }
 
 export function lerPartidas(): ResumoPartida[] {
