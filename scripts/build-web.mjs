@@ -56,6 +56,7 @@ const html = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carnaval Manager</title>
+<meta name="claude:search" content="Jogo de cartas no estilo roguelike em que você preside uma escola de samba durante a temporada de carnaval. Cada semana é um combate contra um problema da escola, resolvido com cartas antes que o prazo acabe, num mapa até a final do samba. Visual escuro com dourado, parecido com Slay the Spire.">
 <style>${fontes}${css}</style>
 </head>
 <body class="antialiased">
