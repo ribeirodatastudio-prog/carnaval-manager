@@ -77,6 +77,12 @@ export default function Jogo() {
     if (t && (t.status === 'fimDeAto' || t.status === 'demitido')) salvarPartida(t);
   }, [t]);
 
+  // Cada tela nova (mapa, semana, recompensa...) começa do topo: no celular, a rolagem da tela anterior escondia o desafio.
+  const tela = t ? `${t.status}-${t.semana}` : 'inicio';
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tela]);
+
   if (!t && escolhendoStaff) return <TelaEscola onEscolher={comecar} />;
   if (!t) return <TelaInicio onComecar={() => setEscolhendoStaff(true)} />;
 
@@ -203,21 +209,26 @@ function BarraTopo({ t }: { t: TemporadaState }) {
   const frac = comunidade / t.comunidadeMax;
   const [preparoAberto, setPreparoAberto] = useState(false);
   const [patuasAbertos, setPatuasAbertos] = useState(false);
+  // No celular, patuás, preparo e "Copiar partida" ficam atrás de um botão para o topo caber em duas linhas.
+  const [maisAberto, setMaisAberto] = useState(false);
+  const soNoMais = maisAberto ? '' : 'max-sm:hidden';
 
   return (
-    <header className="sticky top-0 z-10 -mx-4 mb-4 border-b border-white/10 bg-avenida/85 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div className="flex items-center gap-3">
-          <img src={t.escola.bandeira} alt="" className="h-9 w-auto rounded" />
-          <div>
-            <p className="font-display text-lg font-bold leading-none text-white">{t.escola.nome}</p>
-            <p className="text-sm text-prata/70">
-              Ato {t.ato}, semana {Math.min(t.semana, LINHAS + 1)} de {LINHAS + 1}
+    <header className="sticky top-0 z-10 -mx-4 mb-3 border-b border-white/10 bg-avenida/90 px-4 py-2 backdrop-blur sm:mb-4 sm:py-3 sm:-mx-6 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-6 sm:gap-y-2">
+        <div className="flex min-w-0 items-center gap-2 max-sm:flex-1 sm:gap-3">
+          <img src={t.escola.bandeira} alt="" className="h-7 w-auto rounded sm:h-9" />
+          <div className="min-w-0">
+            <p className="font-display text-base font-bold leading-none text-white sm:text-lg">{t.escola.nome}</p>
+            <p className="text-xs text-prata/70 sm:text-sm">
+              <span className="max-sm:hidden">Ato {t.ato}, semana </span>
+              <span className="sm:hidden">Semana </span>
+              {Math.min(t.semana, LINHAS + 1)} de {LINHAS + 1}
             </p>
           </div>
         </div>
 
-        <div className="min-w-[200px] flex-1">
+        <div className="min-w-[200px] flex-1 max-sm:order-last max-sm:basis-full">
           <div className="flex justify-between text-sm">
             <span>Comunidade</span>
             <span className="font-display font-bold text-white">
@@ -236,23 +247,34 @@ function BarraTopo({ t }: { t: TemporadaState }) {
         </div>
 
         <div className="text-right">
-          <p className="text-sm text-prata/70">Caixa</p>
+          <p className="text-sm text-prata/70 max-sm:hidden">Caixa</p>
           <p className="font-display font-bold text-white">{dinheiro(caixa)}</p>
-          <p className="text-xs text-folha">+{dinheiro(receitaSemanal(t))} por semana</p>
+          <p className="text-xs text-folha max-sm:hidden">+{dinheiro(receitaSemanal(t))} por semana</p>
         </div>
 
         <button
           type="button"
-          onClick={() => setPreparoAberto((v) => !v)}
-          aria-expanded={preparoAberto}
-          className="rounded-full border border-white/20 px-4 py-2 text-sm hover:border-paete"
+          onClick={() => setMaisAberto((v) => !v)}
+          aria-expanded={maisAberto}
+          className="rounded-full border border-white/20 px-3 py-1.5 text-sm sm:hidden"
         >
-          Preparo para o desfile
+          {maisAberto ? 'Fechar' : 'Mais'}
         </button>
-        <CopiarHistorico atual={t} compacto />
+
+        <div className={`flex flex-wrap items-center gap-2 max-sm:order-last max-sm:basis-full ${soNoMais}`}>
+          <button
+            type="button"
+            onClick={() => setPreparoAberto((v) => !v)}
+            aria-expanded={preparoAberto}
+            className="rounded-full border border-white/20 px-4 py-2 text-sm hover:border-paete"
+          >
+            Preparo para o desfile
+          </button>
+          <CopiarHistorico atual={t} compacto />
+        </div>
       </div>
 
-      <ul aria-label="Patuás e profissionais" className="mt-2 flex flex-wrap gap-2">
+      <ul aria-label="Patuás e profissionais" className={`mt-2 flex flex-wrap gap-2 ${soNoMais}`}>
         <li className="rounded-full border border-white/20 px-3 py-1 text-xs text-prata/90">
           Baralho: <strong>{t.baralho.length} cartas</strong>
         </li>
@@ -285,7 +307,7 @@ function BarraTopo({ t }: { t: TemporadaState }) {
       </ul>
 
       {preparoAberto && (
-        <p className="mt-3 border-t border-white/10 pt-3 text-sm text-prata/85">
+        <p className={`mt-3 border-t border-white/10 pt-3 text-sm text-prata/85 ${soNoMais}`}>
           Cada quesito com menos de {PREPARO_MINIMO_FINAL} de Preparo soma +{PROBLEMA_POR_QUESITO} de Problema na final. Hoje:{' '}
           <strong className="text-white">
             {quesitosDescobertos(t).length} quesito{quesitosDescobertos(t).length === 1 ? '' : 's'} (+
@@ -294,10 +316,10 @@ function BarraTopo({ t }: { t: TemporadaState }) {
         </p>
       )}
       {preparoAberto && (
-        <div className="mt-3 grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-white/10 pt-3 sm:grid-cols-3">
+        <div className={`mt-3 grid grid-cols-1 gap-x-8 gap-y-1.5 border-t border-white/10 pt-3 sm:grid-cols-3 ${soNoMais}`}>
           {QUESITOS.map((q) => (
             <div key={q} className="flex items-center gap-3 text-sm">
-              <span className="w-[190px] shrink-0 text-prata/80">{NOME_QUESITO[q]}</span>
+              <span className="w-[150px] shrink-0 text-prata/80 sm:w-[190px]">{NOME_QUESITO[q]}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
                 <div className="h-full bg-paete" style={{ width: `${Math.min(100, t.preparo[q])}%` }} />
               </div>
@@ -323,7 +345,7 @@ function TelaMapa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id: strin
     <main className="flex flex-1 flex-col py-4">
       {t.aviso && <p className="mb-5 max-w-[70ch] rounded-2xl border border-folha/50 bg-folha/10 p-3 text-sm text-white">{t.aviso}</p>}
       <Trilha tipos={t.visitados.map((id) => t.mapa.nos[id].tipo)} />
-      <h2 className="mt-5 font-display text-[clamp(30px,4.5vw,46px)] font-extrabold leading-[1.04] text-white">
+      <h2 className="mt-4 font-display text-[clamp(26px,4.5vw,46px)] font-extrabold leading-[1.04] text-white sm:mt-5">
         {vemFinal ? 'Chegou a noite da final do samba' : 'O que aparece no caminho desta semana?'}
       </h2>
       <p className="mt-2 max-w-[66ch] text-prata/80">
@@ -331,7 +353,7 @@ function TelaMapa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id: strin
           ? 'Não tem mais volta: a quadra está lotada e as parcerias rivais trouxeram torcida.'
           : `O carnaval é imprevisível: você só vê o que está logo à frente. Faltam ${faltam} semanas até a final. Toda semana entram ${dinheiro(receitaSemanal(t))} de receita.`}
       </p>
-      <div className="mt-7 grid gap-4 md:grid-cols-3">
+      <div className="mt-5 grid gap-3 sm:mt-7 sm:gap-4 md:grid-cols-3">
         {opcoes.map((n) => {
           const e = ESTILO_NO[n.tipo];
           return (
@@ -339,20 +361,22 @@ function TelaMapa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id: strin
               key={n.id}
               type="button"
               onClick={() => onEscolher(n.id)}
-              className="flex flex-col rounded-3xl border bg-white/[0.04] p-5 text-left transition-colors hover:bg-white/[0.07]"
+              className="flex flex-col rounded-3xl border bg-white/[0.04] p-4 text-left transition-colors hover:bg-white/[0.07] sm:p-5"
               style={{ borderColor: e.cor }}
             >
-              <span
-                className="grid h-11 w-fit min-w-11 place-items-center rounded-full px-2 font-display text-base font-bold text-avenida"
-                style={{ background: e.cor }}
-                aria-hidden
-              >
-                {e.sigla}
+              <span className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-0">
+                <span
+                  className="grid h-9 w-fit min-w-9 shrink-0 place-items-center rounded-full px-2 font-display text-sm font-bold text-avenida sm:h-11 sm:min-w-11 sm:text-base"
+                  style={{ background: e.cor }}
+                  aria-hidden
+                >
+                  {e.sigla}
+                </span>
+                <span className="font-display text-xl font-bold text-white sm:mt-3 sm:text-2xl">{e.nome}</span>
               </span>
-              <span className="mt-3 font-display text-2xl font-bold text-white">{e.nome}</span>
-              <span className="mt-1 text-prata/80">{e.descricao}</span>
+              <span className="mt-1 text-sm text-prata/80 sm:text-base">{e.descricao}</span>
               {n.desafioId && (
-                <span className="mt-4 rounded-xl bg-paete/10 px-3 py-2 text-sm text-white">
+                <span className="mt-3 rounded-xl sm:mt-4 bg-paete/10 px-3 py-2 text-sm text-white">
                   Prepara para o desfile:{' '}
                   <strong>
                     {desafio(n.desafioId)
@@ -623,27 +647,27 @@ function TelaSemana({
   }, [c, onJogar, onEncerrar]);
 
   return (
-    <main className="flex flex-1 flex-col gap-5 lg:flex-row">
+    <main className="flex flex-1 flex-col gap-5 max-sm:pb-[250px] lg:flex-row">
       <div className="flex flex-1 flex-col">
         {/* Desafio */}
         <section
           aria-label="Desafio da semana"
-          className={`rounded-3xl border p-4 sm:p-5 ${d.tipo === 'Crise' ? 'border-rubro/50 bg-rubro/[0.07]' : 'border-white/12 bg-avenida-2/70'}`}
+          className={`rounded-2xl border p-3.5 sm:rounded-3xl sm:p-5 ${d.tipo === 'Crise' ? 'border-rubro/50 bg-rubro/[0.07]' : 'border-white/12 bg-avenida-2/70'}`}
         >
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display text-3xl font-extrabold leading-none text-white">{d.nome}</h2>
+            <h2 className="font-display text-2xl font-extrabold leading-none text-white sm:text-3xl">{d.nome}</h2>
             <span
-              className={`rounded-full border-2 px-4 py-1.5 font-display text-lg font-bold ${
+              className={`rounded-full border-2 px-3 py-1 font-display text-sm font-bold sm:px-4 sm:py-1.5 sm:text-lg ${
                 ultimoTurno ? 'border-rubro bg-rubro text-white' : c.prazo - c.turno === 1 ? 'border-paete text-paete' : 'border-white/30 text-white'
               }`}
             >
               {ultimoTurno ? 'Último turno do prazo' : `Prazo: ${c.prazo - c.turno + 1} turnos (turno ${c.turno} de ${c.prazo})`}
             </span>
           </div>
-          <p className="mt-2 max-w-[70ch] text-prata/75">{d.descricao}</p>
+          <p className="mt-2 max-w-[70ch] text-prata/75 max-sm:hidden">{d.descricao}</p>
           {aviso && c.turno === 1 && <p className="mt-2 font-bold text-fam-canto">{aviso}</p>}
 
-          <div className="mt-5">
+          <div className="mt-3 sm:mt-5">
             <div className="flex justify-between text-sm">
               <span>Problema</span>
               <span className="font-display font-bold text-white">
@@ -658,7 +682,7 @@ function TelaSemana({
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
             <span className="text-sm text-prata/75">No fim do turno:</span>
             {intencao.map((a, i) => (
               <span key={i} className="rounded-full bg-rubro/20 px-3 py-1 text-sm font-bold text-[#ffb3b8]">
@@ -677,8 +701,9 @@ function TelaSemana({
               Se o Problema não zerar neste turno, o que sobrar vira {Math.ceil(c.problema / 3)} de estrago a mais.
             </p>
           )}
-          <details className="mt-4 text-sm text-prata/80">
+          <details className="mt-3 text-sm text-prata/80 sm:mt-4">
             <summary className="cursor-pointer text-prata">Como {d.nome} age</summary>
+            <p className="mt-2 sm:hidden">{d.descricao}</p>
             <p className="mt-2">Esse desafio sempre repete a mesma sequência:</p>
             <ol className="mt-1 space-y-1">
               {d.padrao.map((acoes, i) => {
@@ -696,7 +721,7 @@ function TelaSemana({
         </section>
 
         {/* Recursos */}
-        <section aria-label="Seus recursos" className="mt-4 flex flex-wrap gap-2">
+        <section aria-label="Seus recursos" className="mt-3 flex flex-wrap gap-2 sm:mt-4">
           <Recurso nome="Proteção" valor={c.protecao} cor="var(--color-folha)" dica={GLOSSARIO['Proteção']} />
           <Recurso nome="Axé" valor={c.axe} cor="var(--color-fam-axe)" dica={GLOSSARIO['Axé']} />
           <Recurso nome="Cadência" valor={c.cadencia} cor="var(--color-fam-bateria)" dica={GLOSSARIO['Cadência']} />
@@ -716,7 +741,7 @@ function TelaSemana({
         </section>
 
         {/* O que a carta em foco faz */}
-        <section aria-live="polite" className="mt-4 min-h-[96px] max-w-[70ch] text-[14px] leading-snug text-prata/85">
+        <section aria-live="polite" className="mt-3 max-w-[70ch] text-[13px] leading-snug text-prata/85 sm:mt-4 sm:min-h-[96px] sm:text-[14px]">
           {defFoco ? (
             <dl className="space-y-1">
               {palavrasChave(defFoco).map((k) => (
@@ -738,26 +763,30 @@ function TelaSemana({
               ))}
             </dl>
           ) : (
-            <p className="text-prata/60">Passe o mouse numa carta para ver o que as palavras dela fazem.</p>
+            <p className="text-prata/60 max-sm:hidden">Passe o mouse numa carta para ver o que as palavras dela fazem.</p>
           )}
         </section>
 
         {/* Mão */}
-        <section aria-label="Sua mão" className="mt-auto flex items-end gap-4 pt-2">
-          <div className="flex shrink-0 flex-col items-center gap-2 pb-3">
+        {/* No celular a mão fica presa embaixo da tela: energia e "Encerrar turno" em cima, cartas roláveis embaixo. */}
+        <section
+          aria-label="Sua mão"
+          className="mt-auto flex items-end gap-4 pt-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:flex-wrap max-sm:gap-x-3 max-sm:gap-y-1 max-sm:border-t max-sm:border-white/10 max-sm:bg-avenida/95 max-sm:px-3 max-sm:pb-2 max-sm:backdrop-blur"
+        >
+          <div className="flex shrink-0 flex-col items-center gap-2 pb-3 max-sm:flex-row max-sm:pb-0">
             <span
-              className="grid h-16 w-16 place-items-center rounded-full border-4 border-paete bg-avenida-2 font-display text-2xl font-extrabold text-white"
+              className="grid h-16 w-16 place-items-center rounded-full border-4 border-paete bg-avenida-2 font-display text-2xl font-extrabold text-white max-sm:h-11 max-sm:w-11 max-sm:border-[3px] max-sm:text-base"
               aria-label={`Energia ${c.energia} de ${c.energiaMax}`}
             >
               {c.energia}/{c.energiaMax}
             </span>
-            <span className="text-center font-display text-xs leading-tight text-prata/70">
+            <span className="text-center font-display text-xs leading-tight text-prata/70 max-sm:text-left">
               Compra {c.compra.length}
               <br />
               Descarte {c.descarte.length}
             </span>
           </div>
-          <div className="flex min-w-0 flex-1 gap-3 overflow-x-auto pb-2 pt-4">
+          <div className="flex min-w-0 flex-1 snap-x gap-3 overflow-x-auto pb-2 pt-4 max-sm:order-last max-sm:basis-full max-sm:gap-2 max-sm:pb-1 max-sm:pt-1">
             {c.mao.map((inst, i) => {
               const jog = podeJogar(c, inst.uid);
               return (
@@ -780,9 +809,9 @@ function TelaSemana({
           <button
             type="button"
             onClick={onEncerrar}
-            className="mb-3 shrink-0 rounded-full bg-paete px-6 py-3 font-display text-lg font-bold text-[#141a2e] hover:brightness-110"
+            className="mb-3 shrink-0 rounded-full bg-paete px-6 py-3 font-display text-lg font-bold text-[#141a2e] hover:brightness-110 max-sm:mb-0 max-sm:ml-auto max-sm:px-5 max-sm:py-2.5 max-sm:text-base"
           >
-            Encerrar turno <kbd className="ml-1 text-sm opacity-60">E</kbd>
+            Encerrar turno <kbd className="ml-1 text-sm opacity-60 max-sm:hidden">E</kbd>
           </button>
         </section>
       </div>
@@ -810,7 +839,7 @@ function Recurso({ nome, valor, cor, dica }: { nome: string; valor: number; cor:
   return (
     <span
       title={dica}
-      className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${valor > 0 ? 'border-white/25 text-white' : 'border-white/10 text-prata/50'}`}
+      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-sm sm:py-1.5 ${valor > 0 ? 'border-white/25 text-white' : 'border-white/10 text-prata/50 max-sm:hidden'}`}
     >
       <span className="h-2.5 w-2.5 rounded-full" style={{ background: cor, opacity: valor > 0 ? 1 : 0.35 }} />
       {nome} <strong className="font-display">{valor}</strong>
@@ -866,11 +895,11 @@ function TelaRecompensa({ t, onEscolher }: { t: TemporadaState; onEscolher: (id:
           Pular a carta
         </button>
       </div>
-      <div className="mt-4 flex flex-wrap gap-5">
+      <div className="-mx-4 mt-4 flex gap-3 overflow-x-auto px-4 pb-2 max-sm:snap-x max-sm:scroll-px-4 sm:mx-0 sm:flex-wrap sm:gap-5 sm:overflow-visible sm:px-0">
         {r.cartas.map((id) => {
           const def = carta(id);
           return (
-            <div key={id} className="flex w-[188px] flex-col gap-2">
+            <div key={id} className="flex w-[162px] shrink-0 snap-start flex-col gap-2 sm:w-[188px]">
               <Carta def={def} tamanho="grande" onClick={() => onEscolher(id)} />
               <dl className="max-h-[150px] space-y-1.5 overflow-y-auto text-[12.5px] leading-snug text-prata/80">
                 {palavrasChave(def).map((k) => (
